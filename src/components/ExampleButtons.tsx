@@ -27,7 +27,7 @@ export const EXAMPLES: ReadonlyArray<{ label: string; input: ExampleInput }> = [
 
 export function ExampleButtons({ onPick }: { onPick: (input: ExampleInput) => void }) {
   return (
-    <section aria-labelledby="examples-heading" className="examples">
+    <section id="examples" aria-labelledby="examples-heading" className="card card-white examples">
       <h2 id="examples-heading">Try an example</h2>
       <ul>
         {EXAMPLES.map((example) => (

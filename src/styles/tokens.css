@@ -1,0 +1,19 @@
+/* Design tokens: lime + electric blue "bento" palette. Contrast pairs verified by axe in a real browser (e2e/app.spec.ts). */
+:root {
+  color-scheme: light;
+  --lime: #d4f13f;
+  --blue: #2b3de0;
+  --navy: #0e1565;
+  --paper: #f4f6ee;
+  --white: #ffffff;
+  --red: #c8102e;
+  --amber: #ffcf33;
+  --soft-blue: #dfe3ff;
+  --ring: var(--navy);
+  --r: clamp(1.5rem, 5vw, 3rem);
+  --gap: clamp(0.75rem, 2.2vw, 1.5rem);
+  --pad: clamp(1.1rem, 3.4vw, 2rem);
+  --shadow: 0 1.25rem 2rem -1.25rem rgb(14 21 101 / 45%);
+  --font: 'Nunito', 'Poppins', 'Segoe UI Variable Display', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

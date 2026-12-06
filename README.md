@@ -127,3 +127,4 @@ Gemini model documentation used for these choices: https://ai.google.dev/gemini-
 | Architecture and AI | [ARCHITECTURE.md](ARCHITECTURE.md), [AI.md](AI.md) |
 | Summary scorecard | [SCORECARD.md](SCORECARD.md) |
 | Replaceable UI | [UI_CONTRACT.md](UI_CONTRACT.md) |
+| Responsive, installable UI | Lime-and-blue bento layout (1, 2 or 12 columns), animated, tested at six viewports from 320 to 1920 px; installable via `src/app/manifest.ts` |

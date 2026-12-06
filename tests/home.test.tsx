@@ -1,0 +1,58 @@
+import { render, screen, within } from '@testing-library/react'
+import { axe } from 'vitest-axe'
+import { describe, expect, it } from 'vitest'
+import { AboutCard } from '@/components/AboutCard'
+import { Hero } from '@/components/Hero'
+import { HowItWorks } from '@/components/HowItWorks'
+import { SiteHeader } from '@/components/SiteHeader'
+import { Starburst } from '@/components/Starburst'
+import { WaveCard } from '@/components/WaveCard'
+import manifest from '@/app/manifest'
+import HomePage from '@/app/page'
+
+describe('home page composition', () => {
+  it('has one h1 and a one-tap emergency call link for phones', () => {
+    render(<Hero />)
+    expect(screen.getByRole('heading', { level: 1, name: /messy moment into verified actions/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /call 112/i })).toHaveAttribute('href', 'tel:112')
+  })
+
+  it('shows live counts from the adapter registry', () => {
+    render(<AboutCard />)
+    const glance = screen.getByRole('list', { name: 'At a glance' })
+    expect(within(glance).getByText('domains').previousElementSibling).toHaveTextContent('2')
+    expect(within(glance).getByText('per file').previousElementSibling).toHaveTextContent('4 MB')
+  })
+
+  it('explains the three stages in order', () => {
+    render(<HowItWorks />)
+    const steps = within(screen.getByRole('list')).getAllByRole('listitem')
+    expect(steps.map((step) => step.firstElementChild?.textContent)).toEqual(['Sense', 'Verify', 'Act'])
+  })
+
+  it('hides purely decorative graphics from assistive technology', () => {
+    const { container } = render(<><WaveCard /><Starburst className="x" fill="#000" /></>)
+    expect(container.querySelector('aside')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('polygon')?.getAttribute('points')?.split(' ')).toHaveLength(24)
+    expect(container.querySelectorAll('.wave-bars span').length).toBeGreaterThan(8)
+  })
+
+  it('navigation links point at sections that exist on the page', () => {
+    const { container } = render(<><SiteHeader /><HomePage /></>)
+    const targets = within(screen.getByRole('navigation', { name: 'Page sections' })).getAllByRole('link').map((link) => link.getAttribute('href') ?? '')
+    expect(targets).toContain('#safety')
+    for (const href of targets.filter((target) => target !== '#safety')) expect(container.querySelector(href)).not.toBeNull()
+  })
+
+  it('has no axe violations as a whole page', async () => {
+    const { container } = render(<><SiteHeader /><main><HomePage /></main></>)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('is installable: manifest has name, standalone display and an icon', () => {
+    const result = manifest()
+    expect(result).toMatchObject({ name: 'VeriBridge', display: 'standalone', start_url: '/' })
+    expect(result.icons?.[0]?.src).toBe('/icon.svg')
+  })
+})

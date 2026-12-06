@@ -1,0 +1,31 @@
+/* Phones, small tablets, touch, high contrast, forced colours and print. */
+@media (max-width: 30rem) {
+  .row { grid-template-columns: 1fr; }
+  .nav-list { width: 100%; }
+  .nav-list a { padding: 0 0.9rem; }
+  .hero-star { opacity: 0.55; }
+}
+@media (max-width: 22.5rem) {
+  .chip { min-width: 4rem; padding-inline: 0.6rem; }
+  button { padding-inline: 1rem; }
+}
+@media (pointer: coarse) {
+  button, .pill, .nav-list a { min-height: 48px; }
+  .choice { min-height: 52px; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .hero { padding-block: var(--pad); }
+  html { scroll-padding-top: 1rem; }
+}
+@media (prefers-contrast: more) {
+  .card, .plan { border: 3px solid var(--navy); box-shadow: none; }
+  .hint { color: var(--white); }
+}
+@media (forced-colors: active) {
+  .card, .plan, .choice, button, .pill, textarea, input, select { border: 2px solid CanvasText; }
+  :focus-visible { outline: 3px solid Highlight; }
+}
+@media print {
+  body::before, body::after, .hero-star, .wave, .nav-list, .skip-link { display: none; }
+  .card, .plan { color: #000; background: #fff; border: 1px solid #000; box-shadow: none; animation: none; }
+}

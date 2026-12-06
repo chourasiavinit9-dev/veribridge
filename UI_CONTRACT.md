@@ -1,6 +1,6 @@
 # UI contract
 
-The bundled UI (`src/components`, `src/hooks`, `src/app/page.tsx`) is a minimal, accessible harness. A replacement UI needs only this:
+The bundled UI (`src/components`, `src/hooks`, `src/app/page.tsx`) is a responsive, animated lime-and-blue "bento" interface (styles in `src/styles/*.css`, tokens in `tokens.css`). It is replaceable: a different UI needs only this:
 
 1. **Adapters**: `GET /api/adapters` (or `listAdapters()` on the server) gives `id`, `label`, `description` and `placeholder` for each input type.
 2. **Submit**: `POST /api/bridge/analyze` with `{ adapter, text?, image?, audio?, lat?, lon? }` (`image`/`audio` are base64 without a data-URL prefix; `src/lib/client/files.ts` reads and checks a `File`). The reusable client hook is `src/hooks/useVeriBridge.ts`; it validates the response with the shared `PlanSchema`.

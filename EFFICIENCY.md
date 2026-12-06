@@ -21,7 +21,8 @@ Measured from the production build (`npm run build`, Next 16.5 with Turbopack):
 | Metric | Value |
 |---|---|
 | Routes | `/` is statically prerendered; four API routes are dynamic |
-| Scripts referenced by `/` | 8 files, 208.8 KB gzip (includes the React and Next runtime) |
+| Scripts referenced by `/` | about 208 KB gzip (includes the React and Next runtime); all built chunks together are 206 KB gzip; the redesign added no client JavaScript libraries |
+| Styles | 3.8 KB gzip of CSS in total; animations use only `transform` (compositor-friendly) and none run under `prefers-reduced-motion` |
 | Result view (QR, ledger, evidence) | Separate chunk loaded with `next/dynamic` after the first answer; it is not in the initial scripts |
 | Images | One inline SVG QR code rendered as a data-URL `<img>`; no raster assets |
 

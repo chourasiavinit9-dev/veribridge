@@ -1,41 +1,60 @@
-# Real command output (generated 2026-12-06T16:13Z, Node v22.23.5)
+# Real command output (generated 2026-12-06T18:36Z, Node v22.23.5)
 
 $ npm run lint
+
 > veribridge@1.0.0 lint
 > eslint . --max-warnings 0
 
 
 $ npm run typecheck
+
+> veribridge@1.0.0 typecheck
 > tsc --noEmit
 
 
 $ npm run test:coverage
+
+> veribridge@1.0.0 test:coverage
+> vitest run --coverage
+
+
  RUN  v5.1.2 /home/claude/veribridge
       Coverage enabled with v8
- Test Files  9 passed (9)
-      Tests  178 passed (178)
-   Start at  21:43:14
-   Duration  8.65s (environment 45%, tests 26%, import 13%, setup 11%, worker 4%, transform 2%)
-Environment  jsdom was created 9 times · 3.20s total, 45% of tracked time
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+{"level":"error","event":"plan_build_failed","adapter":"clinical","error":"Error: signing key invalid"}
+{"level":"error","event":"plan_build_failed","adapter":"clinical","error":"Error: signing key invalid"}
+{"level":"error","event":"route_failed","requestId":"58d1f098-d8e9-4e6e-bccb-068c53b555a4","error":"Error: secret-internal-detail at /srv/app"}
+{"level":"error","event":"route_failed","requestId":"4264102e-606d-4424-98de-ae916caa7f41","error":"ZodError: [\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"emergency\",\n      \"act\",\n      \"review\",\n      \"degraded\"\n    ],\n    \"path\": [\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"emergency\\\"|\\\"act\\\"|\\\"review\\\"|\\\"degraded\\\"\"\n  }\n]"}
+
+ Test Files  10 passed (10)
+      Tests  185 passed (185)
+   Start at  00:06:57
+   Duration  9.14s (environment 43%, tests 27%, import 14%, setup 10%, worker 4%, transform 2%)
+
+Environment  jsdom was created 10 times · 3.31s total, 43% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
+
  % Coverage report from v8
+
 =============================== Coverage summary ===============================
-Statements   : 98.67% ( 669/678 )
-Branches     : 90.55% ( 345/381 )
-Functions    : 98.22% ( 221/225 )
-Lines        : 99.64% ( 569/571 )
+Statements   : 98.72% ( 695/704 )
+Branches     : 90.6% ( 347/383 )
+Functions    : 98.32% ( 235/239 )
+Lines        : 99.66% ( 594/596 )
 ================================================================================
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   98.67 |    90.55 |   98.22 |   99.64 |                   
- components        |   97.34 |    75.86 |   98.07 |     100 |                   
+All files          |   98.72 |     90.6 |   98.32 |   99.66 |                   
+ components        |   97.84 |    76.66 |   98.48 |     100 |                   
   ArtifactView.tsx |     100 |    83.33 |     100 |     100 | 18                
   ...mentField.tsx |     100 |    78.57 |     100 |     100 | 33-35             
   PlanView.tsx     |   93.75 |       50 |     100 |     100 | 20-57             
   ...Dictation.tsx |   95.45 |    81.25 |    92.3 |     100 | 43,74             
-  Workbench.tsx    |     100 |    66.66 |     100 |     100 | 21-28             
+  Workbench.tsx    |     100 |    66.66 |     100 |     100 | 21-47             
  lib               |   97.82 |     92.3 |     100 |     100 |                   
   cache.ts         |   96.15 |    85.71 |     100 |     100 | 43                
  ...adapters/civic |     100 |    95.69 |     100 |     100 |                   
@@ -56,27 +75,16 @@ All files          |   98.67 |    90.55 |   98.22 |   99.64 |
 -------------------|---------|----------|---------|---------|-------------------
 
 $ PW_CHANNEL=chrome npm run test:e2e
-Running 12 tests using 1 worker
+  ✓  23 [chromium] › e2e/responsive.spec.ts:70:1 › navigation pills jump to their sections and the emergency link is a tel: link (377ms)
+  ✓  24 [chromium] › e2e/responsive.spec.ts:78:1 › is installable: manifest and icon are served; viewport allows zoom (315ms)
+  ✓  25 [chromium] › e2e/responsive.spec.ts:89:1 › the full result screen also reflows on a phone (emergency card) (9.2s)
 
-  ✓   1 [chromium] › e2e/app.spec.ts:16:1 › home page is accessible and has a working skip link (909ms)
-  ✓   2 [chromium] › e2e/app.spec.ts:25:1 › submit stays disabled until there is text (301ms)
-  ✓   3 [chromium] › e2e/app.spec.ts:33:1 › emergency signs show the emergency number even though the AI service fails (8.2s)
-  ✓   4 [chromium] › e2e/app.spec.ts:42:1 › a non-emergency input degrades honestly when the AI service is unavailable (7.6s)
-  ✓   5 [chromium] › e2e/app.spec.ts:50:1 › the civic adapter can be selected by keyboard (269ms)
-  ✓   6 [chromium] › e2e/app.spec.ts:60:1 › a photo alone can be submitted and the 112 safety net shows when AI is unavailable (8.3s)
-  ✓   7 [chromium] › e2e/app.spec.ts:70:1 › the traffic accident example triggers the emergency floor and Good Samaritan guidance (6.8s)
-  ✓   8 [chromium] › e2e/app.spec.ts:78:1 › the API rejects a disguised file whose bytes are not an image (25ms)
-  ✓   9 [chromium] › e2e/app.spec.ts:84:1 › API: health, adapters and validation errors (26ms)
-  ✓  10 [chromium] › e2e/app.spec.ts:94:1 › security headers include a CSP and no framing (14ms)
-  ✓  11 [chromium] › e2e/app.spec.ts:102:1 › reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10) (652ms)
-  ✓  12 [chromium] › e2e/app.spec.ts:110:1 › the whole flow works with the keyboard alone (7.2s)
-
-  12 passed (46.1s)
+  25 passed (1.1m)
 
 $ npm audit --audit-level=high
 found 0 vulnerabilities
 
-$ npm run score
+$ PW_CHANNEL=chrome npm run score
 
 > veribridge@1.0.0 score
 > node scripts/score-check.mjs
@@ -149,4 +157,4 @@ OK   README claims only Google services that are used
 Gate: 0 failing, 0 warnings.
 Fix every failure, then clear the warnings in the Judge Pass before submitting.
 
-Not run here: npm run smoke:live (Gemini host unreachable from the build sandbox), docker build (no daemon), real microphone and device location.
+Not run here: npm run smoke:live (Gemini host unreachable from the build sandbox), docker build (no daemon), real microphone and device location, manual screen reader, real phones (viewports were emulated in Chrome).
