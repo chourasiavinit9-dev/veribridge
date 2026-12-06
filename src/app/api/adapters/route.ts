@@ -1,0 +1,9 @@
+import 'server-only'
+import { NextResponse } from 'next/server'
+import { listAdapters } from '@/lib/core/registry'
+
+export const runtime = 'nodejs'
+
+export function GET(): NextResponse {
+  return NextResponse.json({ adapters: listAdapters() }, { headers: { 'Cache-Control': 'public, max-age=300' } })
+}

@@ -1,0 +1,121 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
+
+async function expectNoAxeViolations(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
+  expect(violations).toEqual([])
+}
+
+async function submit(page: Page, text: string): Promise<void> {
+  await page.getByLabel('Type, paste or dictate the messy input').fill(text)
+  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
+}
+
+test('home page is accessible and has a working skip link', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle(/VeriBridge/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
+  await expectNoAxeViolations(page)
+})
+
+test('submit stays disabled until there is text', async ({ page }) => {
+  await page.goto('/')
+  const button = page.getByRole('button', { name: 'Bridge to verified actions' })
+  await expect(button).toBeDisabled()
+  await page.getByLabel('Type, paste or dictate the messy input').fill('hello')
+  await expect(button).toBeEnabled()
+})
+
+test('emergency signs show the emergency number even though the AI service fails', async ({ page }) => {
+  await page.goto('/')
+  await submit(page, 'My father has chest pain and is sweating')
+  const plan = page.getByRole('region', { name: /emergency signs detected/i })
+  await expect(plan).toBeVisible({ timeout: 25_000 })
+  await expect(plan.getByText('Call 112 now')).toBeVisible()
+  await expectNoAxeViolations(page)
+})
+
+test('a non-emergency input degrades honestly when the AI service is unavailable', async ({ page }) => {
+  await page.goto('/')
+  await submit(page, 'Mom takes Ecosprin and Coumadin daily')
+  await expect(page.getByText('AI unavailable: safety rules only')).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByText(/ledger/i)).toBeVisible()
+  await expectNoAxeViolations(page)
+})
+
+test('the civic adapter can be selected by keyboard', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('radio', { name: /disaster, traffic/i }).focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('radio', { name: /disaster, traffic/i })).toBeChecked()
+  await expect(page.getByPlaceholder(/NH48/i)).toBeVisible()
+})
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
+
+test('a photo alone can be submitted and the 112 safety net shows when AI is unavailable', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Photo').setInputFiles({ name: 'prescription.png', mimeType: 'image/png', buffer: PNG })
+  await expect(page.getByRole('img', { name: 'Attached: prescription.png' })).toBeVisible()
+  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
+  await expect(page.getByText('If anyone is in danger, call 112')).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByRole('heading', { level: 2, name: /AI service is unavailable/i })).toBeFocused()
+  await expectNoAxeViolations(page)
+})
+
+test('the traffic accident example triggers the emergency floor and Good Samaritan guidance', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Traffic accident' }).click()
+  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
+  await expect(page.getByText('Call 112 now')).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByText(/without fear of legal trouble/i)).toBeVisible()
+})
+
+test('the API rejects a disguised file whose bytes are not an image', async ({ request }) => {
+  const fake = Buffer.from('%PDF-1.7 not a photo').toString('base64')
+  const response = await request.post('/api/bridge/analyze', { data: { adapter: 'clinical', image: fake } })
+  expect(response.status()).toBe(400)
+})
+
+test('API: health, adapters and validation errors', async ({ request }) => {
+  expect((await request.get('/api/health')).ok()).toBe(true)
+  const adapters = (await (await request.get('/api/adapters')).json()) as { adapters: Array<{ id: string }> }
+  expect(adapters.adapters.map((adapter) => adapter.id)).toEqual(['clinical', 'civic'])
+  const invalid = await request.post('/api/bridge/analyze', { data: { adapter: 'clinical', text: '' } })
+  expect(invalid.status()).toBe(400)
+  const wrongType = await request.post('/api/bridge/analyze', { headers: { 'content-type': 'text/plain' }, data: 'x' })
+  expect(wrongType.status()).toBe(415)
+})
+
+test('security headers include a CSP and no framing', async ({ request }) => {
+  const response = await request.get('/')
+  expect(response.headers()['content-security-policy']).toContain("default-src 'self'")
+  expect(response.headers()['x-frame-options']).toBe('DENY')
+  expect(response.headers()['x-content-type-options']).toBe('nosniff')
+  expect(response.headers()['permissions-policy']).toBe('camera=(), microphone=(self), geolocation=(self)')
+})
+
+test('reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+  await expectNoAxeViolations(page)
+})
+
+test('the whole flow works with the keyboard alone', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Messy medical history' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Type, paste or dictate the messy input')).toHaveValue(/Ecosprin/)
+  await page.getByRole('button', { name: 'Bridge to verified actions' }).focus()
+  await page.keyboard.press('Enter')
+  const heading = page.getByRole('heading', { level: 2, name: /AI service is unavailable/i })
+  await expect(heading).toBeFocused({ timeout: 25_000 })
+  await page.keyboard.press('Tab')
+  await expect(page.locator(':focus')).toBeVisible()
+})

@@ -1,0 +1,25 @@
+import { LIMITS } from '../constants'
+
+export interface Attachment {
+  name: string
+  /** Base64 without the data-URL prefix (what the API expects). */
+  data: string
+  /** Full data URL, used only for the on-screen photo preview. */
+  dataUrl: string
+}
+
+export type AttachmentResult = { ok: true; attachment: Attachment } | { ok: false; message: string }
+
+/** Client-side checks give fast, readable errors; the server re-checks the real file type from its bytes. */
+export async function readAttachment(file: File, kind: 'image' | 'audio'): Promise<AttachmentResult> {
+  if (!file.type.startsWith(`${kind}/`)) return { ok: false, message: `That file is not ${kind === 'image' ? 'a photo' : 'an audio file'}.` }
+  if (file.size > LIMITS.MEDIA_BYTES) return { ok: false, message: 'That file is larger than 4 MB. Please choose a smaller one.' }
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('read failed'))
+    reader.readAsDataURL(file)
+  }).catch(() => '')
+  const data = dataUrl.split(',')[1] ?? ''
+  return data ? { ok: true, attachment: { name: file.name, data, dataUrl } } : { ok: false, message: 'The file could not be read. Please try another one.' }
+}

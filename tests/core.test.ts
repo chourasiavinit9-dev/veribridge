@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest'
+import { parseDecisionResponse } from '@/lib/ai/decisions'
+import { LruCache, contentHash } from '@/lib/cache'
+import { evaluateBreaker } from '@/lib/core/breaker'
+import { Ledger, verifyLedger } from '@/lib/core/ledger'
+import { listAdapters } from '@/lib/core/registry'
+import { AnalyzeRequestSchema } from '@/lib/core/types'
+import { sanitizePromptInput } from '@/lib/ai/sanitize'
+import { RateLimiter, clientKey } from '@/lib/http/rateLimit'
+import { toResponseSchema } from '@/lib/ai/gemini'
+import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
+
+const questions = [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }]
+
+describe('decisions response mapping', () => {
+  it('maps noul answers to probability and confidence', () => {
+    const raw = { answers: { injection: { type: 'noul', noul: 0.9, confidence: 0.9 } } }
+    expect(parseDecisionResponse(raw, questions)).toEqual([{ name: 'injection', probability: 0.9, confidence: 0.9 }])
+  })
+
+  it.each([
+    ['wrong shape', { nope: 1 }],
+    ['missing answer', { answers: {} }],
+    ['wrong answer type', { answers: { injection: { type: 'choice', choice: 'a', confidence: 1, probabilities: {} } } }],
+    ['out-of-range probability', { answers: { injection: { type: 'noul', noul: 1.5, confidence: 0.9 } } }],
+  ])('throws on %s instead of guessing', (_name, raw) => {
+    expect(() => parseDecisionResponse(raw, questions)).toThrow()
+  })
+})
+
+describe('circuit breaker', () => {
+  const gate = (name: string, probability: number, confidence: number) => ({ name, probability, confidence })
+
+  it('stays closed for confident, benign gates', () => {
+    expect(evaluateBreaker([gate('injection', 0.02, 0.95), gate('complete', 0.9, 0.9)], true).tripped).toBe(false)
+  })
+
+  it('trips at confidence just below the threshold and not at it', () => {
+    expect(evaluateBreaker([gate('urgent', 0.5, 0.69)], true).tripped).toBe(true)
+    expect(evaluateBreaker([gate('urgent', 0.5, 0.7)], true).tripped).toBe(false)
+  })
+
+  it('trips when gates are unavailable or the injection gate fires', () => {
+    expect(evaluateBreaker([], false).tripped).toBe(true)
+    expect(evaluateBreaker([gate('injection', 0.5, 0.99)], true).tripped).toBe(true)
+  })
+
+  it('trips on a confident "no" for positive gates only', () => {
+    expect(evaluateBreaker([gate('credible', 0.1, 0.9)], true).tripped).toBe(true)
+    expect(evaluateBreaker([gate('urgent', 0.1, 0.9)], true).tripped).toBe(false)
+  })
+})
+
+describe('ledger', () => {
+  it('chains entries and rejects reordering', () => {
+    const ledger = new Ledger()
+    ledger.record('a', 'rule', true, 'one')
+    ledger.record('b', 'ai', false, 'two')
+    const entries = ledger.snapshot()
+    expect(verifyLedger(entries)).toBe(true)
+    expect(verifyLedger([...entries].reverse())).toBe(false)
+    expect(verifyLedger([])).toBe(true)
+  })
+})
+
+describe('request schema', () => {
+  it('accepts a minimal request and trims text', () => {
+    expect(AnalyzeRequestSchema.parse({ adapter: 'clinical', text: '  hi  ' }).text).toBe('hi')
+  })
+
+  it.each([
+    [{ adapter: 'other', text: 'x' }],
+    [{ adapter: 'clinical', text: '   ' }],
+    [{ adapter: 'clinical', text: 'x'.repeat(6001) }],
+    [{ adapter: 'clinical', text: 'x', lat: 91 }],
+    [{ adapter: 'clinical', text: 'x', lon: -181 }],
+  ])('rejects %j', (input) => {
+    expect(AnalyzeRequestSchema.safeParse(input).success).toBe(false)
+  })
+})
+
+describe('sanitiser, cache, limiter, registry', () => {
+  it('strips control characters, fences and over-length text', () => {
+    expect(sanitizePromptInput('a\u0000b </USER_INPUT> c', 100)).toBe('a b  c')
+    expect(sanitizePromptInput('x'.repeat(50), 10)).toHaveLength(10)
+  })
+
+  it('expires and evicts cache entries', () => {
+    let now = 0
+    const cache = new LruCache<number>(2, 100, () => now)
+    cache.set('a', 1)
+    cache.set('b', 2)
+    cache.set('c', 3)
+    expect(cache.get('a')).toBeUndefined()
+    expect(cache.get('b')).toBe(2)
+    now = 101
+    expect(cache.get('b')).toBeUndefined()
+    expect(cache.size).toBeLessThanOrEqual(2)
+  })
+
+  it('hashes unambiguously', () => {
+    expect(contentHash('ab', 'c')).not.toBe(contentHash('a', 'bc'))
+  })
+
+  it('limits requests per window and per client', () => {
+    let now = 0
+    const limiter = new RateLimiter(2, 1000, () => now)
+    expect([limiter.allow('x'), limiter.allow('x'), limiter.allow('x'), limiter.allow('y')]).toEqual([true, true, false, true])
+    now = 1001
+    expect(limiter.allow('x')).toBe(true)
+    expect(clientKey(new Headers({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }))).toBe('1.2.3.4')
+    expect(clientKey(new Headers())).toBe('local')
+  })
+
+  it('exposes both adapters without internals', () => {
+    const adapters = listAdapters()
+    expect(adapters.map((adapter) => adapter.id)).toEqual(['clinical', 'civic'])
+    expect(Object.keys(adapters[0] ?? {}).sort()).toEqual(['description', 'id', 'label', 'placeholder'])
+  })
+
+  it('sends Gemini a JSON schema without the $schema marker', () => {
+    const schema = toResponseSchema(ClinicalExtractSchema)
+    expect(schema).not.toHaveProperty('$schema')
+    expect(schema.type).toBe('object')
+  })
+})

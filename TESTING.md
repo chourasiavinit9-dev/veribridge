@@ -1,0 +1,43 @@
+# Testing
+
+## Commands
+
+| Command | What it runs |
+|---|---|
+| `npm test` | Vitest: unit, API route and component tests (jsdom) |
+| `npm run test:coverage` | Same, with V8 coverage |
+| `npm run test:e2e` | Playwright against a production build on port 3100 (`PW_CHANNEL=chrome` uses installed Chrome if Playwright's browser cannot be downloaded) |
+| `npm run smoke:live` | Real Gemini extraction and Decisions calls (needs `GEMINI_API_KEY`); not part of CI |
+| `npm run score` | Lint, typecheck, tests, E2E, build, audit and static checks |
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
+
+## Suite map: 178 Vitest tests in 9 files, plus 12 Playwright tests
+
+| File | Tests | Covers |
+|---|---|---|
+| `tests/multimodal.test.ts` | 20 | Magic-byte detection for 9 formats, disguised files rejected, photo-only and voice-only requests, attachments reach both extractor and gates, per-attachment caching, **speech-only emergency triggers 112**, photo-only degraded safety net, flood photo with weather corroboration, floor merging |
+| `tests/traffic-weather.test.ts` | 13 | IMD heavy-rain and heat thresholds at their boundaries, weather parsing and failures, accident-with-injury rule and Good Samaritan action, plain jams not flagged, heatstroke in both adapters, traffic Open311, heat CAP, uncorroborated flood stays Possible, advice table |
+| `tests/pipeline.test.ts` | 22 | Happy path, hash chain, AQI lookup and failure, circuit breaker (low confidence, injection, gate failure), degraded mode (model error, bad schema, non-JSON), emergency floor under total AI failure, floor not downgradable, caching, sanitising, civic Open311, rumour hold, fact-check false verdict, USGS corroboration, not-credible report, adapter build failure falls back to the floor |
+| `tests/clinical.test.ts` | 41 | CPCB AQI at every band boundary and interpolation, CO unit conversion, response parsing, interaction table and brand aliases, nine emergency phrases, FHIR bundle validity and rejection, signed packet round-trip, tamper, wrong key, QR size limit |
+| `tests/civic.test.ts` | 18 | CAP escaping, UTC timestamp, draft status and mappings, Open311 payload, civic floor, fact-check mapping, USGS distance and corroboration |
+| `tests/core.test.ts` | 22 | Decisions response mapping and rejection, breaker thresholds, ledger chain, request schema, sanitiser, LRU cache, rate limiter, registry, JSON-schema generation |
+| `tests/routes.test.ts` | 10 | `/api/bridge/analyze` success, 400, 415, 413, generic 500 with no leak, invalid service output, rate limit 429; `/api/packet/verify`; GET routes |
+| `tests/ai.test.ts` | 12 | Gemini extractor request shape (SDK mocked), photo and voice note sent as inline data and as Decisions content blocks, model override, empty and keyless failure, Decisions request and response, `fetchJson`, service wiring, configured signing key, logger |
+| `tests/ui.test.tsx` | 20 | axe on form and result, labels and descriptions, submit payload, focus moves to the result, error alerts per status, network and malformed-response failure, photo upload with preview alt text, wrong type and > 4 MB rejected with linked alerts, remove attachment, example buttons, device location granted, refused and unsupported, dictation unsupported, dictation with `aria-pressed`, Hindi language and transcript appended, status shown as text, QR alt text |
+| `e2e/app.spec.ts` | 12 | axe (WCAG 2.2 AA tags) on home, emergency, degraded and photo results and at 320 px; skip link; emergency number with AI failing; honest degraded result; keyboard adapter selection; photo-only submit with focus on the result; traffic accident example → 112 + Good Samaritan; disguised file rejected; reflow at 320 px; full keyboard-only flow; API validation; security headers incl. Permissions-Policy |
+
+Every test calls real code or renders a real component; model calls and network are replaced by injected fakes (`tests/helpers.ts`), never by asserting on literals.
+
+## Coverage (V8, `src/lib` and `src/components`)
+
+Statements 98.67%, branches 90.55%, functions 98.22%, lines 99.64%. Real output: [test-results.txt](test-results.txt).
+
+## What is NOT covered
+
+- **Live Gemini behaviour.** The build sandbox could not reach the Gemini host, so extraction quality, transcription and photo reading, the real Decisions response with image/audio blocks, and model behaviour under prompt injection are untested here. `npm run smoke:live` is the check to run on a networked machine; until then the Decisions mapping rests on SDK typings and unit tests.
+- Real microphone dictation (the Web Speech API is replaced by a fake in tests) and real device location.
+- Live Open-Meteo (air and weather), Fact Check and USGS responses are tested through fixtures shaped from their documentation, not through live calls.
+- Docker image build (no Docker daemon in the sandbox).
+- Manual screen-reader testing, and non-English input.
+- jsdom prints a harmless "HTMLCanvasElement getContext not implemented" message from axe; it does not affect results.

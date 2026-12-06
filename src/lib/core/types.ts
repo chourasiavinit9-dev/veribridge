@@ -1,0 +1,80 @@
+import { z } from 'zod'
+import { ACTION_KINDS, ADAPTER_IDS, LEDGER_SOURCES, LIMITS, PLAN_STATUSES } from '../constants'
+import { mediaSchema } from './media'
+
+/** Domain-named schemas shared by every adapter and by the API. */
+
+export const AdapterIdSchema = z.enum(ADAPTER_IDS)
+
+/** Text, a photo, a voice note, or any mix. At least one of them is required. */
+export const AnalyzeRequestSchema = z
+  .object({
+    adapter: AdapterIdSchema,
+    text: z.string().trim().max(LIMITS.TEXT_CHARS).default(''),
+    image: mediaSchema('image').optional(),
+    audio: mediaSchema('audio').optional(),
+    lat: z.number().min(-90).max(90).optional(),
+    lon: z.number().min(-180).max(180).optional(),
+  })
+  .refine((request) => request.text.length > 0 || request.image !== undefined || request.audio !== undefined, {
+    message: 'Provide text, a photo or a voice note',
+    path: ['text'],
+  })
+
+export const LedgerEntrySchema = z.object({
+  index: z.number().int().nonnegative(),
+  stage: z.string(),
+  source: z.enum(LEDGER_SOURCES),
+  ok: z.boolean(),
+  detail: z.string(),
+  hash: z.string(),
+})
+
+export const ActionSchema = z.object({
+  id: z.string(),
+  kind: z.enum(ACTION_KINDS),
+  label: z.string(),
+  detail: z.string(),
+  verified: z.boolean(),
+  evidenceIds: z.array(z.string()),
+})
+
+export const EvidenceSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  detail: z.string(),
+  source: z.string(),
+  verified: z.boolean(),
+  value: z.number().optional(),
+  /** True when an independent source supports the reported event (raises CAP certainty). */
+  corroborates: z.boolean().optional(),
+})
+
+export const GateResultSchema = z.object({
+  name: z.string(),
+  probability: z.number().min(0).max(1),
+  confidence: z.number().min(0).max(1),
+})
+
+export const PlanSchema = z.object({
+  adapter: AdapterIdSchema,
+  status: z.enum(PLAN_STATUSES),
+  headline: z.string(),
+  actions: z.array(ActionSchema),
+  evidence: z.array(EvidenceSchema),
+  gates: z.array(GateResultSchema),
+  ledger: z.array(LedgerEntrySchema),
+  artifacts: z.record(z.string(), z.string()),
+  disclaimer: z.string(),
+})
+
+export type AdapterId = z.infer<typeof AdapterIdSchema>
+/** Parsed request (media decoded and typed). */
+export type AnalyzeRequest = z.output<typeof AnalyzeRequestSchema>
+/** What a client sends: attachments are plain base64 strings. */
+export type AnalyzeInput = z.input<typeof AnalyzeRequestSchema>
+export type LedgerEntry = z.infer<typeof LedgerEntrySchema>
+export type Action = z.infer<typeof ActionSchema>
+export type Evidence = z.infer<typeof EvidenceSchema>
+export type GateResult = z.infer<typeof GateResultSchema>
+export type Plan = z.infer<typeof PlanSchema>

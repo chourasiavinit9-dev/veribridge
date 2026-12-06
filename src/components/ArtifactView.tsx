@@ -1,0 +1,29 @@
+const TEXT_ARTIFACTS: ReadonlyArray<{ key: string; title: string }> = [
+  { key: 'capXml', title: 'Draft CAP 1.2 alert (not sent)' },
+  { key: 'open311', title: 'Draft Open311 request (not sent)' },
+  { key: 'packet', title: 'Signed handoff packet' },
+]
+
+function qrSource(svg: string): string {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+}
+
+export function ArtifactView({ artifacts }: { artifacts: Record<string, string> }) {
+  const qr = artifacts.qrSvg
+  const present = TEXT_ARTIFACTS.filter((artifact) => artifacts[artifact.key])
+  if (!qr && present.length === 0) return null
+  return (
+    <section aria-labelledby="artifacts-heading">
+      <h3 id="artifacts-heading">Ready-to-use outputs</h3>
+      {qr ? <img className="qr" src={qrSource(qr)} alt="Signed QR code containing the offline handoff packet" width={220} height={220} /> : null}
+      {present.map((artifact) => (
+        <div key={artifact.key}>
+          <h4>{artifact.title}</h4>
+          {/* Scrollable output must be keyboard-focusable (axe: scrollable-region-focusable). */}
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+          <pre tabIndex={0} aria-label={artifact.title}>{artifacts[artifact.key]}</pre>
+        </div>
+      ))}
+    </section>
+  )
+}
