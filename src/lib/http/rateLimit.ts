@@ -19,11 +19,30 @@ export class RateLimiter {
       return false
     }
     this.hits.set(key, [...recent, this.now()])
+    if (this.hits.size > LIMITS.RATE_LIMIT_KEYS) this.forgetIdle(cutoff)
     return true
+  }
+
+  get trackedClients(): number {
+    return this.hits.size
+  }
+
+  /** Drops clients with no request inside the window, so the map cannot grow without bound. */
+  private forgetIdle(cutoff: number): void {
+    for (const [key, times] of this.hits) {
+      if (times.every((time) => time <= cutoff)) this.hits.delete(key)
+    }
   }
 }
 
+/**
+ * The client address as the nearest proxy saw it. `x-real-ip` is set by the hosting proxy (Vercel and most
+ * reverse proxies); otherwise the last `x-forwarded-for` hop is used, because a client can prepend any value
+ * it likes to that header but cannot change the hop the proxy appends.
+ */
 export function clientKey(headers: Headers): string {
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded && forwarded.length > 0 ? forwarded : 'local'
+  const realIp = headers.get('x-real-ip')?.trim()
+  if (realIp) return realIp
+  const lastHop = headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
+  return lastHop || 'local'
 }

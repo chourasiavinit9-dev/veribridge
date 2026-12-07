@@ -108,8 +108,21 @@ describe('sanitiser, cache, limiter, registry', () => {
     expect([limiter.allow('x'), limiter.allow('x'), limiter.allow('x'), limiter.allow('y')]).toEqual([true, true, false, true])
     now = 1001
     expect(limiter.allow('x')).toBe(true)
-    expect(clientKey(new Headers({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }))).toBe('1.2.3.4')
     expect(clientKey(new Headers())).toBe('local')
+  })
+
+  it('keys clients by the address the proxy saw, so a forged X-Forwarded-For prefix cannot dodge the limit', () => {
+    expect(clientKey(new Headers({ 'x-forwarded-for': 'forged, 5.6.7.8' }))).toBe('5.6.7.8')
+    expect(clientKey(new Headers({ 'x-real-ip': '9.9.9.9', 'x-forwarded-for': 'forged, 5.6.7.8' }))).toBe('9.9.9.9')
+  })
+
+  it('forgets idle clients once it tracks more than the cap', () => {
+    let now = 0
+    const limiter = new RateLimiter(5, 1000, () => now)
+    for (let index = 0; index <= 10_000; index += 1) limiter.allow(`old-${index}`)
+    now = 2000
+    limiter.allow('new')
+    expect(limiter.trackedClients).toBe(1)
   })
 
   it('exposes both adapters without internals', () => {

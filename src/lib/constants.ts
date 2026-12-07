@@ -20,6 +20,8 @@ export const LIMITS = {
   MEDIA_BASE64_CHARS: Math.ceil((4 * 1024 * 1024) / 3) * 4,
   RATE_LIMIT_PER_MINUTE: 20,
   RATE_WINDOW_MS: 60_000,
+  /** Above this many tracked clients, idle ones are forgotten. */
+  RATE_LIMIT_KEYS: 10_000,
   CACHE_ENTRIES: 100,
   CACHE_TTL_MS: 60 * 60 * 1000,
   /** Per attempt. */

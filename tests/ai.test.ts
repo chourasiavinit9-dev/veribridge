@@ -150,7 +150,7 @@ describe('configured signing key', () => {
     expect(first.signingKeys().ephemeral).toBe(false)
     vi.resetModules()
     const second = await import('@/lib/adapters/clinical/packet')
-    expect(second.verifyPacket(packet, second.publicKeyB64())).toBeDefined()
+    expect(second.verifyPacket(packet, second.publicKeyB64())).toMatchObject({ v: 1, data: { a: 1 } })
   })
 })
 
