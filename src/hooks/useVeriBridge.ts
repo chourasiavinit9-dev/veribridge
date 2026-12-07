@@ -6,7 +6,9 @@ export type BridgeState =
   { phase: 'idle' } | { phase: 'loading' } | { phase: 'error'; message: string } | { phase: 'done'; plan: Plan }
 
 const ERROR_MESSAGES: Record<number, string> = {
-  400: 'Please check the input and try again. Photos must be JPEG, PNG or WebP and voice notes OGG, MP3, WAV, AAC or FLAC.',
+  400:
+    'Please check the input and try again. Photos must be JPEG, PNG or WebP and voice notes ' +
+    'OGG, MP3, WAV, AAC or FLAC.',
   413: 'That input is too large. Keep each file under 4 MB.',
   415: 'The request format was not accepted. Please reload the page.',
   429: 'Too many requests. Please wait a minute.',

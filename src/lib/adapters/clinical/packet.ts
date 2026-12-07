@@ -25,7 +25,8 @@ let cachedKeys: SigningKeys | undefined
 
 /**
  * ECDSA P-256 keys. Production supplies PACKET_SIGNING_KEY_B64 (base64 PKCS#8 DER); otherwise an ephemeral key is
- * generated per process, which still gives tamper-evidence within a session. A signature proves integrity, not identity.
+ * generated per process, which still gives tamper-evidence within a session. A signature proves integrity, not
+ * identity.
  */
 export function signingKeys(): SigningKeys {
   if (cachedKeys) return cachedKeys
@@ -51,7 +52,10 @@ export function keyId(key: KeyObject = signingKeys().publicKey): string {
 const PayloadSchema = z.object({ v: z.literal(1), iat: z.string(), kid: z.string(), data: z.unknown() })
 type PacketPayload = z.infer<typeof PayloadSchema>
 
-/** Compact signed packet: `VB1.<deflated JSON, base64url>.<ECDSA signature, base64url>`. Works offline once printed as a QR. */
+/**
+ * Compact signed packet: `VB1.<deflated JSON, base64url>.<ECDSA signature, base64url>`. Works offline once printed as a
+ * QR.
+ */
 export function createPacket(data: unknown, issuedAt: Date): string {
   const { privateKey, publicKey } = signingKeys()
   const payload: PacketPayload = { v: 1, iat: issuedAt.toISOString(), kid: keyId(publicKey), data }
@@ -63,7 +67,9 @@ export function createPacket(data: unknown, issuedAt: Date): string {
   return `${PREFIX}.${body}.${signature}`
 }
 
-/** Returns the payload only if the signature checks out against the given public key; any tampering yields undefined. */
+/**
+ * Returns the payload only if the signature checks out against the given public key; any tampering yields undefined.
+ */
 export function verifyPacket(packet: string, publicKeyDerB64: string): PacketPayload | undefined {
   const [prefix, body, signature, extra] = packet.split('.')
   if (prefix !== PREFIX || !body || !signature || extra !== undefined) return undefined

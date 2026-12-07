@@ -15,7 +15,34 @@ export interface ExampleInput {
   lon?: number
 }
 
-/** Form state for the bundled UI. Out-of-range or non-numeric coordinates are dropped rather than sent. */
+interface FormFields {
+  adapterId: AdapterId
+  text: string
+  lat: string
+  lon: string
+  image: Attachment | undefined
+  audio: Attachment | undefined
+}
+
+/** Out-of-range or non-numeric coordinates are dropped rather than sent. */
+function toRequest(fields: FormFields): AnalyzeInput {
+  return {
+    adapter: fields.adapterId,
+    text: fields.text,
+    ...(fields.image ? { image: fields.image.data } : {}),
+    ...(fields.audio ? { audio: fields.audio.data } : {}),
+    lat: parseCoordinate(fields.lat, -90, 90),
+    lon: parseCoordinate(fields.lon, -180, 180),
+  }
+}
+
+function hasAnyInput(fields: FormFields): boolean {
+  return fields.text.trim() !== '' || fields.image !== undefined || fields.audio !== undefined
+}
+
+const coordinateText = (value: number | undefined): string => (value === undefined ? '' : String(value))
+
+/** Form state for the bundled UI. */
 export function useWorkbenchForm(initialAdapter: AdapterId) {
   const [adapterId, setAdapterId] = useState<AdapterId>(initialAdapter)
   const [text, setText] = useState('')
@@ -23,38 +50,15 @@ export function useWorkbenchForm(initialAdapter: AdapterId) {
   const [lon, setLon] = useState('')
   const [image, setImage] = useState<Attachment | undefined>()
   const [audio, setAudio] = useState<Attachment | undefined>()
-  const request: AnalyzeInput = {
-    adapter: adapterId,
-    text,
-    ...(image ? { image: image.data } : {}),
-    ...(audio ? { audio: audio.data } : {}),
-    lat: parseCoordinate(lat, -90, 90),
-    lon: parseCoordinate(lon, -180, 180),
-  }
-  const hasInput = text.trim() !== '' || image !== undefined || audio !== undefined
+  const fields: FormFields = { adapterId, text, lat, lon, image, audio }
   function loadExample(example: ExampleInput): void {
     setAdapterId(example.adapter)
     setText(example.text)
-    setLat(example.lat === undefined ? '' : String(example.lat))
-    setLon(example.lon === undefined ? '' : String(example.lon))
+    setLat(coordinateText(example.lat))
+    setLon(coordinateText(example.lon))
   }
-  return {
-    adapterId,
-    setAdapterId,
-    text,
-    setText,
-    lat,
-    setLat,
-    lon,
-    setLon,
-    image,
-    setImage,
-    audio,
-    setAudio,
-    request,
-    hasInput,
-    loadExample,
-  }
+  const setters = { setAdapterId, setText, setLat, setLon, setImage, setAudio }
+  return { ...fields, ...setters, request: toRequest(fields), hasInput: hasAnyInput(fields), loadExample }
 }
 
 export type WorkbenchForm = ReturnType<typeof useWorkbenchForm>

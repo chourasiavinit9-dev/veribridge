@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { JsonFetcher } from '../../ai/providers'
 import { WEATHER_THRESHOLDS } from '../../constants'
+import { unverifiedEvidence } from '../../core/evidence'
 import type { Evidence } from '../../core/types'
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
@@ -60,7 +61,10 @@ export function floodEvidence(weather: DailyWeather): Evidence {
   }
 }
 
-/** Heat reports: IMD considers 40 °C on the plains as the heat-wave baseline and 45 °C as a heat wave by actual temperature. */
+/**
+ * Heat reports: IMD considers 40 °C on the plains as the heat-wave baseline and 45 °C as a heat wave by actual
+ * temperature.
+ */
 export function heatEvidence(weather: DailyWeather): Evidence {
   const { maxTempC } = weather
   const level =
@@ -73,13 +77,17 @@ export function heatEvidence(weather: DailyWeather): Evidence {
     id: 'weather',
     title: `Maximum temperature ${maxTempC.toFixed(1)} °C (${level})`,
     detail:
-      'IMD declares heat waves per region over two days; this is a single-location model value, not an IMD declaration.',
+      'IMD declares heat waves per region over two days; this is a single-location model ' +
+      'value, not an IMD declaration.',
     source: SOURCE,
     verified: true,
     value: maxTempC,
     corroborates: maxTempC >= WEATHER_THRESHOLDS.HOT_PLAINS_C,
   }
 }
+
+const uncorroborated = (title: string): Evidence =>
+  unverifiedEvidence('weather', title, 'Could not corroborate the report.', SOURCE)
 
 export async function checkWeather(
   fetchJson: JsonFetcher,
@@ -89,22 +97,9 @@ export async function checkWeather(
 ): Promise<Evidence> {
   try {
     const weather = parseDailyWeather(await fetchJson(weatherUrl(lat, lon)))
-    if (!weather)
-      return {
-        id: 'weather',
-        title: 'Weather data unreadable',
-        detail: 'Could not corroborate the report.',
-        source: SOURCE,
-        verified: false,
-      }
+    if (!weather) return uncorroborated('Weather data unreadable')
     return kind === 'flood' ? floodEvidence(weather) : heatEvidence(weather)
   } catch {
-    return {
-      id: 'weather',
-      title: 'Weather lookup failed',
-      detail: 'Could not corroborate the report.',
-      source: SOURCE,
-      verified: false,
-    }
+    return uncorroborated('Weather lookup failed')
   }
 }

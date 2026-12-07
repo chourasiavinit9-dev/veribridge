@@ -1,8 +1,8 @@
 import 'server-only'
 import { GoogleGenAI } from '@google/genai'
 import { z } from 'zod'
-import { logger } from '../logger'
 import { modelChain, withModelFallback } from './fallback'
+import { logAiCall } from './telemetry'
 import { fenceUserInput, EXTRACTION_RULES } from './sanitize'
 import { AiUnavailableError, type ExtractionRequest, type Extractor } from './providers'
 
@@ -14,7 +14,9 @@ export function requireClient(): GoogleGenAI {
   return new GoogleGenAI({ apiKey })
 }
 
-/** Zod is the single source of truth; Gemini receives the same schema as plain JSON Schema without the $schema marker. */
+/**
+ * Zod is the single source of truth; Gemini receives the same schema as plain JSON Schema without the $schema marker.
+ */
 export function toResponseSchema(schema: z.ZodType): Record<string, unknown> {
   return Object.fromEntries(Object.entries(z.toJSONSchema(schema)).filter(([key]) => key !== '$schema'))
 }
@@ -46,12 +48,7 @@ async function generate(
       abortSignal: signal,
     },
   })
-  logger.info('ai_call', {
-    call: 'extract',
-    model,
-    ms: Date.now() - started,
-    tokens: response.usageMetadata?.totalTokenCount,
-  })
+  logAiCall('extract', model, started, response.usageMetadata?.totalTokenCount)
   if (!response.text) throw new AiUnavailableError('empty model response')
   return response.text
 }

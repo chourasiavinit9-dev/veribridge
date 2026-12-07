@@ -1,7 +1,17 @@
+import type { ReactNode } from 'react'
 import { listAdapters } from '@/lib/core/registry'
 import { LIMITS } from '@/lib/constants'
 
 const INPUT_KINDS = ['text', 'voice', 'photo', 'location'] as const
+
+function Chip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <li className="chip">
+      <strong>{children}</strong>
+      <span>{label}</span>
+    </li>
+  )
+}
 
 /** "Who is…?" card from the design reference: what VeriBridge is, with live counts taken from the registry. */
 export function AboutCard() {
@@ -13,18 +23,9 @@ export function AboutCard() {
         never sends anything for you, and it says plainly what it could not verify.
       </p>
       <ul className="chips" aria-label="At a glance">
-        <li className="chip">
-          <strong>{listAdapters().length}</strong>
-          <span>domains</span>
-        </li>
-        <li className="chip">
-          <strong>{INPUT_KINDS.length}</strong>
-          <span>inputs</span>
-        </li>
-        <li className="chip">
-          <strong>{Math.round(LIMITS.MEDIA_BYTES / 1_000_000)} MB</strong>
-          <span>per file</span>
-        </li>
+        <Chip label="domains">{listAdapters().length}</Chip>
+        <Chip label="inputs">{INPUT_KINDS.length}</Chip>
+        <Chip label="per file">{Math.round(LIMITS.MEDIA_BYTES / 1_000_000)} MB</Chip>
       </ul>
       <p className="hint">Inputs: {INPUT_KINDS.join(', ')}.</p>
     </section>

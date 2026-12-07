@@ -5,5 +5,3 @@ next-env.d.ts
 test-results.txt
 smoke-output/
 samples/
-# Temporarily unformatted: split into modules in the next commit, then formatted.
-scripts/score-check.mjs

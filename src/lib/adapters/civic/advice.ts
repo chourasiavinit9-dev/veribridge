@@ -10,13 +10,15 @@ const ADVICE: Partial<Record<CivicExtract['incidentKind'], Omit<Action, 'id' | '
     kind: 'avoid',
     label: 'Do not walk or drive through flood water',
     detail:
-      'Moving water 15 cm deep can knock a person down. Move to higher ground and switch off electricity if water enters.',
+      'Moving water 15 cm deep can knock a person down. Move to higher ground and switch off ' +
+      'electricity if water enters.',
   },
   heat: {
     kind: 'do',
     label: 'Get out of the heat and drink water',
     detail:
-      'Rest in shade, drink water often, and check on elderly neighbours, children and outdoor workers. Confusion or fainting needs 108.',
+      'Rest in shade, drink water often, and check on elderly neighbours, children and outdoor ' +
+      'workers. Confusion or fainting needs 108.',
   },
   traffic: {
     kind: 'avoid',

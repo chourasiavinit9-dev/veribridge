@@ -1,7 +1,10 @@
 'use client'
 import { useDeviceLocation } from '@/hooks/useDeviceLocation'
 
-/** Fills latitude and longitude from the device, only when the person asks. Coordinates are used for weather, air and quake checks. */
+/**
+ * Fills latitude and longitude from the device, only when the person asks. Coordinates are used for weather, air and
+ * quake checks.
+ */
 export function LocationButton({ onLocate }: { onLocate: (lat: number, lon: number) => void }) {
   const { message, locate } = useDeviceLocation(onLocate)
   return (

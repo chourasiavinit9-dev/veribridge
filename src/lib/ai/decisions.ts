@@ -1,11 +1,11 @@
 import 'server-only'
 import { z } from 'zod'
 import { LIMITS, MODELS } from '../constants'
-import { logger } from '../logger'
 import type { Media } from '../core/media'
 import { requireClient } from './gemini'
 import { AiUnavailableError, type Decider, type GateAnswer, type GateQuestion } from './providers'
 import { fenceUserInput } from './sanitize'
+import { logAiCall } from './telemetry'
 
 /**
  * Gemini Decisions API (gemini-decision-1): closed-set yes/no questions answered with calibrated
@@ -74,7 +74,7 @@ export const geminiDecider: Decider = {
       },
       { timeout: LIMITS.AI_TIMEOUT_MS, maxRetries: 1 },
     )
-    logger.info('ai_call', { call: 'gates', model, ms: Date.now() - started, tokens: response.usage?.total_tokens })
+    logAiCall('gates', model, started, response.usage?.total_tokens)
     return parseDecisionResponse(response, questions)
   },
 }

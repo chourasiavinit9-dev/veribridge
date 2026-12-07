@@ -2,7 +2,10 @@ import 'server-only'
 import { LIMITS } from '../constants'
 import type { JsonFetcher } from './providers'
 
-/** HTTPS-only JSON fetch with a hard timeout. Used for public reference data (air quality, earthquake feed, fact checks). */
+/**
+ * HTTPS-only JSON fetch with a hard timeout. Used for public reference data (air quality, earthquake feed, fact
+ * checks).
+ */
 export const fetchJson: JsonFetcher = async (url) => {
   if (!url.startsWith('https://')) throw new Error('only https lookups are allowed')
   const response = await fetch(url, {

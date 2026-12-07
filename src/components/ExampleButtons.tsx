@@ -6,7 +6,10 @@ export const EXAMPLES: ReadonlyArray<{ label: string; input: ExampleInput }> = [
     label: 'Messy medical history',
     input: {
       adapter: 'clinical',
-      text: 'papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand Vihar',
+      text:
+        'papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, ' +
+        'Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand ' +
+        'Vihar',
       lat: 28.647,
       lon: 77.316,
     },
@@ -15,7 +18,9 @@ export const EXAMPLES: ReadonlyArray<{ label: string; input: ExampleInput }> = [
     label: 'Viral news forward',
     input: {
       adapter: 'civic',
-      text: 'FORWARDED MANY TIMES: Dam gates will open tonight at 2am!! Whole Sector 9 will flood, evacuate NOW, share with everyone',
+      text:
+        'FORWARDED MANY TIMES: Dam gates will open tonight at 2am!! Whole Sector 9 will flood, ' +
+        'evacuate NOW, share with everyone',
     },
   },
   {

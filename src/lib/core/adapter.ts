@@ -48,7 +48,7 @@ interface AdapterDefinition<TExtract extends { mediaText: string }> {
   plan(input: PlanInput<TExtract>): Promise<PlanDraft> | PlanDraft
 }
 
-interface BuiltPlan {
+export interface BuiltPlan {
   evidence: Evidence[]
   draft: PlanDraft
 }

@@ -43,7 +43,7 @@ export function categoryFor(index: number): Category {
 
 type Concentrations = Partial<Record<Pollutant, number>>
 
-interface AqiResult {
+export interface AqiResult {
   index: number
   category: Category
   dominant: Pollutant

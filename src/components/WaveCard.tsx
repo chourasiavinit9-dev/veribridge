@@ -1,6 +1,9 @@
 const BARS = Array.from({ length: 32 }, (_, index) => index)
 
-/** Decorative "now playing" strip echoing the reference design. Hidden from assistive technology; the real voice controls are in the form. */
+/**
+ * Decorative "now playing" strip echoing the reference design. Hidden from assistive technology; the real voice
+ * controls are in the form.
+ */
 export function WaveCard() {
   return (
     <aside className="card card-lime wave" aria-hidden="true">

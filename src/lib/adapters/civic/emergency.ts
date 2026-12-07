@@ -11,13 +11,22 @@ interface CivicRule {
 export const CIVIC_RULES: readonly CivicRule[] = [
   {
     reason: 'Report describes imminent danger to people',
-    pattern:
-      /\b(people (are )?trapped|building (has )?collaps\w*|gas leak|(house|building|factory|shop) (is )?on fire|fire (has )?broke out|drowning|flood ?water (is )?rising)\b/i,
+    pattern: new RegExp(
+      String.raw`\b(people (are )?trapped|building (has )?collaps\w*|gas leak|` +
+        String.raw`(house|building|factory|shop) (is )?on fire|fire (has )?broke out|` +
+        String.raw`drowning|flood ?water (is )?rising)\b`,
+      'i',
+    ),
   },
   {
     reason: 'Road accident with injured people',
-    pattern:
-      /\b(accident|crash\w*|collision|collided|overturned|skidded|hit by|run over)\b[^.]{0,80}\b(injured|bleeding|unconscious|not moving|trapped|hurt)\b|\b(injured|bleeding|unconscious)\b[^.]{0,80}\b(accident|crash\w*|collision|collided|overturned)\b/i,
+    pattern: new RegExp(
+      String.raw`\b(accident|crash\w*|collision|collided|overturned|skidded|` +
+        String.raw`hit by|run over)\b[^.]{0,80}\b(injured|bleeding|unconscious|` +
+        String.raw`not moving|trapped|hurt)\b|\b(injured|bleeding|unconscious)\b[^.]{0,80}\b(accident|` +
+        String.raw`crash\w*|collision|collided|overturned)\b`,
+      'i',
+    ),
   },
   {
     reason: 'Possible heatstroke',
@@ -29,7 +38,9 @@ const CALL_112: Action = {
   id: 'floor-112',
   kind: 'call',
   label: `Call ${EMERGENCY_NUMBERS.UNIFIED} now`,
-  detail: `Unified emergency number. Ambulance: ${EMERGENCY_NUMBERS.AMBULANCE}. Fire: ${EMERGENCY_NUMBERS.FIRE}. Move to safety first if you can.`,
+  detail:
+    `Unified emergency number. Ambulance: ${EMERGENCY_NUMBERS.AMBULANCE}. ` +
+    `Fire: ${EMERGENCY_NUMBERS.FIRE}. Move to safety first if you can.`,
   verified: true,
   evidenceIds: [],
 }
@@ -39,7 +50,9 @@ const GOOD_SAMARITAN: Action = {
   kind: 'do',
   label: 'You can help the injured without fear of legal trouble',
   detail:
-    "India's Good Samaritan protection (Motor Vehicles Act, section 134A) protects people who help road-accident victims in good faith. Do not move someone with a possible neck or back injury unless they are in danger.",
+    "India's Good Samaritan protection (Motor Vehicles Act, section 134A) protects people " +
+    'who help road-accident victims in good faith. Do not move someone with a possible neck ' +
+    'or back injury unless they are in danger.',
   verified: true,
   evidenceIds: [],
 }

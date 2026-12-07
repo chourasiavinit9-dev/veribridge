@@ -1,4 +1,7 @@
-/* Design tokens: lime + electric blue "bento" palette. Contrast pairs verified by axe in a real browser (e2e/app.spec.ts). */
+/*
+ * Design tokens: lime + electric blue "bento" palette. Contrast pairs verified by axe in a real browser
+ * (e2e/app.spec.ts).
+ */
 :root {
   color-scheme: light;
   --lime: #d4f13f;

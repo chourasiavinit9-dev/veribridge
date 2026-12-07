@@ -1,10 +1,12 @@
 import { z } from 'zod'
 import type { JsonFetcher } from '../../ai/providers'
+import { unverifiedEvidence } from '../../core/evidence'
 import type { Evidence } from '../../core/types'
 
 const FEED_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson'
 const NEARBY_KM = 500
 const EARTH_RADIUS_KM = 6371
+const FEED_SOURCE = 'USGS earthquake feed (M2.5+, past 24h)'
 
 const FeedSchema = z.object({
   features: z.array(
@@ -23,50 +25,56 @@ export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: numbe
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a))
 }
 
+type Feature = z.infer<typeof FeedSchema>['features'][number]
+
+function nearbyEvents(features: readonly Feature[], lat: number, lon: number): Feature[] {
+  return features.filter((feature) => {
+    const [eventLon, eventLat] = feature.geometry.coordinates
+    return distanceKm(lat, lon, eventLat, eventLon) <= NEARBY_KM
+  })
+}
+
+function quakeEvidence(nearby: readonly Feature[]): Evidence {
+  const base = { id: 'usgs', source: FEED_SOURCE }
+  if (nearby.length === 0) {
+    return {
+      ...base,
+      title: 'No M2.5+ earthquake within 500 km in the past 24h',
+      detail: 'The report is not corroborated by the USGS feed.',
+      verified: true,
+      value: 0,
+      corroborates: false,
+    }
+  }
+  const strongest = Math.max(0, ...nearby.map((feature) => feature.properties.mag ?? 0))
+  return {
+    ...base,
+    title: `${nearby.length} M2.5+ event(s) within 500 km, strongest M${strongest.toFixed(1)}`,
+    detail: 'The USGS feed corroborates seismic activity near the reported location.',
+    verified: true,
+    value: nearby.length,
+    corroborates: true,
+  }
+}
+
 export function evidenceFromFeed(raw: unknown, lat: number, lon: number): Evidence {
-  const base = { id: 'usgs', source: 'USGS earthquake feed (M2.5+, past 24h)' }
   const parsed = FeedSchema.safeParse(raw)
-  if (!parsed.success)
+  if (!parsed.success) {
+    const base = { id: 'usgs', source: FEED_SOURCE }
     return {
       ...base,
       title: 'Earthquake feed unreadable',
       detail: 'Could not corroborate the report.',
       verified: false,
     }
-  const nearby = parsed.data.features.filter((feature) => {
-    const [eventLon, eventLat] = feature.geometry.coordinates
-    return distanceKm(lat, lon, eventLat, eventLon) <= NEARBY_KM
-  })
-  const strongest = Math.max(0, ...nearby.map((feature) => feature.properties.mag ?? 0))
-  return nearby.length === 0
-    ? {
-        ...base,
-        title: 'No M2.5+ earthquake within 500 km in the past 24h',
-        detail: 'The report is not corroborated by the USGS feed.',
-        verified: true,
-        value: 0,
-        corroborates: false,
-      }
-    : {
-        ...base,
-        title: `${nearby.length} M2.5+ event(s) within 500 km, strongest M${strongest.toFixed(1)}`,
-        detail: 'The USGS feed corroborates seismic activity near the reported location.',
-        verified: true,
-        value: nearby.length,
-        corroborates: true,
-      }
+  }
+  return quakeEvidence(nearbyEvents(parsed.data.features, lat, lon))
 }
 
 export async function corroborateEarthquake(fetchJson: JsonFetcher, lat: number, lon: number): Promise<Evidence> {
   try {
     return evidenceFromFeed(await fetchJson(FEED_URL), lat, lon)
   } catch {
-    return {
-      id: 'usgs',
-      title: 'Earthquake feed unavailable',
-      detail: 'Could not corroborate the report.',
-      source: 'USGS',
-      verified: false,
-    }
+    return unverifiedEvidence('usgs', 'Earthquake feed unavailable', 'Could not corroborate the report.', 'USGS')
   }
 }

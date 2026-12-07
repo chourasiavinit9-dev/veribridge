@@ -1,5 +1,11 @@
-/* All motion is decorative and removed under prefers-reduced-motion (WCAG 2.3.3); nothing flashes more than once a second. */
-/* Entrances move and scale only: no opacity fade, so text colours are final from the first frame (contrast stays measurable and true). */
+/*
+ * All motion is decorative and removed under prefers-reduced-motion (WCAG 2.3.3); nothing flashes more than once a
+ * second.
+ */
+/*
+ * Entrances move and scale only: no opacity fade, so text colours are final from the first frame (contrast stays
+ * measurable and true).
+ */
 @keyframes rise {
   from {
     transform: translateY(1.75rem) scale(0.97);

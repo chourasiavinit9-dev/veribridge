@@ -30,7 +30,8 @@ const BRAND_ALIASES: Readonly<Record<string, string>> = {
 }
 
 /**
- * Curated seed of widely documented interactions. It is NOT exhaustive: a missing pair never means a combination is safe.
+ * Curated seed of widely documented interactions. It is NOT exhaustive: a missing pair never means a combination is
+ * safe.
  * Extend it or load a licensed dataset (see docs/ADAPTERS.md) without changing the adapter.
  */
 const INTERACTIONS: readonly Interaction[] = [

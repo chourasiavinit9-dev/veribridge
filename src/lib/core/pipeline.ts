@@ -2,7 +2,7 @@ import { logger } from '../logger'
 import type { GateAnswer, Providers } from '../ai/providers'
 import { sanitizePromptInput } from '../ai/sanitize'
 import { DISCLAIMER, LIMITS } from '../constants'
-import type { AdapterManifest, FloorResult } from './adapter'
+import type { AdapterManifest, BuiltPlan, FloorResult } from './adapter'
 import { evaluateBreaker } from './breaker'
 import { mergeFloors, REVIEW_ACTION, SAFETY_NET_ACTION } from './floor'
 import { Ledger } from './ledger'
@@ -28,6 +28,35 @@ function toGateResults(answers: GateAnswer[] | undefined): GateResult[] {
 /** Emergency floor actions always come first; when the breaker trips a human-review step follows them. */
 function orderActions(floor: FloorResult, planned: Action[], tripped: boolean): Action[] {
   return [...floor.actions, ...(tripped ? [REVIEW_ACTION] : []), ...planned]
+}
+
+interface AssembledParts {
+  adapter: AdapterManifest
+  floor: FloorResult
+  built: BuiltPlan
+  gates: GateResult[]
+  actions: Action[]
+  tripped: boolean
+}
+
+function planStatus(floor: FloorResult, tripped: boolean): Plan['status'] {
+  if (floor.emergency) return 'emergency'
+  return tripped ? 'review' : 'act'
+}
+
+function assemblePlan(parts: AssembledParts, ledger: Ledger): Plan {
+  const { adapter, floor, built, gates, actions, tripped } = parts
+  return {
+    adapter: adapter.id,
+    status: planStatus(floor, tripped),
+    headline: floor.emergency ? `Emergency signs detected. ${built.draft.headline}` : built.draft.headline,
+    actions,
+    evidence: built.evidence,
+    gates,
+    ledger: ledger.snapshot(),
+    artifacts: tripped ? {} : built.draft.artifacts,
+    disclaimer: DISCLAIMER,
+  }
 }
 
 /**
@@ -72,38 +101,27 @@ export class Pipeline {
   }
 
   private async buildPlan(adapter: AdapterManifest, stage: PlanStage, ledger: Ledger): Promise<Plan> {
-    const { request, text, floor, outcome } = stage
-    const gates = toGateResults(outcome.gates)
-    const breaker = evaluateBreaker(gates, outcome.gates !== undefined)
+    const gates = toGateResults(stage.outcome.gates)
+    const breaker = evaluateBreaker(gates, stage.outcome.gates !== undefined)
     for (const reason of breaker.reasons) ledger.record('breaker', 'gate', false, reason)
-    const place = { lat: request.lat, lon: request.lon }
-    const built = await adapter.build(
-      outcome.extract,
-      { providers: this.providers, ...place },
-      { text, gates, now: this.providers.now(), ...place },
-    )
+    const built = await this.verifyAndDraft(adapter, stage, gates)
     for (const item of built.evidence) ledger.record('verify', 'lookup', item.verified, `${item.title}: ${item.source}`)
-    const actions = orderActions(floor, built.draft.actions, breaker.tripped)
-    ledger.record(
-      'plan',
-      'system',
-      true,
-      `${actions.length} actions, artifacts ${breaker.tripped ? 'withheld' : 'released'}.`,
-    )
-    return {
-      adapter: adapter.id,
-      status: floor.emergency ? 'emergency' : breaker.tripped ? 'review' : 'act',
-      headline: floor.emergency ? `Emergency signs detected. ${built.draft.headline}` : built.draft.headline,
-      actions,
-      evidence: built.evidence,
-      gates,
-      ledger: ledger.snapshot(),
-      artifacts: breaker.tripped ? {} : built.draft.artifacts,
-      disclaimer: DISCLAIMER,
-    }
+    const actions = orderActions(stage.floor, built.draft.actions, breaker.tripped)
+    const artifactNote = breaker.tripped ? 'withheld' : 'released'
+    ledger.record('plan', 'system', true, `${actions.length} actions, artifacts ${artifactNote}.`)
+    return assemblePlan({ adapter, floor: stage.floor, built, gates, actions, tripped: breaker.tripped }, ledger)
   }
 
-  /** AI extraction failed: only what the deterministic floor can stand behind, plus the fixed safety net. Nothing is invented. */
+  private verifyAndDraft(adapter: AdapterManifest, stage: PlanStage, gates: GateResult[]): Promise<BuiltPlan> {
+    const place = { lat: stage.request.lat, lon: stage.request.lon }
+    const planInput = { text: stage.text, gates, now: this.providers.now(), ...place }
+    return adapter.build(stage.outcome.extract, { providers: this.providers, ...place }, planInput)
+  }
+
+  /**
+   * AI extraction failed: only what the deterministic floor can stand behind, plus the fixed safety net. Nothing is
+   * invented.
+   */
   private degradedPlan(adapter: AdapterManifest, floor: FloorResult, ledger: Ledger): Plan {
     ledger.record('plan', 'system', false, 'Degraded mode: extraction unavailable, only deterministic rules applied.')
     return {

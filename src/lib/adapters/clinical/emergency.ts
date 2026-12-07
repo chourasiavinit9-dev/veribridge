@@ -21,8 +21,11 @@ export const EMERGENCY_RULES: readonly EmergencyRule[] = [
   {
     id: 'breathing',
     reason: 'Severe breathing difficulty',
-    pattern:
-      /\b(can'?t breathe|cannot breathe|struggling to breathe|gasping for (air|breath)|severe(ly)? short(ness)? of breath)\b/i,
+    pattern: new RegExp(
+      String.raw`\b(can'?t breathe|cannot breathe|struggling to breathe|` +
+        String.raw`gasping for (air|breath)|severe(ly)? short(ness)? of breath)\b`,
+      'i',
+    ),
   },
   {
     id: 'unresponsive',

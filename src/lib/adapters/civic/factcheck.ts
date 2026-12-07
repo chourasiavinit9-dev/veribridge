@@ -1,8 +1,11 @@
 import { z } from 'zod'
 import type { JsonFetcher } from '../../ai/providers'
+import { unverifiedEvidence } from '../../core/evidence'
 import type { Evidence } from '../../core/types'
 
 const FACT_CHECK_URL = 'https://factchecktools.googleapis.com/v1alpha1/claims:search'
+const SOURCE = 'Google Fact Check Tools'
+const SEARCH_SOURCE = `${SOURCE} (text search)`
 const FALSE_RATING = /\b(false|fake|hoax|misleading|incorrect|fabricated|satire|no evidence)\b/i
 
 const ResponseSchema = z.object({
@@ -24,7 +27,8 @@ const ResponseSchema = z.object({
 })
 
 export function factCheckUrl(claim: string, apiKey: string): string {
-  return `${FACT_CHECK_URL}?${new URLSearchParams({ query: claim, languageCode: 'en', pageSize: '3', key: apiKey }).toString()}`
+  const params = new URLSearchParams({ query: claim, languageCode: 'en', pageSize: '3', key: apiKey })
+  return `${FACT_CHECK_URL}?${params.toString()}`
 }
 
 /** Pure mapping from an API response to evidence, so it can be tested without the network. */
@@ -35,13 +39,8 @@ export function evidenceFromFactCheck(raw: unknown, index: number, claim: string
     ? parsed.data.claims?.flatMap((item) => item.claimReview ?? []).find((entry) => entry.textualRating)
     : undefined
   if (!review?.textualRating) {
-    return {
-      id,
-      title: `No published fact-check found for: ${claim}`,
-      detail: 'Absence of a fact-check does not make a claim true.',
-      source: 'Google Fact Check Tools (text search)',
-      verified: false,
-    }
+    const title = `No published fact-check found for: ${claim}`
+    return unverifiedEvidence(id, title, 'Absence of a fact-check does not make a claim true.', SEARCH_SOURCE)
   }
   const publisher = review.publisher?.name ?? 'a fact-checker'
   const falseClaim = FALSE_RATING.test(review.textualRating)
@@ -49,8 +48,21 @@ export function evidenceFromFactCheck(raw: unknown, index: number, claim: string
     id,
     title: `${falseClaim ? 'Fact-checked as false or misleading' : 'Fact-checked'}: ${claim}`,
     detail: `${publisher} rated a matching claim "${review.textualRating}".`,
-    source: 'Google Fact Check Tools (text search)',
+    source: SEARCH_SOURCE,
     verified: true,
+  }
+}
+
+async function checkClaim(fetchJson: JsonFetcher, claim: string, index: number, apiKey: string): Promise<Evidence> {
+  try {
+    return evidenceFromFactCheck(await fetchJson(factCheckUrl(claim, apiKey)), index, claim)
+  } catch {
+    return unverifiedEvidence(
+      `claim-${index + 1}`,
+      `Fact-check lookup failed for: ${claim}`,
+      'Treat the claim as unverified.',
+      SOURCE,
+    )
   }
 }
 
@@ -59,32 +71,11 @@ export async function checkClaims(
   claims: readonly string[],
   apiKey: string | undefined,
 ): Promise<Evidence[]> {
-  if (!apiKey) {
+  if (!apiKey)
     return [
-      {
-        id: 'claim-0',
-        title: 'Fact check not configured',
-        detail: 'Set FACT_CHECK_API_KEY to look claims up.',
-        source: 'Google Fact Check Tools',
-        verified: false,
-      },
+      unverifiedEvidence('claim-0', 'Fact check not configured', 'Set FACT_CHECK_API_KEY to look claims up.', SOURCE),
     ]
-  }
-  return Promise.all(
-    claims.slice(0, 3).map(async (claim, index) => {
-      try {
-        return evidenceFromFactCheck(await fetchJson(factCheckUrl(claim, apiKey)), index, claim)
-      } catch {
-        return {
-          id: `claim-${index + 1}`,
-          title: `Fact-check lookup failed for: ${claim}`,
-          detail: 'Treat the claim as unverified.',
-          source: 'Google Fact Check Tools',
-          verified: false,
-        }
-      }
-    }),
-  )
+  return Promise.all(claims.slice(0, 3).map((claim, index) => checkClaim(fetchJson, claim, index, apiKey)))
 }
 
 export function hasFalseVerdict(evidence: readonly Evidence[]): boolean {

@@ -12,7 +12,18 @@ interface AttachmentFieldProps {
   onChange: (attachment: Attachment | undefined) => void
 }
 
-/** Accessible file input: visible label, help text and errors linked by aria-describedby, and a keyboard-reachable remove button. */
+function FieldError({ id, message }: { id: string; message: string }) {
+  return (
+    <p id={id} role="alert" className="error">
+      {message}
+    </p>
+  )
+}
+
+/**
+ * Accessible file input: visible label, help text and errors linked by aria-describedby,
+ * and a keyboard-reachable remove button.
+ */
 export function AttachmentField({ kind, label, help, accept, value, onChange }: AttachmentFieldProps) {
   const ids = { input: useId(), help: useId(), error: useId() }
   const { inputRef, error, onFile, remove } = useAttachmentInput(kind, onChange)
@@ -31,11 +42,7 @@ export function AttachmentField({ kind, label, help, accept, value, onChange }: 
         aria-describedby={error ? `${ids.help} ${ids.error}` : ids.help}
         aria-invalid={error ? true : undefined}
       />
-      {error ? (
-        <p id={ids.error} role="alert" className="error">
-          {error}
-        </p>
-      ) : null}
+      {error ? <FieldError id={ids.error} message={error} /> : null}
       {value ? <AttachmentPreview kind={kind} value={value} onRemove={remove} /> : null}
     </div>
   )

@@ -82,4 +82,5 @@ export const API_ERRORS = {
 } as const
 
 export const DISCLAIMER =
-  'VeriBridge is a decision aid, not a doctor, pharmacist or emergency service. In danger, call the emergency number first.'
+  'VeriBridge is a decision aid, not a doctor, pharmacist or emergency service. In danger, ' +
+  'call the emergency number first.'
