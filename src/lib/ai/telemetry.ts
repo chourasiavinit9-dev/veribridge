@@ -1,7 +1,11 @@
 import 'server-only'
+
 import { logger } from '../logger'
 
-/** One log line per model call: which call, which model, how long and how many tokens. Never inputs, outputs or keys. */
+/**
+ * One log line per model call: which call, which model, how long and how many tokens.
+ * Never inputs, outputs or keys.
+ */
 export function logAiCall(
   call: 'extract' | 'gates',
   model: string,

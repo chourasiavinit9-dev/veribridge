@@ -1,7 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
-/** Every main screen and result state, at four widths: no axe violations (WCAG 2.2 AA tags) and no horizontal scroll. */
+/**
+ * Every main screen and result state, at four widths: no axe violations (WCAG 2.2 AA tags)
+ * and no horizontal scroll.
+ */
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 const WIDTHS = [320, 390, 820, 1280] as const

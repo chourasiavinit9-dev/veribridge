@@ -6,7 +6,7 @@ import { findInteractions } from './drugs'
 import { clinicalFloor } from './emergency'
 import { buildBundle } from './fhir'
 import { createPacket, keyId, packetQrSvg, publicKeyB64 } from './packet'
-import { ClinicalExtractSchema, type ClinicalExtract } from './schema'
+import { type ClinicalExtract, ClinicalExtractSchema } from './schema'
 
 const AQI_ELEVATED_FROM = 201
 

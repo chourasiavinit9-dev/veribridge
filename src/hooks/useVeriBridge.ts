@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useState } from 'react'
-import { PlanSchema, type AnalyzeInput, type Plan } from '@/lib/core/types'
+
+import { type AnalyzeInput, type Plan, PlanSchema } from '@/lib/core/types'
 
 export type BridgeState =
   { phase: 'idle' } | { phase: 'loading' } | { phase: 'error'; message: string } | { phase: 'done'; plan: Plan }

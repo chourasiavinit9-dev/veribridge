@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 const VIEWPORTS = [
@@ -35,7 +35,8 @@ test('every button, link and radio is at least 44 CSS px tall (WCAG 2.5.8 and to
     .locator('button:visible, a[href]:visible, input[type=radio]:visible, select:visible')
     .evaluateAll((nodes) =>
       nodes.map((node) => {
-        // offsetHeight ignores the entrance transform. A radio is operated through its whole label pill, so the label is the touch target.
+        // offsetHeight ignores the entrance transform. A radio is operated through its whole label pill,
+        // so the label is the touch target.
         const target = node.closest('label') ?? node
         return { name: target.textContent?.trim() || node.tagName, height: (target as HTMLElement).offsetHeight }
       }),

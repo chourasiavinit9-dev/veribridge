@@ -1,12 +1,14 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { ArtifactView } from '@/components/ArtifactView'
 import { AttachmentField } from '@/components/AttachmentField'
 import { PlanView } from '@/components/PlanView'
 import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
+
 import { OGG_B64 } from './helpers'
 
 const DEGRADED: Plan = {
@@ -33,7 +35,7 @@ const DEGRADED: Plan = {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('PlanView for an honest degraded result', () => {
-  it('marks unverified actions, flags failed ledger steps, and shows no empty evidence, gate or artifact sections', () => {
+  it('marks unverified actions and flagged ledger steps, and hides empty evidence, gate and artifact sections', () => {
     render(<PlanView plan={DEGRADED} />)
     expect(screen.getByText('⚠️ AI unavailable: safety rules only')).toBeInTheDocument()
     expect(screen.getByText('(not verified)')).toBeInTheDocument()

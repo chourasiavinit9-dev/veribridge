@@ -1,8 +1,10 @@
 'use client'
-import { useId, type FormEvent } from 'react'
+import { type FormEvent, useId } from 'react'
+
 import { useVeriBridge } from '@/hooks/useVeriBridge'
 import { useWorkbenchForm, type WorkbenchForm } from '@/hooks/useWorkbenchForm'
-import { AdapterPicker, type AdapterOption } from './AdapterPicker'
+
+import { type AdapterOption, AdapterPicker } from './AdapterPicker'
 import { AttachmentField } from './AttachmentField'
 import { CoordinateFields } from './CoordinateFields'
 import { ExampleButtons } from './ExampleButtons'

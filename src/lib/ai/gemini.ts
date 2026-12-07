@@ -1,10 +1,12 @@
 import 'server-only'
+
 import { GoogleGenAI } from '@google/genai'
 import { z } from 'zod'
+
 import { modelChain, withModelFallback } from './fallback'
-import { logAiCall } from './telemetry'
-import { fenceUserInput, EXTRACTION_RULES } from './sanitize'
 import { AiUnavailableError, type ExtractionRequest, type Extractor } from './providers'
+import { EXTRACTION_RULES, fenceUserInput } from './sanitize'
+import { logAiCall } from './telemetry'
 
 /* Results of this call are cached by content hash (sha256) in lib/core/pipeline.ts. */
 

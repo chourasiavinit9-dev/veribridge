@@ -4,8 +4,11 @@ const SEC = 'Security'
 const SECRET =
   /(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|"private_key"\s*:\s*"-----)/
 const LEAK = /\b(err|error|e|ex)\w*\.(message|stack)\b|\berrorMsg\b|\bmessage:\s*(err|error)\b/
-const BODY_ID =
-  /\bbody\.(actorRole|actorName|userId|role|ownerId)\b|const\s*\{[^}]*\b(actorRole|actorName|userId)\b[^}]*\}\s*=\s*(body|await\s+req\.json\(\))|\b(actorRole|actorName)\b\s*=\s*body/
+const BODY_ID = new RegExp(
+  String.raw`\bbody\.(actorRole|actorName|userId|role|ownerId)\b|` +
+    String.raw`const\s*\{[^}]*\b(actorRole|actorName|userId)\b[^}]*\}\s*=\s*(body|await\s+req\.json\(\))|` +
+    String.raw`\b(actorRole|actorName)\b\s*=\s*body`,
+)
 
 function secretChecks(ctx, check) {
   const noServerOnly = ctx.routes.filter((f) => !/['"]server-only['"]/.test(ctx.read(f)))

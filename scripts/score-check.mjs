@@ -2,6 +2,7 @@
 // Hack2Skill pre-submit gate. Usage: node scripts/score-check.mjs [--static] [--root=DIR]
 // Each dimension's checks live in scripts/score/; this file only wires them together.
 import path from 'node:path'
+
 import { accessibilityChecks } from './score/accessibility.mjs'
 import { alignmentChecks } from './score/alignment.mjs'
 import { codeQualityChecks } from './score/code-quality.mjs'

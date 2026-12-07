@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
+
+import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
 import { parseDecisionResponse } from '@/lib/ai/decisions'
-import { LruCache, contentHash } from '@/lib/cache'
+import { toResponseSchema } from '@/lib/ai/gemini'
+import { sanitizePromptInput } from '@/lib/ai/sanitize'
+import { contentHash, LruCache } from '@/lib/cache'
 import { evaluateBreaker } from '@/lib/core/breaker'
 import { Ledger, verifyLedger } from '@/lib/core/ledger'
 import { listAdapters } from '@/lib/core/registry'
 import { AnalyzeRequestSchema } from '@/lib/core/types'
-import { sanitizePromptInput } from '@/lib/ai/sanitize'
-import { RateLimiter, clientKey } from '@/lib/http/rateLimit'
-import { toResponseSchema } from '@/lib/ai/gemini'
-import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
+import { clientKey, RateLimiter } from '@/lib/http/rateLimit'
 
 const questions = [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }]
 

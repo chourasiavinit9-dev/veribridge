@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import type { Plan } from '@/lib/core/types'
+
 import { CLINICAL_EXTRACT, CONFIDENT } from './helpers'
 
 /** The analyze route wired to the real service and pipeline; only the Gemini SDK is replaced. */

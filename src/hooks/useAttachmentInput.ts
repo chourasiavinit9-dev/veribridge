@@ -1,6 +1,7 @@
 'use client'
-import { useRef, useState, type ChangeEvent } from 'react'
-import { readAttachment, type Attachment } from '@/lib/client/files'
+import { type ChangeEvent, useRef, useState } from 'react'
+
+import { type Attachment, readAttachment } from '@/lib/client/files'
 
 /** File-input state: reads and checks the chosen file, keeps a readable error, and can clear the input. */
 export function useAttachmentInput(kind: 'image' | 'audio', onChange: (attachment: Attachment | undefined) => void) {

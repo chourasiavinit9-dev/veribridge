@@ -10,6 +10,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
+
 import { clinicalAdapter } from '../src/lib/adapters/clinical'
 import { geminiDecider } from '../src/lib/ai/decisions'
 import { geminiExtractor } from '../src/lib/ai/gemini'

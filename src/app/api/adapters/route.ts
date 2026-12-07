@@ -1,5 +1,7 @@
 import 'server-only'
+
 import { NextResponse } from 'next/server'
+
 import { listAdapters } from '@/lib/core/registry'
 
 export const runtime = 'nodejs'

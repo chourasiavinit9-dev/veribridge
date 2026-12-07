@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import type { JsonFetcher } from '../../ai/providers'
 
 type Pollutant = 'pm25' | 'pm10' | 'no2' | 'so2' | 'o3' | 'co'

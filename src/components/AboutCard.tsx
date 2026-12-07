@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { listAdapters } from '@/lib/core/registry'
+
 import { LIMITS } from '@/lib/constants'
+import { listAdapters } from '@/lib/core/registry'
 
 const INPUT_KINDS = ['text', 'voice', 'photo', 'location'] as const
 

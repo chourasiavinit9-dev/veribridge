@@ -24,8 +24,7 @@ function TextArtifact({ title, content }: { title: string; content: string }) {
   return (
     <div>
       <h4>{title}</h4>
-      {/* Scrollable output must be keyboard-focusable (axe: scrollable-region-focusable). */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- axe: scroll area must be focusable */}
       <pre tabIndex={0} aria-label={title}>
         {content}
       </pre>

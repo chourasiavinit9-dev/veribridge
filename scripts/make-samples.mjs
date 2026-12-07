@@ -4,11 +4,15 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+
 import { chromium } from '@playwright/test'
 
-const PRESCRIPTION = `<body style="margin:0;padding:24px;width:552px;font:20px/1.6 monospace;background:#fff;color:#111">
-<b style="color:#b00">SAMPLE - NOT A REAL PRESCRIPTION</b><br>Patient: Test Person, 72 years<br>Condition: asthma<br><br>
-1. Ecosprin 75 mg - once daily<br>2. Coumadin 5 mg - once daily<br><br>Prescriber: Dr. Example (fictional)</body>`
+const PRESCRIPTION =
+  `<body style="margin:0;padding:24px;width:552px;font:20px/1.6 monospace;background:#fff;color:#111">\n` +
+  `<b style="color:#b00">SAMPLE - NOT A REAL PRESCRIPTION</b><br>Patient: Test Person, 72 years<br>` +
+  `Condition: asthma<br><br>\n` +
+  `1. Ecosprin 75 mg - once daily<br>2. Coumadin 5 mg - once daily<br><br>` +
+  `Prescriber: Dr. Example (fictional)</body>`
 const SPEECH = 'This is a test recording. My father has chest pain and is sweating. He takes Coumadin.'
 
 mkdirSync('samples', { recursive: true })

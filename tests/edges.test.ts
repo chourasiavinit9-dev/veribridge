@@ -1,7 +1,9 @@
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto'
+
 import { deflateSync, strToU8 } from 'fflate'
 import { NextRequest, NextResponse } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { evidenceFromFactCheck } from '@/lib/adapters/civic/factcheck'
 import { evidenceFromFeed } from '@/lib/adapters/civic/usgs'
 import { parseAirQuality } from '@/lib/adapters/clinical/aqi'
@@ -13,6 +15,7 @@ import { detectMedia } from '@/lib/core/media'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
 import { secureRoute } from '@/lib/http/secureRoute'
+
 import { CLINICAL_EXTRACT, fakeProviders } from './helpers'
 
 const clinical = getAdapter('clinical')

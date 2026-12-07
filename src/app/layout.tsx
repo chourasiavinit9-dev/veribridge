@@ -1,6 +1,3 @@
-import type { Metadata, Viewport } from 'next'
-import type { ReactNode } from 'react'
-import { SiteHeader } from '@/components/SiteHeader'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
 import '@/styles/cards.css'
@@ -8,6 +5,11 @@ import '@/styles/forms.css'
 import '@/styles/plan.css'
 import '@/styles/motion.css'
 import '@/styles/responsive.css'
+
+import type { Metadata, Viewport } from 'next'
+import type { ReactNode } from 'react'
+
+import { SiteHeader } from '@/components/SiteHeader'
 
 export const metadata: Metadata = {
   title: 'VeriBridge: messy input to verified action',

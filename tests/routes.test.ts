@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createPacket, publicKeyB64 } from '@/lib/adapters/clinical/packet'
 import type { Plan } from '@/lib/core/types'
+
 import { NOW } from './helpers'
 
 const analyzeMock = vi.fn()

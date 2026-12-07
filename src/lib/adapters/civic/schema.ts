@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { INCIDENT_KINDS, LIMITS } from '../../constants'
 
 const shortText = z.string().trim().min(1).max(LIMITS.SHORT_TEXT_CHARS)

@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useRef } from 'react'
+
 import type { Plan } from '@/lib/core/types'
+
 import { ArtifactView } from './ArtifactView'
 
 const STATUS_LABELS: Record<Plan['status'], string> = {

@@ -1,11 +1,12 @@
 import 'server-only'
+
 import { defineAdapter, type PlanDraft, type PlanInput, type VerifyContext } from '../../core/adapter'
 import type { Action, Evidence } from '../../core/types'
 import { adviceFor } from './advice'
-import { civicFloor } from './emergency'
 import { buildCapXml, buildOpen311 } from './dispatch'
+import { civicFloor } from './emergency'
 import { checkClaims, hasFalseVerdict } from './factcheck'
-import { CivicExtractSchema, type CivicExtract } from './schema'
+import { type CivicExtract, CivicExtractSchema } from './schema'
 import { corroborateEarthquake } from './usgs'
 import { checkWeather } from './weather'
 

@@ -1,7 +1,7 @@
-import { logger } from '../logger'
 import type { GateAnswer, Providers } from '../ai/providers'
 import { sanitizePromptInput } from '../ai/sanitize'
 import { DISCLAIMER, LIMITS } from '../constants'
+import { logger } from '../logger'
 import type { AdapterManifest, BuiltPlan, FloorResult } from './adapter'
 import { evaluateBreaker } from './breaker'
 import { mergeFloors, REVIEW_ACTION, SAFETY_NET_ACTION } from './floor'

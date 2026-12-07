@@ -1,9 +1,12 @@
 import { generateKeyPairSync } from 'node:crypto'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
 import { AiUnavailableError } from '@/lib/ai/providers'
 import { fenceUserInput } from '@/lib/ai/sanitize'
 import { Pipeline } from '@/lib/core/pipeline'
+
 import { CLINICAL_EXTRACT, fakeProviders } from './helpers'
 
 const generateContent = vi.fn()

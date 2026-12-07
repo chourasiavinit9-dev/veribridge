@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import type { JsonFetcher } from '../../ai/providers'
 import { WEATHER_THRESHOLDS } from '../../constants'
 import { unverifiedEvidence } from '../../core/evidence'

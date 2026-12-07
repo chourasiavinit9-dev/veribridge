@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { detectMedia, describeMedia, mediaSchema } from '@/lib/core/media'
+
 import { mergeFloors } from '@/lib/core/floor'
+import { describeMedia, detectMedia, mediaSchema } from '@/lib/core/media'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
 import { AnalyzeRequestSchema } from '@/lib/core/types'
+
 import { CIVIC_CONFIDENT, CLINICAL_EXTRACT, fakeProviders, OGG_B64, PNG_B64 } from './helpers'
 
 const b64 = (bytes: number[] | string): string =>

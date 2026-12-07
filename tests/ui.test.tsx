@@ -1,13 +1,15 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { axe } from 'vitest-axe'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+
 import { ArtifactView } from '@/components/ArtifactView'
 import { EXAMPLES } from '@/components/ExampleButtons'
 import { PlanView } from '@/components/PlanView'
 import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
+
 import { PNG_B64 } from './helpers'
 
 const PLAN: Plan = {

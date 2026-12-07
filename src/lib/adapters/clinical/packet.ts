@@ -1,16 +1,19 @@
 import 'server-only'
+
 import {
   createHash,
   createPrivateKey,
   createPublicKey,
   generateKeyPairSync,
+  type KeyObject,
   sign,
   verify,
-  type KeyObject,
 } from 'node:crypto'
+
 import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate'
 import QRCode from 'qrcode'
 import { z } from 'zod'
+
 import { LIMITS } from '../../constants'
 
 const PREFIX = 'VB1'

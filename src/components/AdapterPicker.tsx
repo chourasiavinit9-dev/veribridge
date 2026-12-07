@@ -1,4 +1,5 @@
 import { useId } from 'react'
+
 import type { AdapterId } from '@/lib/core/types'
 
 export interface AdapterOption {

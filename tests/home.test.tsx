@@ -1,14 +1,15 @@
 import { render, screen, within } from '@testing-library/react'
-import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
+import { axe } from 'vitest-axe'
+
+import manifest from '@/app/manifest'
+import HomePage from '@/app/page'
 import { AboutCard } from '@/components/AboutCard'
 import { Hero } from '@/components/Hero'
 import { HowItWorks } from '@/components/HowItWorks'
 import { SiteHeader } from '@/components/SiteHeader'
 import { Starburst } from '@/components/Starburst'
 import { WaveCard } from '@/components/WaveCard'
-import manifest from '@/app/manifest'
-import HomePage from '@/app/page'
 
 describe('home page composition', () => {
   it('has one h1 and a one-tap emergency call link for phones', () => {

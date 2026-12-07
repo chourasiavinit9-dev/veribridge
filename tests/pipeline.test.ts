@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { getAdapter } from '@/lib/core/registry'
-import { Pipeline } from '@/lib/core/pipeline'
+
 import { verifyLedger } from '@/lib/core/ledger'
+import { Pipeline } from '@/lib/core/pipeline'
+import { getAdapter } from '@/lib/core/registry'
+
 import { CIVIC_CONFIDENT, CIVIC_POTHOLE, CIVIC_RUMOR, CLINICAL_EXTRACT, CONFIDENT, fakeProviders } from './helpers'
 
 const clinical = getAdapter('clinical')

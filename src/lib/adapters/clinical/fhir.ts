@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import type { ClinicalExtract } from './schema'
 
 const CodeableText = z.object({ text: z.string().min(1) })

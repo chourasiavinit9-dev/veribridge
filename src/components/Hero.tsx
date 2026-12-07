@@ -1,4 +1,5 @@
 import { EMERGENCY_NUMBERS } from '@/lib/constants'
+
 import { Starburst } from './Starburst'
 
 /** First card: the promise in one sentence, plus a one-tap call to the emergency number on phones. */

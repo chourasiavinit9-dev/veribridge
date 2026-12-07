@@ -51,9 +51,8 @@ async function run([name, body]) {
     ms: Date.now() - started,
     ...(json.plan ? summarise(json.plan) : { error: json.error }),
   }
-  console.log(
-    `${name}: HTTP ${result.http}, ${result.status}, ${result.ms} ms, gates ${result.gates?.length}, actions: ${result.actions?.join(' | ')}`,
-  )
+  const summary = `HTTP ${result.http}, ${result.status}, ${result.ms} ms, gates ${result.gates?.length}`
+  console.log(`${name}: ${summary}, actions: ${result.actions?.join(' | ')}`)
   return result
 }
 

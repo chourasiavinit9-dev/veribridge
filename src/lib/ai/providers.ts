@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+
 import type { Media } from '../core/media'
 
 /** Provider seams. Production uses Gemini; tests inject deterministic fakes. */

@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+
 import type { CivicExtract } from '@/lib/adapters/civic/schema'
 import type { Decider, Extractor, GateAnswer, JsonFetcher, Providers } from '@/lib/ai/providers'
 

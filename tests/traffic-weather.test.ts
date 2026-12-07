@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
+
 import { adviceFor } from '@/lib/adapters/civic/advice'
-import { civicFloor, CIVIC_RULES } from '@/lib/adapters/civic/emergency'
+import { CIVIC_RULES, civicFloor } from '@/lib/adapters/civic/emergency'
+import type { CivicExtract } from '@/lib/adapters/civic/schema'
 import { checkWeather, floodEvidence, heatEvidence, parseDailyWeather, weatherUrl } from '@/lib/adapters/civic/weather'
 import { clinicalFloor } from '@/lib/adapters/clinical/emergency'
-import type { CivicExtract } from '@/lib/adapters/civic/schema'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
+
 import { CIVIC_CONFIDENT, fakeProviders } from './helpers'
 
 const civic = getAdapter('civic')
