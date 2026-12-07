@@ -49,7 +49,9 @@ Statements 100%, branches 98.58%, functions 100%, lines 100%. The 6 uncovered br
 
 Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node scripts/check-live.mjs https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
 
-**Latest run, 7 December 2026 14:54 UTC, commit `de9f700`** (fresh deployment, so an empty cache; no fallback was needed). Saved: [smoke-output/live-deployment.json](smoke-output/live-deployment.json).
+**Final deployment, 2026-12-07 18:43 UTC, commit `02d763a`** (after the code quality pass): traffic accident `emergency` in 1,781 ms, medicine text `act` in 1,715 ms, photo `act` in 5,980 ms, voice note `emergency` in 4,283 ms, each with three gate answers. Saved: [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json).
+
+**Run with per-call numbers, 7 December 2026 14:54 UTC, commit `de9f700`** (fresh deployment, so an empty cache; no fallback was needed). Saved: [smoke-output/live-deployment.json](smoke-output/live-deployment.json).
 
 | Case | HTTP, status | Total | Extraction (`gemini-3.5-flash-lite`) | Gates (`gemini-decision-1`) |
 |---|---|---|---|---|
