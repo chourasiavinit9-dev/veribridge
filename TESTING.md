@@ -6,13 +6,15 @@
 |---|---|
 | `npm test` | Vitest: unit, API route and component tests (jsdom) |
 | `npm run test:coverage` | Same, with V8 coverage |
-| `npm run test:e2e` | Playwright against a production build on port 3100 (`PW_CHANNEL=chrome` uses installed Chrome if Playwright's browser cannot be downloaded) |
+| `npm run test:e2e` | Playwright against a production build on port 3100, whose Gemini calls go to a local mock (`e2e/mock-gemini.mjs`) so runs are offline and repeatable (`PW_CHANNEL=chrome` uses installed Chrome if Playwright's browser cannot be downloaded) |
+| `npm run smoke:build` | Starts the existing production build on port 3300 and checks home, health, adapters, headers, 400, 415 and the emergency floor with AI unconfigured |
+| `npm run check:exports` | Fails on exported names that no other file uses |
 | `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local` and a Node release with `module.registerHooks`, 22.15 or later); not part of CI |
 | `npm run score` | Lint, typecheck, tests, E2E, build, audit and static checks |
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, the export check, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
 
-## Suite map: 192 Vitest tests in 11 files, plus 25 Playwright tests
+## Suite map: 238 Vitest tests in 15 files, plus 43 Playwright tests in 3 files
 
 | File | Tests | Covers |
 |---|---|---|
@@ -25,16 +27,21 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, E2E and `npm
 | `tests/routes.test.ts` | 10 | `/api/bridge/analyze` success, 400, 415, 413, generic 500 with no leak, invalid service output, rate limit 429; `/api/packet/verify`; GET routes |
 | `tests/ai.test.ts` | 12 | Gemini extractor request shape (SDK mocked), photo and voice note sent as inline data and as Decisions content blocks, model override, empty and keyless failure, Decisions request and response, `fetchJson`, service wiring, configured signing key, logger |
 | `tests/fallback.test.ts` | 7 | Model order (always two different models), transient versus permanent errors, one call in the normal case, 503 then success on the fallback, all models failing leaves the 112 safety net with no upstream error text, no retry on 400 or on a schema failure |
+| `tests/schemas.test.ts` | 20 | Valid, invalid and edge cases for the clinical and civic extraction schemas, request coordinates and text length, the verify request and the plan shape |
+| `tests/routes-service.test.ts` | 3 | The analyze route with the real service and pipeline (only the Gemini SDK mocked): success, every model failing gives a degraded plan with no upstream text, identical repeat served from the cache |
+| `tests/edges.test.ts` | 16 | Fact-check and USGS parsing edges, CO unit conversion, no-AQI and non-respiratory air advice, "no interaction" headline, QR withheld for oversized packets, wrongly shaped signed packet, network-failure fallback log, LRU order, one-byte media, declared oversize body, client file errors |
+| `tests/components.test.tsx` | 7 | Degraded result view (unverified actions, flagged ledger steps, no empty sections), unverified evidence, CAP output without QR, voice-note preview and removal, default adapter, dictation appending and interim results, dictation disappearing |
 | `tests/home.test.tsx` | 7 | New bento home: one h1, `tel:112` link, live counts from the registry, step order, decorative graphics hidden from assistive tech, nav links resolve to real sections, axe on the whole page, installable manifest |
 | `tests/ui.test.tsx` | 20 | axe on form and result, labels and descriptions, submit payload, focus moves to the result, error alerts per status, network and malformed-response failure, photo upload with preview alt text, wrong type and > 4 MB rejected with linked alerts, remove attachment, example buttons, device location granted, refused and unsupported, dictation unsupported, dictation with `aria-pressed`, Hindi language and transcript appended, status shown as text, QR alt text |
-| `e2e/app.spec.ts` | 12 | axe (WCAG 2.2 AA tags) on home, emergency, degraded and photo results and at 320 px; skip link; emergency number with AI failing; honest degraded result; keyboard adapter selection; photo-only submit with focus on the result; traffic accident example → 112 + Good Samaritan; disguised file rejected; reflow at 320 px; full keyboard-only flow; API validation; security headers incl. Permissions-Policy |
+| `e2e/app.spec.ts` | 14 | Happy path through the local Gemini mock (first model 503 twice, fallback answers, interaction warning and QR shown); every input type has a visible control; axe (WCAG 2.2 AA tags) on home, emergency, degraded and photo results and at 320 px; skip link; emergency number with AI failing; honest degraded result; keyboard adapter selection; photo-only submit with focus on the result; traffic accident example → 112 + Good Samaritan; disguised file rejected; reflow at 320 px; full keyboard-only flow; API validation; security headers incl. Permissions-Policy |
+| `e2e/states.spec.ts` | 16 | Home, emergency, degraded and verified-plan states at 320, 390, 820 and 1280 px: zero axe violations and no horizontal scroll |
 | `e2e/responsive.spec.ts` | 13 | Six viewports (320, 390, 844x390 landscape, 820, 1280, 1920 px): no horizontal scroll and zero axe violations; every button, link and radio target >= 44 px; grid is 1, 2 then 12 columns; `prefers-reduced-motion` removes all animation and motion is present otherwise; nav pills jump to sections; manifest, icon and zoom-friendly viewport; the emergency result reflows on a 360 px phone |
 
 Every test calls real code or renders a real component; model calls and network are replaced by injected fakes (`tests/helpers.ts`), never by asserting on literals.
 
 ## Coverage (V8, `src/lib` and `src/components`)
 
-Statements 98.79%, branches 90.79%, functions 98.39%, lines 99.68%. Real output: [test-results.txt](test-results.txt).
+Statements 99.86%, branches 98.28%, functions 99.6%, lines 100%. No file is below 90% branch coverage (the lowest is `VoiceDictation.tsx` at 93.75%, an unreachable `?? ''` fallback). Real output: [test-results.txt](test-results.txt).
 
 ## Live deployment checks
 

@@ -112,7 +112,7 @@ npm run dev                    # http://localhost:3000
 | `npm run lint` | ESLint, zero warnings |
 | `npm run typecheck` | `tsc --noEmit`, strict |
 | `npm test` / `npm run test:coverage` | Vitest unit, API and component (axe) tests |
-| `npm run test:e2e` | Playwright E2E against a production build (`PW_CHANNEL=chrome` uses installed Chrome) |
+| `npm run test:e2e` | Playwright E2E against a production build, with Gemini replaced by a local mock (`PW_CHANNEL=chrome` uses installed Chrome) |
 | `npm run smoke:build` | Starts the production build and checks the key routes (run after `npm run build`) |
 | `npm run check:exports` | Fails on exported names no other file uses |
 | `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |

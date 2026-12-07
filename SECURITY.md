@@ -30,4 +30,4 @@ Inputs, photos and voice notes are processed in memory and cached by hash for on
 - Rate limiting and caches are per instance, not shared across replicas.
 - There is no authentication: the app is a no-login demo. Do not expose it publicly with a paid Gemini key without adding auth or an upstream quota.
 - The Fact Check API key is sent in the request URL as that API requires; URLs are never logged.
-- Prompt-injection defence is layered and tested with fakes; its behaviour against the real models is checked only by `npm run smoke:live`.
+- Prompt-injection defence is layered and tested with fakes; against the real Decisions model only one injection sample has been checked (P(true) 0.98 on 7 December 2026). `npm run smoke:live` repeats that check.
