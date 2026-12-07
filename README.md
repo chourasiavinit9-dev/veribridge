@@ -1,5 +1,7 @@
 # VeriBridge
 
+**Live demo:** https://veribridge-five.vercel.app (no login). As of 7 December 2026 the host has no Gemini key, so the emergency rules work and AI results show as unavailable.
+
 **Problem:** in a medical emergency, a road accident, a flood or a heat wave, the information people have is messy (a pile of prescriptions, a panicked voice note, a blurry photo, a viral forward) and the systems that can help (hospitals, disaster authorities, city services) need structured, trustworthy input. That gap costs time when time saves lives.
 **Solution:** VeriBridge is a Gemini-powered universal bridge. It takes **text, voice, photos, traffic and weather reports, news forwards and messy medical history**, turns them into structured data, verifies every claim against deterministic rules and public data sources, and returns ranked, life-saving actions plus ready-to-file outputs in the formats those systems use (FHIR, CAP 1.2, Open311). When confidence is low it stops and asks for a human instead of guessing.
 

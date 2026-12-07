@@ -36,6 +36,19 @@ Every test calls real code or renders a real component; model calls and network 
 
 Statements 98.79%, branches 90.79%, functions 98.39%, lines 99.68%. Real output: [test-results.txt](test-results.txt).
 
+## Live deployment checks
+
+Vercel production, https://veribridge-five.vercel.app, commit `45c8e6b`, 7 December 2026 14:07 UTC, **with `GEMINI_MODEL` set and no `GEMINI_API_KEY`**:
+
+| Check | Result |
+|---|---|
+| `GET /api/health` | HTTP 200, `{"status":"ok"}` |
+| Home page | HTTP 200, with Content-Security-Policy and `X-Frame-Options: DENY` |
+| Traffic accident example (API request with the button's input) | HTTP 200, `emergency`, from the deterministic rules; no gate answers |
+| Photo-only submit (`samples/prescription.png`, API request) | HTTP 200, `degraded`; no gate answers |
+
+Photo reading and every other Gemini feature are **not verified** on the live URL. The browser buttons were not clicked on the live site.
+
 ## What is NOT covered
 
 - **Most live Gemini behaviour.** On 7 December 2026 the Decisions smoke test passed (including its one prompt-injection sample), the app's block-list input was accepted with text and with a 1x1 placeholder image, and simplified text extraction passed once on `gemini-3.5-flash-lite` (other Flash models tried, including the default, returned HTTP 503). Still untested live: the app's full extraction request, extraction quality, transcription and photo reading, audio input to the Decisions API, and behaviour under prompt injection beyond that one sample. None of this runs in CI; use `npm run smoke:live`.
