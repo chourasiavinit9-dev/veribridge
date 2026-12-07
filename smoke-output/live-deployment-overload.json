@@ -1,0 +1,168 @@
+{
+  "ranAt": "2026-12-07T14:19:33.050Z",
+  "base": "https://veribridge-five.vercel.app",
+  "health": 200,
+  "results": [
+    {
+      "name": "traffic accident example",
+      "http": 200,
+      "ms": 2738,
+      "status": "emergency",
+      "headline": "Emergency signs detected. Act now.",
+      "actions": [
+        "Call 112 now",
+        "You can help the injured without fear of legal trouble"
+      ],
+      "evidence": [],
+      "gates": [],
+      "ledger": [
+        {
+          "stage": "input",
+          "ok": true,
+          "detail": "Received text only."
+        },
+        {
+          "stage": "floor",
+          "ok": true,
+          "detail": "Emergency rules fired: Road accident with injured people"
+        },
+        {
+          "stage": "extract",
+          "ok": false,
+          "detail": "Extraction failed."
+        },
+        {
+          "stage": "gates",
+          "ok": true,
+          "detail": "3 gate answers."
+        },
+        {
+          "stage": "plan",
+          "ok": false,
+          "detail": "Degraded mode: extraction unavailable, only deterministic rules applied."
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "medicine text",
+      "http": 200,
+      "ms": 2865,
+      "status": "degraded",
+      "headline": "The AI service is unavailable. Showing safety rules only.",
+      "actions": [
+        "If anyone is in danger, call 112"
+      ],
+      "evidence": [],
+      "gates": [],
+      "ledger": [
+        {
+          "stage": "input",
+          "ok": true,
+          "detail": "Received text only."
+        },
+        {
+          "stage": "floor",
+          "ok": true,
+          "detail": "No emergency rule fired."
+        },
+        {
+          "stage": "extract",
+          "ok": false,
+          "detail": "Extraction failed."
+        },
+        {
+          "stage": "gates",
+          "ok": true,
+          "detail": "3 gate answers."
+        },
+        {
+          "stage": "plan",
+          "ok": false,
+          "detail": "Degraded mode: extraction unavailable, only deterministic rules applied."
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "photo only",
+      "http": 200,
+      "ms": 5379,
+      "status": "degraded",
+      "headline": "The AI service is unavailable. Showing safety rules only.",
+      "actions": [
+        "If anyone is in danger, call 112"
+      ],
+      "evidence": [],
+      "gates": [],
+      "ledger": [
+        {
+          "stage": "input",
+          "ok": true,
+          "detail": "Received image (image/png)."
+        },
+        {
+          "stage": "floor",
+          "ok": true,
+          "detail": "No emergency rule fired."
+        },
+        {
+          "stage": "extract",
+          "ok": false,
+          "detail": "Extraction failed."
+        },
+        {
+          "stage": "gates",
+          "ok": true,
+          "detail": "3 gate answers."
+        },
+        {
+          "stage": "plan",
+          "ok": false,
+          "detail": "Degraded mode: extraction unavailable, only deterministic rules applied."
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "voice only",
+      "http": 200,
+      "ms": 4595,
+      "status": "degraded",
+      "headline": "The AI service is unavailable. Showing safety rules only.",
+      "actions": [
+        "If anyone is in danger, call 112"
+      ],
+      "evidence": [],
+      "gates": [],
+      "ledger": [
+        {
+          "stage": "input",
+          "ok": true,
+          "detail": "Received audio (audio/wav)."
+        },
+        {
+          "stage": "floor",
+          "ok": true,
+          "detail": "No emergency rule fired."
+        },
+        {
+          "stage": "extract",
+          "ok": false,
+          "detail": "Extraction failed."
+        },
+        {
+          "stage": "gates",
+          "ok": true,
+          "detail": "3 gate answers."
+        },
+        {
+          "stage": "plan",
+          "ok": false,
+          "detail": "Degraded mode: extraction unavailable, only deterministic rules applied."
+        }
+      ],
+      "artifacts": []
+    }
+  ]
+}

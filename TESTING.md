@@ -38,20 +38,28 @@ Statements 98.79%, branches 90.79%, functions 98.39%, lines 99.68%. Real output:
 
 ## Live deployment checks
 
-Vercel production, https://veribridge-five.vercel.app, commit `45c8e6b`, 7 December 2026 14:07 UTC, **with `GEMINI_MODEL` set and no `GEMINI_API_KEY`**:
+Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node scripts/check-live.mjs https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
 
-| Check | Result |
-|---|---|
-| `GET /api/health` | HTTP 200, `{"status":"ok"}` |
-| Home page | HTTP 200, with Content-Security-Policy and `X-Frame-Options: DENY` |
-| Traffic accident example (API request with the button's input) | HTTP 200, `emergency`, from the deterministic rules; no gate answers |
-| Photo-only submit (`samples/prescription.png`, API request) | HTTP 200, `degraded`; no gate answers |
+**Fresh run, 7 December 2026 14:16 UTC, commit `6dad1c5`** (every answer came from Gemini, none from the cache):
 
-Photo reading and every other Gemini feature are **not verified** on the live URL. The browser buttons were not clicked on the live site.
+| Case | HTTP, status | Total | Extraction (`gemini-3.5-flash-lite`) | Gates (`gemini-decision-1`) | What it showed |
+|---|---|---|---|---|---|
+| Traffic accident example | 200, `emergency` | 2,485 ms | 1,403 ms, 305 tokens | 248 ms, 379 tokens | "Call 112 now", Good Samaritan guidance, CAP draft released |
+| Medicine text (Ecosprin, Coumadin) | 200, `act` | 6,993 ms | 5,923 ms, 269 tokens | 171 ms, 375 tokens | warfarin + aspirin warning, signed packet and QR |
+| Photo only (`prescription.png`) | 200, `act` | 2,826 ms | 1,515 ms, 1,412 tokens | 324 ms, 1,445 tokens | both medicines read from the photo, same warning |
+| Voice only (`voice-note.wav`, synthetic speech) | 200, `emergency` | 4,866 ms | 1,359 ms, 422 tokens | 256 ms, 574 tokens | ledger: "On transcribed or photographed text: Emergency rules fired: Chest pain or pressure" |
+
+A packet from that deployment was then checked with `POST /api/packet/verify`: `valid: true`. The JSON file of this run was overwritten by later runs; the numbers above are the values printed during the run.
+
+**Overload, 14:19 to 14:31 UTC, commit `1c40c47`:** Google answered HTTP 503 ("high demand") for both extraction models on most requests (once 429, once a timeout). The traffic accident still returned `emergency` with "Call 112 now" from the deterministic rules; the other cases returned `degraded` with "If anyone is in danger, call 112". No error text reached the client. Saved: [smoke-output/live-deployment-overload.json](smoke-output/live-deployment-overload.json).
+
+**Recovery, 14:33 UTC, commit `1c40c47`:** all four cases succeeded again (`emergency`, `act`, `act`, `emergency`, three gate answers each). Only the medicine text made a new extraction call (4,028 ms, 269 tokens); the others were answered from the per-instance cache filled by the previous attempt. Saved: [smoke-output/live-deployment.json](smoke-output/live-deployment.json).
+
+The browser buttons were not clicked on the live site; the checks used the same JSON the buttons send. `npm run smoke:live` (local, with the app's own extractor and decider) has **not** been run with the new script, because no key is stored on the development machine.
 
 ## What is NOT covered
 
-- **Most live Gemini behaviour.** On 7 December 2026 the Decisions smoke test passed (including its one prompt-injection sample), the app's block-list input was accepted with text and with a 1x1 placeholder image, and simplified text extraction passed once on `gemini-3.5-flash-lite` (other Flash models tried, including the default, returned HTTP 503). Still untested live: the app's full extraction request, extraction quality, transcription and photo reading, audio input to the Decisions API, and behaviour under prompt injection beyond that one sample. None of this runs in CI; use `npm run smoke:live`.
+- **Live Gemini quality beyond the checks above.** One synthetic photo and one synthetic voice clip were tested live; real handwriting, noisy recordings, other languages and prompt injection beyond one sample were not. Live calls never run in CI (E2E uses the local mock in `e2e/mock-gemini.mjs`).
 - Real microphone dictation (the Web Speech API is replaced by a fake in tests) and real device location.
 - Live Open-Meteo (air and weather), Fact Check and USGS responses are tested through fixtures shaped from their documentation, not through live calls.
 - Docker image build (no Docker daemon in the sandbox).

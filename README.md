@@ -1,6 +1,6 @@
 # VeriBridge
 
-**Live demo:** https://veribridge-five.vercel.app (no login). As of 7 December 2026 the host has no Gemini key, so the emergency rules work and AI results show as unavailable.
+**Live demo:** https://veribridge-five.vercel.app (no login, Gemini key set on the host). When Google's models are overloaded the AI results show as unavailable and the emergency rules still work ([TESTING.md](TESTING.md#live-deployment-checks)).
 
 **Problem:** in a medical emergency, a road accident, a flood or a heat wave, the information people have is messy (a pile of prescriptions, a panicked voice note, a blurry photo, a viral forward) and the systems that can help (hospitals, disaster authorities, city services) need structured, trustworthy input. That gap costs time when time saves lives.
 **Solution:** VeriBridge is a Gemini-powered universal bridge. It takes **text, voice, photos, traffic and weather reports, news forwards and messy medical history**, turns them into structured data, verifies every claim against deterministic rules and public data sources, and returns ranked, life-saving actions plus ready-to-file outputs in the formats those systems use (FHIR, CAP 1.2, Open311). When confidence is low it stops and asks for a human instead of guessing.
@@ -92,13 +92,9 @@ Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ADAPTER
 
 ## Not verified here (read before judging)
 
-Live checks run on 7 December 2026:
+Live checks on the deployed app, 7 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): the traffic accident example, a medicine list, a synthetic prescription photo and a synthetic voice note all produced verified plans through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). For about 12 minutes afterwards Google answered HTTP 503 for both extraction models; the app then returned the emergency floor or the "call 112" safety net, as designed.
 
-- **Passed:** the Decisions API smoke test (response shape and prompt-injection detection). The block-list input format the app sends was also accepted, with text alone and with text plus a 1x1 placeholder image.
-- **Passed once:** the smoke test's simplified text extraction on `gemini-3.5-flash-lite`.
-- **Not passed:** the same extraction on the default `gemini-3.8-flash`, and on 3.7, 3.6 and 3.5 Flash and 3.1 Flash-Lite, returned HTTP 503 ("high demand"). Set `GEMINI_MODEL` to use another model.
-
-**Still not verified live:** the app's own full extraction request, real photo reading, voice-note transcription and audio input to the Decisions API. These are covered by tests with injected fakes only. Run `GEMINI_API_KEY=... npm run smoke:live` (add `SMOKE_IMAGE=... SMOKE_AUDIO=...` for a real photo and voice note).
+**Not verified:** real handwriting, noisy or non-English voice notes, a manual screen-reader session, and the browser buttons on the live site (the live checks sent the same JSON through the API).
 Not implemented: live video, live translation of the output, Google Maps routing, a full offline PWA, GRAP restrictions, openFDA label lookups.
 
 ## Setup
