@@ -1,0 +1,42 @@
+# Audit
+
+A strict self-review against the six Hack2Skill dimensions, written for a reader who has only this repository. Scores are estimates, not the official result.
+
+## Baseline (7 December 2026, commit `1c40c47`, before this audit's fixes)
+
+Real output from this machine (`NO_COLOR=1 PW_CHANNEL=chrome`, Node v25.2.1):
+
+```
+npm run lint            exit 0
+npm run typecheck       exit 0
+npm run test:coverage   exit 0   Test Files 11 passed (11), Tests 192 passed (192)
+                                 Statements 98.79% (738/747), Branches 90.88% (369/406),
+                                 Functions 98.39% (245/249), Lines 99.68% (629/631)
+npm run test:e2e        exit 0   25 passed (13.3s)
+npm run build           exit 0
+npm audit --audit-level=high  exit 0   found 0 vulnerabilities
+npm run score           Gate: 0 failing, 0 warnings.
+```
+
+ESLint with `max-lines-per-function` lowered to 25 over `src` and `scripts`: no function over 25 lines. Files below 90% branch coverage: `PlanView.tsx` (50%), `Workbench.tsx` (66.7%), `files.ts` (70%), `clinical/index.ts` (72.7%), `AttachmentField.tsx` (78.6%), `factcheck.ts` (80%), `VoiceDictation.tsx` (81.3%), `ArtifactView.tsx` (83.3%), `usgs.ts` (83.3%), `cache.ts` (85.7%), `aqi.ts` (87.5%).
+
+| Dimension | Baseline | Evidence | Weakest point | Fix |
+|---|---|---|---|---|
+| Testing | 94 | 192 Vitest + 25 Playwright tests, axe, CI | E2E never sees a working AI answer: the placeholder key makes every model call fail, so the happy path and the 503 fallback are untested end to end. 11 files under 90% branch coverage. No production-build smoke script | Local mock Gemini server for E2E (happy, AI-down, 503-then-fallback); branch tests; `scripts/smoke-build.mjs` in CI |
+| Efficiency | 95 | Parallel calls, content-hash LRU, `next/dynamic` | `EFFICIENCY.md` says latency and tokens are "not measured" although live numbers now exist | Put measured latency, tokens and bundle sizes in `EFFICIENCY.md` |
+| Code Quality | 95 | strict TS, ESLint zero warnings, functions ≤ 25 lines | `scripts/` is excluded from lint; `/api/packet/verify` keeps its Zod schema in the route and calls the adapter directly, skipping the service layer; "no dead exports" is claimed without a command | Lint `scripts/`; move the schema to `core/types.ts` and the call into `service.ts`; check exports with a script |
+| Problem Alignment | 96 | Traceability matrix, decision table, adapters | README still says the live host has no Gemini key and that photo and voice were never verified live; the matrix has no "visible UI path" column | Update README and alignment docs from the live run; add the UI path per input |
+| Security | 96 | CSP, HSTS, Zod, magic bytes, rate limit, no leaks | CSP allows inline scripts (Next.js hydration) without saying so; verify-route input schema lives outside the shared schema module | Document the CSP trade-off in SECURITY.md; move the schema |
+| Accessibility | 96 | axe on home at 6 viewports, results at one viewport, keyboard E2E | Result states (emergency, degraded, act) are not axe-checked across viewports; no screen-reader session | axe on every state at 320, 390, 820, 1280 px; manual checklist stays open for a human |
+
+### Fixes ranked by score impact
+
+1. Testing: mock-Gemini E2E for happy, AI-down and fallback paths; branch coverage; build smoke script.
+2. Efficiency and Alignment: replace stale "not measured / no key / not verified" text with the live numbers.
+3. Code Quality: lint scripts, verify-route layering, export check.
+4. Accessibility: axe across viewports for every result state.
+5. Security: CSP note and shared schema.
+
+## After the fixes
+
+Filled in at the end of the audit (see the section below once it exists).
