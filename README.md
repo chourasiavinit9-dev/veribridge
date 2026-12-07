@@ -90,7 +90,13 @@ Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ADAPTER
 
 ## Not verified here (read before judging)
 
-The build sandbox could not reach `generativelanguage.googleapis.com`, so **real Gemini calls (text, photo and audio extraction and the Decisions API) are covered by tests with injected fakes and by the SDK's type definitions, not by a live call**. Run `GEMINI_API_KEY=... npm run smoke:live` (add `SMOKE_IMAGE=... SMOKE_AUDIO=...` for a real photo and voice note). See [AI.md](AI.md) and [TESTING.md](TESTING.md).
+Live checks run on 7 December 2026:
+
+- **Passed:** the Decisions API smoke test (response shape and prompt-injection detection). The block-list input format the app sends was also accepted, with text alone and with text plus a 1x1 placeholder image.
+- **Passed once:** the smoke test's simplified text extraction on `gemini-3.5-flash-lite`.
+- **Not passed:** the same extraction on the default `gemini-3.8-flash`, and on 3.7, 3.6 and 3.5 Flash and 3.1 Flash-Lite, returned HTTP 503 ("high demand"). Set `GEMINI_MODEL` to use another model.
+
+**Still not verified live:** the app's own full extraction request, real photo reading, voice-note transcription and audio input to the Decisions API. These are covered by tests with injected fakes only. Run `GEMINI_API_KEY=... npm run smoke:live` (add `SMOKE_IMAGE=... SMOKE_AUDIO=...` for a real photo and voice note).
 Not implemented: live video, live translation of the output, Google Maps routing, a full offline PWA, GRAP restrictions, openFDA label lookups.
 
 ## Setup
