@@ -35,6 +35,39 @@ Target: **WCAG 2.2 AA**. No AAA claim is made.
 - **Reflow E2E**: `scrollWidth` equals viewport width at 320 px.
 - Component tests assert accessible names, descriptions, `aria-pressed`, `aria-invalid`, alerts and focus (`tests/ui.test.tsx`).
 
+## Latest automated run
+
+7 December 2026, `PW_CHANNEL=chrome npx playwright test e2e/responsive.spec.ts -g "no axe violations"`:
+
+```
+✓  small phone (320x568): no horizontal scroll, no axe violations
+✓  phone (390x844): no horizontal scroll, no axe violations
+✓  large phone landscape (844x390): no horizontal scroll, no axe violations
+✓  tablet (820x1180): no horizontal scroll, no axe violations
+✓  laptop (1280x800): no horizontal scroll, no axe violations
+✓  wide desktop (1920x1080): no horizontal scroll, no axe violations
+6 passed (6.2s)
+```
+
+## Manual checks
+
+**Status: not yet performed.** A template for a person to fill in with VoiceOver or NVDA. Blank cells mean untested.
+
+Tester: ____  Date: ____  Screen reader and version: ____  Browser and OS: ____
+
+| # | Check | Expected | Result (pass/fail) | Notes |
+|---|---|---|---|---|
+| 1 | Press Tab once on page load, activate the link | "Skip to content" is announced and focus moves to main | | |
+| 2 | Navigate by headings and landmarks | One h1, ordered headings, header/main/footer | | |
+| 3 | Move through the form | Every control is announced with its label and state | | |
+| 4 | Attach a wrong or oversized file | The error is announced and tied to the input | | |
+| 5 | Submit the traffic accident example | Loading is announced, then focus lands on the result heading | | |
+| 6 | Read the emergency result | "Emergency" and the 112 action are announced first | | |
+| 7 | Toggle dictation | Pressed state and "Listening" are announced | | |
+| 8 | Use "Use my location" and deny it | The refusal is announced | | |
+| 9 | Complete the whole flow with the keyboard only | No trap; focus is always visible | | |
+| 10 | Zoom to 200% and 400% | No loss of content or horizontal scrolling | | |
+
 ## Limits
 
 Automated tools cover only part of WCAG; no manual screen-reader session (NVDA/VoiceOver) was recorded in this build. Output text is English; Hindi is supported for dictation input. A replacement UI must keep these behaviours ([UI_CONTRACT.md](UI_CONTRACT.md)).
