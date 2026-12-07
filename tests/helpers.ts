@@ -1,7 +1,9 @@
 import { vi } from 'vitest'
+import { z } from 'zod'
 
 import type { CivicExtract } from '@/lib/adapters/civic/schema'
 import type { Decider, Extractor, GateAnswer, JsonFetcher, Providers } from '@/lib/ai/providers'
+import { AnalyzeResponseSchema } from '@/lib/core/types'
 
 export const NOW = new Date('2026-12-06T10:00:00.000Z')
 
@@ -83,3 +85,30 @@ export const CIVIC_POTHOLE: CivicExtract = {
   severity: 'medium',
   claims: [],
 }
+
+/** Reads a JSON response and checks its shape, so tests never assert a type with `as`. */
+export async function readJson<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+  return schema.parse(await response.json())
+}
+
+type RecordedMock = { mock: { calls: ReadonlyArray<readonly unknown[]> } }
+
+/** One argument of one recorded mock call, checked against a schema. */
+export function callArg<T>(mock: RecordedMock, schema: z.ZodType<T>, call = 0, arg = 0): T {
+  return schema.parse(mock.mock.calls[call]?.[arg])
+}
+
+export const ModelCallSchema = z.object({ model: z.string() })
+export const PlanBodySchema = AnalyzeResponseSchema.extend({ requestId: z.string() })
+export const ErrorBodySchema = z.object({
+  error: z.string(),
+  issues: z.array(z.object({ path: z.array(z.union([z.string(), z.number()])), message: z.string() })).optional(),
+  requestId: z.string(),
+})
+export const VerifyBodySchema = z.object({
+  valid: z.boolean(),
+  issuedAt: z.string().nullable(),
+  keyId: z.string().nullable(),
+  requestId: z.string(),
+})
+export const AdaptersBodySchema = z.object({ adapters: z.array(z.object({ id: z.string() })) })

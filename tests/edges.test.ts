@@ -34,8 +34,14 @@ const SMOGGY = {
 afterEach(() => vi.restoreAllMocks())
 
 describe('public-data parsing edges', () => {
-  it('treats a review without a rating, a missing claims list or a malformed reply as "no fact-check found"', () => {
-    for (const raw of [{ claims: [{ claimReview: [{ publisher: { name: 'X' } }] }] }, {}, { claims: 'nope' }]) {
+  it('treats a claim or review without a rating, no claims list or a malformed reply as "no fact-check found"', () => {
+    const replies = [
+      { claims: [{ claimReview: [{ publisher: { name: 'X' } }] }] },
+      { claims: [{ text: 'x' }] },
+      {},
+      { claims: 'nope' },
+    ]
+    for (const raw of replies) {
       expect(evidenceFromFactCheck(raw, 0, 'dam opens').verified).toBe(false)
     }
   })
@@ -184,7 +190,7 @@ describe('client attachment reading', () => {
 
   it('reports an unreadable file instead of sending an empty attachment', async () => {
     vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
-      this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>)
+      this.dispatchEvent(new ProgressEvent('error'))
     })
     expect(await readAttachment(new File(['x'], 'a.png', { type: 'image/png' }), 'image')).toEqual({
       ok: false,

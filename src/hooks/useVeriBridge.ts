@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useState } from 'react'
 
-import { type AnalyzeInput, type Plan, PlanSchema } from '@/lib/core/types'
+import { type AnalyzeInput, AnalyzeResponseSchema, type Plan } from '@/lib/core/types'
 
 export type BridgeState =
   { phase: 'idle' } | { phase: 'loading' } | { phase: 'error'; message: string } | { phase: 'done'; plan: Plan }
@@ -35,8 +35,8 @@ export function useVeriBridge(): { state: BridgeState; submit: (request: Analyze
         setState({ phase: 'error', message: ERROR_MESSAGES[response.status] ?? GENERIC_ERROR })
         return
       }
-      const parsed = PlanSchema.safeParse(((await response.json()) as { plan: unknown }).plan)
-      setState(parsed.success ? { phase: 'done', plan: parsed.data } : { phase: 'error', message: GENERIC_ERROR })
+      const parsed = AnalyzeResponseSchema.safeParse(await response.json())
+      setState(parsed.success ? { phase: 'done', plan: parsed.data.plan } : { phase: 'error', message: GENERIC_ERROR })
     } catch {
       setState({ phase: 'error', message: GENERIC_ERROR })
     }

@@ -39,12 +39,12 @@ const redact = (text: string): string =>
 /** Collects the app's structured log lines (model used, latency, tokens, fallbacks). */
 const calls: unknown[] = []
 const write = process.stdout.write.bind(process.stdout)
-process.stdout.write = ((chunk: string | Uint8Array) => {
+process.stdout.write = (chunk: string | Uint8Array): boolean => {
   const line = String(chunk)
   if (!line.startsWith('{"level"')) return write(chunk)
   calls.push(JSON.parse(line))
   return true
-}) as typeof process.stdout.write
+}
 
 const checks: Check[] = []
 

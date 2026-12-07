@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Plan } from '@/lib/core/types'
+import { AnalyzeResponseSchema, type Plan } from '@/lib/core/types'
 
 import { CLINICAL_EXTRACT, CONFIDENT } from './helpers'
 
@@ -29,7 +29,7 @@ async function analyze(text: string): Promise<{ status: number; plan: Plan; raw:
   })
   const response = await POST(req)
   const raw = await response.text()
-  return { status: response.status, plan: (JSON.parse(raw) as { plan: Plan }).plan, raw }
+  return { status: response.status, plan: AnalyzeResponseSchema.parse(JSON.parse(raw)).plan, raw }
 }
 
 const answers = Object.fromEntries(

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
+import { z } from 'zod'
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 
@@ -8,10 +9,13 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
   expect(violations).toEqual([])
 }
 
-type MockCall = { model: string; status: number; run: string | null }
+const MockCallsSchema = z.object({
+  calls: z.array(z.object({ model: z.string(), status: z.number(), run: z.string().nullable() })),
+})
+const AdaptersSchema = z.object({ adapters: z.array(z.object({ id: z.string() })) })
 
-async function mockCalls(request: APIRequestContext): Promise<MockCall[]> {
-  return ((await (await request.get('http://127.0.0.1:3199/calls')).json()) as { calls: MockCall[] }).calls
+async function mockCalls(request: APIRequestContext): Promise<z.infer<typeof MockCallsSchema>['calls']> {
+  return MockCallsSchema.parse(await (await request.get('http://127.0.0.1:3199/calls')).json()).calls
 }
 
 async function submit(page: Page, text: string): Promise<void> {
@@ -129,7 +133,7 @@ test('the API rejects a disguised file whose bytes are not an image', async ({ r
 
 test('API: health, adapters and validation errors', async ({ request }) => {
   expect((await request.get('/api/health')).ok()).toBe(true)
-  const adapters = (await (await request.get('/api/adapters')).json()) as { adapters: Array<{ id: string }> }
+  const adapters = AdaptersSchema.parse(await (await request.get('/api/adapters')).json())
   expect(adapters.adapters.map((adapter) => adapter.id)).toEqual(['clinical', 'civic'])
   const invalid = await request.post('/api/bridge/analyze', { data: { adapter: 'clinical', text: '' } })
   expect(invalid.status()).toBe(400)

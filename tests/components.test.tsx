@@ -1,10 +1,12 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ArtifactView } from '@/components/ArtifactView'
 import { AttachmentField } from '@/components/AttachmentField'
 import { PlanView } from '@/components/PlanView'
+import { VoiceDictation } from '@/components/VoiceDictation'
 import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
@@ -80,6 +82,14 @@ describe('AttachmentField for a voice note', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Remove voice note' }))
     expect(onChange).toHaveBeenCalledWith(undefined)
+  })
+})
+
+describe('VoiceDictation on the server', () => {
+  it('renders the text alternative, so the first paint never shows a dictation button the browser may lack', () => {
+    expect(renderToString(<VoiceDictation onTranscript={() => undefined} />)).toContain(
+      'Live dictation is not available in this browser.',
+    )
   })
 })
 

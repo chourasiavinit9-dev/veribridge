@@ -18,12 +18,15 @@ interface Recognition {
 }
 type RecognitionConstructor = new () => Recognition
 
+const isRecognitionConstructor = (value: unknown): value is RecognitionConstructor => typeof value === 'function'
+
+/** The standard constructor if the browser has it, otherwise Chrome's prefixed one. */
 function recognitionConstructor(): RecognitionConstructor | undefined {
-  const scope = globalThis as {
-    SpeechRecognition?: RecognitionConstructor
-    webkitSpeechRecognition?: RecognitionConstructor
-  }
-  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition
+  const candidates: unknown[] = [
+    Reflect.get(globalThis, 'SpeechRecognition'),
+    Reflect.get(globalThis, 'webkitSpeechRecognition'),
+  ]
+  return candidates.find(isRecognitionConstructor)
 }
 
 const noSubscription = (): (() => void) => () => undefined

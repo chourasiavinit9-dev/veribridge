@@ -50,10 +50,13 @@ export interface AqiResult {
   dominant: Pollutant
 }
 
+const isReading = (entry: [string, number | undefined]): entry is [Pollutant, number] =>
+  Object.hasOwn(BREAKPOINTS, entry[0]) && entry[1] !== undefined
+
 /** Overall AQI is the worst sub-index, as in the CPCB method. Returns undefined when nothing was measured. */
 export function computeAqi(concentrations: Concentrations): AqiResult | undefined {
   let best: AqiResult | undefined
-  for (const [pollutant, value] of Object.entries(concentrations) as Array<[Pollutant, number]>) {
+  for (const [pollutant, value] of Object.entries(concentrations).filter(isReading)) {
     const index = subIndex(pollutant, value)
     if (!best || index > best.index) best = { index, category: categoryFor(index), dominant: pollutant }
   }

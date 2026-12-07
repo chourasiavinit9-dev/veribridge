@@ -29,7 +29,8 @@ async function readBody(
   const raw = await req.text()
   if (raw.length > LIMITS.MAX_BODY_BYTES) return { ok: false, status: 413, error: API_ERRORS.PAYLOAD_TOO_LARGE }
   try {
-    return { ok: true, body: JSON.parse(raw) as unknown }
+    const body: unknown = JSON.parse(raw)
+    return { ok: true, body }
   } catch {
     return { ok: false, status: 400, error: API_ERRORS.BAD_JSON }
   }

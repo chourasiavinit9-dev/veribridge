@@ -6,7 +6,7 @@ import { geminiExtractor } from '@/lib/ai/gemini'
 import { SAFETY_NET_ACTION } from '@/lib/core/floor'
 import { Pipeline } from '@/lib/core/pipeline'
 
-import { CLINICAL_EXTRACT, fakeProviders } from './helpers'
+import { callArg, CLINICAL_EXTRACT, fakeProviders, ModelCallSchema } from './helpers'
 
 const generateContent = vi.fn()
 
@@ -18,7 +18,8 @@ vi.mock('@google/genai', () => ({
 
 const httpError = (status: number) => Object.assign(new Error(`upstream detail ${status}`), { status })
 const request = { text: 'x', media: [], instructions: 'i', schema: clinicalAdapter.extractionSchema }
-const modelsCalled = () => generateContent.mock.calls.map((call) => (call[0] as { model: string }).model)
+const modelsCalled = () =>
+  generateContent.mock.calls.map((_, index) => callArg(generateContent, ModelCallSchema, index).model)
 const run = (text: string) =>
   new Pipeline({ ...fakeProviders(), extractor: geminiExtractor }).run(clinicalAdapter, { adapter: 'clinical', text })
 
@@ -38,6 +39,10 @@ describe('model fallback', () => {
     expect(modelChain('custom')).toEqual(['custom', 'gemini-3.5-flash-lite'])
     expect(modelChain('')).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash-lite'])
     expect(modelChain('gemini-3.5-flash-lite')).toEqual(['gemini-3.5-flash-lite', 'gemini-3.8-flash'])
+  })
+
+  it('ignores a status that is not a number', () => {
+    expect(isTransient(Object.assign(new Error('odd upstream'), { status: '503' }))).toBe(false)
   })
 
   it('treats overload, rate limit, timeout and network failure as transient, and nothing else', () => {

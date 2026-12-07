@@ -1,13 +1,26 @@
 import { generateKeyPairSync } from 'node:crypto'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 
 import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
 import { AiUnavailableError } from '@/lib/ai/providers'
 import { fenceUserInput } from '@/lib/ai/sanitize'
 import { Pipeline } from '@/lib/core/pipeline'
 
-import { CLINICAL_EXTRACT, fakeProviders } from './helpers'
+import { callArg, CLINICAL_EXTRACT, fakeProviders, ModelCallSchema } from './helpers'
+
+/** Shapes of the recorded Gemini SDK calls these tests inspect. */
+const TextCallSchema = z.object({
+  model: z.string(),
+  contents: z.array(z.object({ parts: z.array(z.object({ text: z.string() })) })),
+  config: z.object({
+    responseMimeType: z.string(),
+    responseJsonSchema: z.record(z.string(), z.unknown()),
+    abortSignal: z.instanceof(AbortSignal),
+  }),
+})
+const PartsCallSchema = z.object({ contents: z.array(z.object({ parts: z.array(z.unknown()) })) })
 
 const generateContent = vi.fn()
 const createDecision = vi.fn()
@@ -40,11 +53,7 @@ describe('geminiExtractor', () => {
       schema: ClinicalExtractSchema,
     })
     expect(result).toBe('{"ok":true}')
-    const call = generateContent.mock.calls[0]?.[0] as {
-      model: string
-      contents: Array<{ parts: Array<{ text: string }> }>
-      config: Record<string, unknown>
-    }
+    const call = callArg(generateContent, TextCallSchema)
     expect(call.model).toBe('gemini-3.8-flash')
     expect(call.contents[0]?.parts[0]?.text).toBe(fenceUserInput('aspirin'))
     expect(call.config.responseMimeType).toBe('application/json')
@@ -60,7 +69,7 @@ describe('geminiExtractor', () => {
     await geminiExtractor.extract(request)
     vi.stubEnv('GEMINI_MODEL', '   ')
     await geminiExtractor.extract(request)
-    const models = generateContent.mock.calls.map((call) => (call[0] as { model: string }).model)
+    const models = generateContent.mock.calls.map((_, index) => callArg(generateContent, ModelCallSchema, index).model)
     expect(models).toEqual(['custom-model', 'gemini-3.8-flash'])
   })
 
@@ -105,7 +114,7 @@ describe('multimodal input', () => {
     generateContent.mockResolvedValue({ text: '{}' })
     const { geminiExtractor } = await import('@/lib/ai/gemini')
     await geminiExtractor.extract({ text: '', media: [photo, voice], instructions: 'i', schema: ClinicalExtractSchema })
-    const parts = (generateContent.mock.calls[0]?.[0] as { contents: Array<{ parts: unknown[] }> }).contents[0]?.parts
+    const parts = callArg(generateContent, PartsCallSchema).contents[0]?.parts
     expect(parts).toEqual([
       { text: fenceUserInput('') },
       { inlineData: { mimeType: 'image/png', data: photo.data } },
@@ -122,7 +131,7 @@ describe('multimodal input', () => {
       [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }],
       [photo, voice],
     )
-    expect((createDecision.mock.calls[0]?.[0] as { input: unknown }).input).toEqual([
+    expect(callArg(createDecision, z.object({ input: z.unknown() })).input).toEqual([
       { type: 'text', text: fenceUserInput('help') },
       { type: 'image', data: photo.data, mime_type: 'image/png' },
       { type: 'audio', data: voice.data, mime_type: 'audio/ogg' },
@@ -146,7 +155,8 @@ describe('fetchJson', () => {
     vi.stubGlobal('fetch', fetchMock)
     const { fetchJson } = await import('@/lib/ai/lookup')
     expect(await fetchJson('https://example.com/x')).toEqual({ a: 1 })
-    expect((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].signal).toBeInstanceOf(AbortSignal)
+    const init = callArg(fetchMock, z.object({ signal: z.instanceof(AbortSignal) }), 0, 1)
+    expect(init.signal).toBeInstanceOf(AbortSignal)
   })
 })
 

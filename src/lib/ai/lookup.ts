@@ -14,5 +14,6 @@ export const fetchJson: JsonFetcher = async (url) => {
     headers: { Accept: 'application/json' },
   })
   if (!response.ok) throw new Error(`lookup failed with status ${response.status}`)
-  return (await response.json()) as unknown
+  const body: unknown = await response.json()
+  return body
 }

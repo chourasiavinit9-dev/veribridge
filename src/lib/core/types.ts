@@ -75,6 +75,9 @@ export const PlanSchema = z.object({
   disclaimer: z.string(),
 })
 
+/** What a client reads from POST /api/bridge/analyze: the plan, checked again on arrival. */
+export const AnalyzeResponseSchema = z.object({ plan: PlanSchema })
+
 export type AdapterId = z.infer<typeof AdapterIdSchema>
 /** Parsed request (media decoded and typed). */
 export type AnalyzeRequest = z.output<typeof AnalyzeRequestSchema>

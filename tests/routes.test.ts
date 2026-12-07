@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPacket, publicKeyB64 } from '@/lib/adapters/clinical/packet'
 import type { Plan } from '@/lib/core/types'
 
-import { NOW } from './helpers'
+import { AdaptersBodySchema, ErrorBodySchema, NOW, PlanBodySchema, readJson, VerifyBodySchema } from './helpers'
 
 const analyzeMock = vi.fn()
 vi.mock('@/lib/core/service', async (importOriginal) => ({
@@ -48,7 +48,7 @@ describe('POST /api/bridge/analyze', () => {
   it('returns the validated plan and a request id', async () => {
     analyzeMock.mockResolvedValue(PLAN)
     const response = await analyzePost(post({ adapter: 'clinical', text: 'hello' }))
-    const json = (await response.json()) as { plan: Plan; requestId: string }
+    const json = await readJson(response, PlanBodySchema)
     expect(response.status).toBe(200)
     expect(json.plan.headline).toBe('ok')
     expect(response.headers.get('cache-control')).toBe('no-store')
@@ -57,10 +57,10 @@ describe('POST /api/bridge/analyze', () => {
 
   it('returns 400 with field paths for invalid input and never calls the service', async () => {
     const response = await analyzePost(post({ adapter: 'clinical', text: '' }))
-    const json = (await response.json()) as { error: string; issues: Array<{ path: string[] }> }
+    const json = await readJson(response, ErrorBodySchema)
     expect(response.status).toBe(400)
     expect(json.error).toBe('validation_failed')
-    expect(json.issues[0]?.path).toEqual(['text'])
+    expect(json.issues?.[0]?.path).toEqual(['text'])
     expect(analyzeMock).not.toHaveBeenCalled()
   })
 
@@ -109,14 +109,12 @@ describe('POST /api/bridge/analyze', () => {
 describe('POST /api/packet/verify', () => {
   it('confirms a genuine packet and rejects a tampered one', async () => {
     const packet = createPacket({ a: 1 }, NOW)
-    const good = (await (await verifyPost(post({ packet, publicKey: publicKeyB64() }))).json()) as {
-      valid: boolean
-      issuedAt: string
-    }
+    const good = await readJson(await verifyPost(post({ packet, publicKey: publicKeyB64() })), VerifyBodySchema)
     expect(good).toMatchObject({ valid: true, issuedAt: NOW.toISOString() })
-    const bad = (await (await verifyPost(post({ packet: `${packet}x`, publicKey: publicKeyB64() }))).json()) as {
-      valid: boolean
-    }
+    const bad = await readJson(
+      await verifyPost(post({ packet: `${packet}x`, publicKey: publicKeyB64() })),
+      VerifyBodySchema,
+    )
     expect(bad.valid).toBe(false)
   })
 
@@ -127,7 +125,7 @@ describe('POST /api/packet/verify', () => {
 
 describe('GET routes', () => {
   it('lists adapters and reports health', async () => {
-    const adapters = (await adaptersGet().json()) as { adapters: Array<{ id: string }> }
+    const adapters = await readJson(adaptersGet(), AdaptersBodySchema)
     expect(adapters.adapters.map((adapter) => adapter.id)).toEqual(['clinical', 'civic'])
     expect(await healthGet().json()).toEqual({ status: 'ok' })
   })

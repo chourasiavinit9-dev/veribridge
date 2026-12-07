@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { z } from 'zod'
 
 import { ArtifactView } from '@/components/ArtifactView'
 import { EXAMPLES } from '@/components/ExampleButtons'
@@ -10,7 +11,7 @@ import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
 
-import { PNG_B64 } from './helpers'
+import { callArg, PNG_B64 } from './helpers'
 
 const PLAN: Plan = {
   adapter: 'clinical',
@@ -43,10 +44,35 @@ function stubFetch(status: number, body: unknown): ReturnType<typeof vi.fn> {
   return fetchMock
 }
 
+/** Complete, typed stand-ins for what a browser passes to geolocation callbacks. */
+const devicePosition = (latitude: number, longitude: number): GeolocationPosition => ({
+  timestamp: 0,
+  coords: {
+    latitude,
+    longitude,
+    accuracy: 10,
+    altitude: null,
+    altitudeAccuracy: null,
+    heading: null,
+    speed: null,
+    toJSON: () => ({ latitude, longitude }),
+  },
+  toJSON: () => ({}),
+})
+const PERMISSION_DENIED: GeolocationPositionError = {
+  code: 1,
+  message: 'User denied Geolocation',
+  PERMISSION_DENIED: 1,
+  POSITION_UNAVAILABLE: 2,
+  TIMEOUT: 3,
+}
+
 const textBox = () => screen.getByLabelText(/type, paste or dictate/i)
 const submitButton = () => screen.getByRole('button', { name: /bridge to verified actions/i })
-const sentBody = (fetchMock: ReturnType<typeof vi.fn>) =>
-  JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string) as Record<string, unknown>
+const sentBody = (fetchMock: ReturnType<typeof vi.fn>) => {
+  const init = callArg(fetchMock, z.object({ body: z.string() }), 0, 1)
+  return z.record(z.string(), z.unknown()).parse(JSON.parse(init.body))
+}
 const pngFile = () =>
   new File([Uint8Array.from(atob(PNG_B64), (char) => char.charCodeAt(0))], 'prescription.png', { type: 'image/png' })
 
@@ -157,9 +183,8 @@ describe('Workbench: photo, voice, location and examples', () => {
 
   it('fills coordinates from the device location and reports a refusal politely', async () => {
     const getCurrentPosition = vi.fn((ok: PositionCallback, fail: PositionErrorCallback) => {
-      if (getCurrentPosition.mock.calls.length === 1)
-        ok({ coords: { latitude: 19.07601, longitude: 72.87766 } } as GeolocationPosition)
-      else fail({} as GeolocationPositionError)
+      if (getCurrentPosition.mock.calls.length === 1) ok(devicePosition(19.07601, 72.87766))
+      else fail(PERMISSION_DENIED)
     })
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } })
     const user = userEvent.setup()
