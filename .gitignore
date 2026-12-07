@@ -11,5 +11,6 @@ test-results
 
 smoke-output/*
 !smoke-output/results.json
+!smoke-output/live-deployment*.json
 .claude/
 AGENTS.md

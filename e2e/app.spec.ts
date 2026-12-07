@@ -1,11 +1,17 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 
 async function expectNoAxeViolations(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
   expect(violations).toEqual([])
+}
+
+type MockCall = { model: string; status: number }
+
+async function mockCalls(request: APIRequestContext): Promise<MockCall[]> {
+  return ((await (await request.get('http://127.0.0.1:3199/calls')).json()) as { calls: MockCall[] }).calls
 }
 
 async function submit(page: Page, text: string): Promise<void> {
@@ -41,9 +47,26 @@ test('emergency signs show the emergency number even though the AI service fails
 
 test('a non-emergency input degrades honestly when the AI service is unavailable', async ({ page }) => {
   await page.goto('/')
-  await submit(page, 'Mom takes Ecosprin and Coumadin daily')
+  await submit(page, 'Mom takes Ecosprin daily')
   await expect(page.getByText('AI unavailable: safety rules only')).toBeVisible({ timeout: 25_000 })
   await expect(page.getByText(/ledger/i)).toBeVisible()
+  await expectNoAxeViolations(page)
+})
+
+test('happy path: the first model is overloaded, the fallback answers, and a verified plan is shown', async ({ page, request }) => {
+  const before = await mockCalls(request)
+  await page.goto('/')
+  await submit(page, `Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma. (run ${Date.now()})`)
+  const heading = page.getByRole('heading', { level: 2, name: /interaction/i })
+  await expect(heading).toBeFocused({ timeout: 25_000 })
+  await expect(page.getByText('Do not combine warfarin + aspirin until a pharmacist or doctor confirms')).toBeVisible()
+  await expect(page.getByRole('img', { name: /QR/i })).toBeVisible()
+  const extraction = (await mockCalls(request)).slice(before.length).filter((call) => call.model.startsWith('gemini-3'))
+  expect(extraction).toEqual([
+    { model: 'gemini-3.8-flash', status: 503 },
+    { model: 'gemini-3.8-flash', status: 503 },
+    { model: 'gemini-3.5-flash-lite', status: 200 },
+  ])
   await expectNoAxeViolations(page)
 })
 

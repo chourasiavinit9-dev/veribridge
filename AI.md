@@ -22,7 +22,7 @@
 - Failures are logged server-side (`ai_model_failed`: model and status). The response carries no upstream error text.
 - The Decisions call has one model. It has a 15 s timeout and at most one SDK retry.
 
-Tests: `tests/fallback.test.ts`.
+Tests: `tests/fallback.test.ts` (unit) and the happy-path test in `e2e/app.spec.ts`, where a local mock of the Gemini API (`e2e/mock-gemini.mjs`) answers 503 for the first model and succeeds on the fallback.
 
 ## Photos and voice notes
 

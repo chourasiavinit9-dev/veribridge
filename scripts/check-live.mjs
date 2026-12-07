@@ -43,3 +43,5 @@ const results = []
 for (const item of CASES) results.push(await run(item))
 mkdirSync('smoke-output', { recursive: true })
 writeFileSync('smoke-output/live-deployment.json', `${JSON.stringify({ ranAt: new Date().toISOString(), base, health: health.status, results }, null, 2)}\n`)
+// Non-zero when any case fell back to degraded mode, so a run during a model outage is not read as a pass.
+process.exit(results.every((result) => result.http === 200 && result.status !== 'degraded' && result.gates.length > 0) ? 0 : 1)
