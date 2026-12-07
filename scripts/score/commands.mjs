@@ -13,11 +13,17 @@ function runner(ctx, add) {
   }
 }
 
+/** [script that must exist, dimension, check name, command]; typecheck and audit always run. */
+const OPTIONAL = [
+  ['lint', 'Code Quality', 'npm run lint passes with zero warnings', 'npm run lint --silent -- --max-warnings 0'],
+  ['format:check', 'Code Quality', 'formatting matches Prettier', 'npm run format:check --silent'],
+  ['check:unused', 'Code Quality', 'no unused files, exports or dependencies (knip)', 'npm run check:unused --silent'],
+]
+
 export function runCommands(ctx, add) {
   const run = runner(ctx, add)
   const { scripts } = ctx
-  if (scripts.lint)
-    run('Code Quality', 'npm run lint passes with zero warnings', 'npm run lint --silent -- --max-warnings 0')
+  for (const [script, dim, name, cmd] of OPTIONAL) if (scripts[script]) run(dim, name, cmd)
   run('Code Quality', 'typecheck passes', scripts.typecheck ? 'npm run typecheck --silent' : 'npx tsc --noEmit')
   if (scripts.test) run('Testing', 'unit/API tests pass', 'npm test --silent')
   if (scripts['test:e2e']) run('Testing', 'E2E tests pass', 'npm run test:e2e --silent')

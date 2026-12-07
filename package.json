@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "smoke:live": "node --env-file-if-exists=.env.local --experimental-transform-types --import ./scripts/ts-hooks.mjs scripts/smoke-live.mts",
     "check:exports": "node scripts/check-exports.mjs",
+    "check:unused": "knip --no-progress",
     "smoke:build": "node scripts/smoke-build.mjs",
     "score": "node scripts/score-check.mjs"
   },
@@ -49,6 +50,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-simple-import-sort": "14.0.0",
     "jsdom": "^31.0.1",
+    "knip": "6.48.0",
     "prettier": "3.10.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
