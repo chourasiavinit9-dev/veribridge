@@ -36,8 +36,9 @@ describe('media detection from real file signatures', () => {
   })
 
   it('describes the input mix for the ledger', () => {
-    expect(describeMedia([])).toBe('text only')
-    expect(describeMedia([{ kind: 'audio', mimeType: 'audio/ogg', data: '' }])).toBe('text + audio (audio/ogg)')
+    expect(describeMedia([], true)).toBe('text only')
+    expect(describeMedia([{ kind: 'audio', mimeType: 'audio/ogg', data: '' }], true)).toBe('text + audio (audio/ogg)')
+    expect(describeMedia([{ kind: 'audio', mimeType: 'audio/ogg', data: '' }], false)).toBe('audio (audio/ogg)')
   })
 })
 
@@ -63,7 +64,7 @@ describe('pipeline with photos and voice notes', () => {
     const plan = await new Pipeline(providers).run(clinical, { adapter: 'clinical', text: '', image: photo })
     expect(providers.extractor.extract.mock.calls[0]?.[0]).toMatchObject({ text: '', media: [photo] })
     expect(providers.decider.decide.mock.calls[0]?.[2]).toEqual([photo])
-    expect(plan.ledger[0]?.detail).toBe('Received text + image (image/png).')
+    expect(plan.ledger[0]?.detail).toBe('Received image (image/png).')
   })
 
   it('caches per attachment: a different photo is a new model call', async () => {

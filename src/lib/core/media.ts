@@ -67,6 +67,8 @@ export function mediaSchema(expected: MediaKind) {
     })
 }
 
-export function describeMedia(media: readonly Media[]): string {
-  return media.length === 0 ? 'text only' : `text + ${media.map((item) => `${item.kind} (${item.mimeType})`).join(' + ')}`
+/** Names what actually arrived, so the ledger never reports typed text for a photo- or voice-only request. */
+export function describeMedia(media: readonly Media[], hasText: boolean): string {
+  if (media.length === 0) return 'text only'
+  return [...(hasText ? ['text'] : []), ...media.map((item) => `${item.kind} (${item.mimeType})`)].join(' + ')
 }

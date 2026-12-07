@@ -46,7 +46,7 @@ export class Pipeline {
     const text = sanitizePromptInput(request.text, LIMITS.TEXT_CHARS)
     const media: Media[] = [request.image, request.audio].filter((item): item is Media => item !== undefined)
     const floor = adapter.floor(text)
-    ledger.record('input', 'system', true, `Received ${describeMedia(media)}.`)
+    ledger.record('input', 'system', true, `Received ${describeMedia(media, text.length > 0)}.`)
     ledger.record('floor', 'rule', true, floorDetail(floor))
     const outcome = await this.models.run(adapter, text, media, ledger)
     if (outcome.extract === undefined) return this.degradedPlan(adapter, floor, ledger)
