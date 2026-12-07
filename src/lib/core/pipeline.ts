@@ -5,45 +5,88 @@ import { logger } from '../logger'
 import type { AdapterDefinition, AdapterManifest, Extraction, FloorResult, PlanDraft } from './adapter'
 import { evaluateBreaker } from './breaker'
 import { mergeFloors, REVIEW_ACTION, SAFETY_NET_ACTION } from './floor'
-import { Ledger } from './ledger'
+import { chainLedger, type LedgerNote, ledgerNote } from './ledger'
 import { describeMedia, type Media } from './media'
-import { ModelCalls, type ModelOutcome } from './models'
-import type { Action, AnalyzeRequest, Evidence, GateResult, Plan } from './types'
+import { ModelCalls } from './models'
+import type { AnalyzeRequest, Evidence, GateResult, Plan } from './types'
 
-interface PlanStage<TExtract extends Extraction> {
-  request: AnalyzeRequest
-  text: string
-  floor: FloorResult
-  extract: TExtract
-  gates: GateAnswer[] | undefined
+/**
+ * The pipeline reads top to bottom in `runTyped`: intake, model calls, media floor, confidence gates, verification
+ * and plan. Each stage is a small function that returns its data and the ledger notes it produced; the ledger is
+ * chained once, in `withLedger`, when the plan is complete.
+ */
+
+type PlanBody = Omit<Plan, 'ledger'>
+
+interface Staged<TData> {
+  data: TData
+  notes: LedgerNote[]
 }
 
-/** What an adapter returns for one request: its evidence and its draft plan. */
-interface BuiltPlan {
+interface Intake {
+  text: string
+  media: Media[]
+  floor: FloorResult
+}
+
+interface GateStage {
+  gates: GateResult[]
+  tripped: boolean
+}
+
+interface DraftInput<TExtract extends Extraction> {
+  request: AnalyzeRequest
+  text: string
+  extract: TExtract
+  gates: GateResult[]
+}
+
+interface Decision {
+  adapterId: Plan['adapter']
+  floor: FloorResult
   evidence: Evidence[]
   draft: PlanDraft
+  gateStage: GateStage
 }
 
 function floorDetail(floor: FloorResult): string {
   return floor.emergency ? `Emergency rules fired: ${floor.reasons.join('; ')}` : 'No emergency rule fired.'
 }
 
-function toGateResults(answers: GateAnswer[] | undefined): GateResult[] {
-  return (answers ?? []).map(({ name, probability, confidence }) => ({ name, probability, confidence }))
+/** Sanitises the text, collects the attachments and runs the deterministic floor before any AI. */
+function intake<TExtract extends Extraction>(
+  adapter: AdapterDefinition<TExtract>,
+  request: AnalyzeRequest,
+): Staged<Intake> {
+  const text = sanitizePromptInput(request.text, LIMITS.TEXT_CHARS)
+  const media = [request.image, request.audio].filter((item): item is Media => item !== undefined)
+  const floor = adapter.floor(text)
+  const notes = [
+    ledgerNote('input', 'system', true, `Received ${describeMedia(media, text.length > 0)}.`),
+    ledgerNote('floor', 'rule', true, floorDetail(floor)),
+  ]
+  return { data: { text, media, floor }, notes }
 }
 
-/** Emergency floor actions always come first; when the breaker trips a human-review step follows them. */
-function orderActions(floor: FloorResult, planned: Action[], tripped: boolean): Action[] {
-  return [...floor.actions, ...(tripped ? [REVIEW_ACTION] : []), ...planned]
+/** Re-runs the deterministic rules on what Gemini transcribed from a voice note or read in a photo. */
+function mediaFloor<TExtract extends Extraction>(
+  adapter: AdapterDefinition<TExtract>,
+  floor: FloorResult,
+  extract: TExtract,
+): Staged<FloorResult> {
+  const mediaText = sanitizePromptInput(extract.mediaText, LIMITS.TEXT_CHARS)
+  if (mediaText.length === 0) return { data: floor, notes: [] }
+  const fromMedia = adapter.floor(mediaText)
+  const detail = `On transcribed or photographed text: ${floorDetail(fromMedia)}`
+  return { data: mergeFloors(floor, fromMedia), notes: [ledgerNote('floor-media', 'rule', true, detail)] }
 }
 
-interface AssembledParts {
-  adapterId: Plan['adapter']
-  floor: FloorResult
-  built: BuiltPlan
-  gates: GateResult[]
-  actions: Action[]
-  tripped: boolean
+/** Turns the Decisions answers into gate results and asks the circuit breaker whether to hold the plan. */
+function gateStage(answers: GateAnswer[] | undefined): Staged<GateStage> {
+  const gates = (answers ?? []).map(({ name, probability, confidence }) => ({ name, probability, confidence }))
+  const breaker = evaluateBreaker(gates, answers !== undefined)
+  const notes = breaker.reasons.map((reason) => ledgerNote('breaker', 'gate', false, reason))
+  return { data: { gates, tripped: breaker.tripped }, notes }
 }
 
 function planStatus(floor: FloorResult, tripped: boolean): Plan['status'] {
@@ -51,25 +94,46 @@ function planStatus(floor: FloorResult, tripped: boolean): Plan['status'] {
   return tripped ? 'review' : 'act'
 }
 
-function assemblePlan(parts: AssembledParts, ledger: Ledger): Plan {
-  const { adapterId, floor, built, gates, actions, tripped } = parts
-  return {
-    adapter: adapterId,
-    status: planStatus(floor, tripped),
-    headline: floor.emergency ? `Emergency signs detected. ${built.draft.headline}` : built.draft.headline,
-    actions,
-    evidence: built.evidence,
-    gates,
-    ledger: ledger.snapshot(),
-    artifacts: tripped ? {} : built.draft.artifacts,
-    disclaimer: DISCLAIMER,
-  }
+/** Emergency actions first; a human-review step next when the breaker tripped; then the adapter's actions. */
+function decidedPlan(decision: Decision): Staged<PlanBody> {
+  const { adapterId, floor, evidence, draft, gateStage: stage } = decision
+  const actions = [...floor.actions, ...(stage.tripped ? [REVIEW_ACTION] : []), ...draft.actions]
+  const artifactNote = stage.tripped ? 'withheld' : 'released'
+  const notes = [
+    ...evidence.map((item) => ledgerNote('verify', 'lookup', item.verified, `${item.title}: ${item.source}`)),
+    ledgerNote('plan', 'system', true, `${actions.length} actions, artifacts ${artifactNote}.`),
+  ]
+  const headline = floor.emergency ? `Emergency signs detected. ${draft.headline}` : draft.headline
+  const artifacts = stage.tripped ? {} : draft.artifacts
+  const status = planStatus(floor, stage.tripped)
+  const body = { adapter: adapterId, status, headline, actions, evidence, gates: stage.gates, artifacts }
+  return { data: { ...body, disclaimer: DISCLAIMER }, notes }
 }
 
-/**
- * Four stages: sanitise + deterministic floor -> parallel extraction and gates (text, photo, voice)
- * -> deterministic verification -> circuit breaker and plan.
- */
+/** AI extraction failed: only what the deterministic floor can stand behind, plus the fixed safety net. */
+function degradedPlan(adapterId: Plan['adapter'], floor: FloorResult): Staged<PlanBody> {
+  const note = 'Degraded mode: extraction unavailable, only deterministic rules applied.'
+  const body: PlanBody = {
+    adapter: adapterId,
+    status: floor.emergency ? 'emergency' : 'degraded',
+    headline: floor.emergency
+      ? 'Emergency signs detected. Act now.'
+      : 'The AI service is unavailable. Showing safety rules only.',
+    actions: floor.emergency ? floor.actions : [SAFETY_NET_ACTION],
+    evidence: [],
+    gates: [],
+    artifacts: {},
+    disclaimer: DISCLAIMER,
+  }
+  return { data: body, notes: [ledgerNote('plan', 'system', false, note)] }
+}
+
+/** The one place the ledger is written: every note of the run, chained in order. */
+function withLedger(body: Staged<PlanBody>, earlier: readonly LedgerNote[]): Plan {
+  const { artifacts, disclaimer, ...head } = body.data
+  return { ...head, ledger: chainLedger([...earlier, ...body.notes]), artifacts, disclaimer }
+}
+
 export class Pipeline {
   private readonly models: ModelCalls
 
@@ -77,7 +141,7 @@ export class Pipeline {
     this.models = new ModelCalls(providers)
   }
 
-  /** Opens the adapter's typed definition, so every stage below is checked against its extraction type. */
+  /** Opens the adapter's typed definition, so every stage is checked against its extraction type. */
   run(adapter: AdapterManifest, request: AnalyzeRequest): Promise<Plan> {
     return adapter.withDefinition((definition) => this.runTyped(definition, request))
   }
@@ -86,85 +150,34 @@ export class Pipeline {
     adapter: AdapterDefinition<TExtract>,
     request: AnalyzeRequest,
   ): Promise<Plan> {
-    const ledger = new Ledger()
-    const text = sanitizePromptInput(request.text, LIMITS.TEXT_CHARS)
-    const media: Media[] = [request.image, request.audio].filter((item): item is Media => item !== undefined)
-    const floor = adapter.floor(text)
-    ledger.record('input', 'system', true, `Received ${describeMedia(media, text.length > 0)}.`)
-    ledger.record('floor', 'rule', true, floorDetail(floor))
-    const outcome: ModelOutcome<TExtract> = await this.models.run(adapter, text, media, ledger)
-    const { extract, gates } = outcome
-    if (extract === undefined) return this.degradedPlan(adapter.id, floor, ledger)
+    const start = intake(adapter, request)
+    const { text, media, floor } = start.data
+    const models = await this.models.run(adapter, text, media)
+    const notesAfterModels = [...start.notes, ...models.notes]
+    if (models.extract === undefined) return withLedger(degradedPlan(adapter.id, floor), notesAfterModels)
+    const merged = mediaFloor(adapter, floor, models.extract)
+    const gates = gateStage(models.gates)
+    const notesBeforePlan = [...notesAfterModels, ...merged.notes, ...gates.notes]
     try {
-      const mergedFloor = this.mediaFloor(adapter, floor, extract, ledger)
-      return await this.buildPlan(adapter, { request, text, floor: mergedFloor, extract, gates }, ledger)
+      const draftInput = { request, text, extract: models.extract, gates: gates.data.gates }
+      const { evidence, draft } = await this.verifyAndDraft(adapter, draftInput)
+      const decision = { adapterId: adapter.id, floor: merged.data, evidence, draft, gateStage: gates.data }
+      return withLedger(decidedPlan(decision), notesBeforePlan)
     } catch (error) {
       logger.error('plan_build_failed', { adapter: adapter.id, error })
-      return this.degradedPlan(adapter.id, floor, ledger)
+      return withLedger(degradedPlan(adapter.id, floor), notesBeforePlan)
     }
   }
 
-  /** Re-runs the deterministic rules on what Gemini transcribed from a voice note or read in a photo. */
-  private mediaFloor<TExtract extends Extraction>(
-    adapter: AdapterDefinition<TExtract>,
-    floor: FloorResult,
-    extract: TExtract,
-    ledger: Ledger,
-  ): FloorResult {
-    const mediaText = sanitizePromptInput(extract.mediaText, LIMITS.TEXT_CHARS)
-    if (mediaText.length === 0) return floor
-    const fromMedia = adapter.floor(mediaText)
-    ledger.record('floor-media', 'rule', true, `On transcribed or photographed text: ${floorDetail(fromMedia)}`)
-    return mergeFloors(floor, fromMedia)
-  }
-
-  private async buildPlan<TExtract extends Extraction>(
-    adapter: AdapterDefinition<TExtract>,
-    stage: PlanStage<TExtract>,
-    ledger: Ledger,
-  ): Promise<Plan> {
-    const gates = toGateResults(stage.gates)
-    const breaker = evaluateBreaker(gates, stage.gates !== undefined)
-    for (const reason of breaker.reasons) ledger.record('breaker', 'gate', false, reason)
-    const built = await this.verifyAndDraft(adapter, stage, gates)
-    for (const item of built.evidence) ledger.record('verify', 'lookup', item.verified, `${item.title}: ${item.source}`)
-    const actions = orderActions(stage.floor, built.draft.actions, breaker.tripped)
-    const artifactNote = breaker.tripped ? 'withheld' : 'released'
-    ledger.record('plan', 'system', true, `${actions.length} actions, artifacts ${artifactNote}.`)
-    const parts = { adapterId: adapter.id, floor: stage.floor, built, gates, actions, tripped: breaker.tripped }
-    return assemblePlan(parts, ledger)
-  }
-
+  /** The only stage with I/O after the model calls: public-data lookups, then the adapter's plan. */
   private async verifyAndDraft<TExtract extends Extraction>(
     adapter: AdapterDefinition<TExtract>,
-    stage: PlanStage<TExtract>,
-    gates: GateResult[],
-  ): Promise<BuiltPlan> {
-    const place = { lat: stage.request.lat, lon: stage.request.lon }
-    const evidence = await adapter.verify(stage.extract, { providers: this.providers, ...place })
-    const now = this.providers.now()
-    const draft = await adapter.plan({ text: stage.text, extract: stage.extract, evidence, gates, now, ...place })
+    input: DraftInput<TExtract>,
+  ): Promise<{ evidence: Evidence[]; draft: PlanDraft }> {
+    const { request, text, extract, gates } = input
+    const place = { lat: request.lat, lon: request.lon }
+    const evidence = await adapter.verify(extract, { providers: this.providers, ...place })
+    const draft = await adapter.plan({ text, extract, evidence, gates, now: this.providers.now(), ...place })
     return { evidence, draft }
-  }
-
-  /**
-   * AI extraction failed: only what the deterministic floor can stand behind, plus the fixed safety net. Nothing is
-   * invented.
-   */
-  private degradedPlan(adapterId: Plan['adapter'], floor: FloorResult, ledger: Ledger): Plan {
-    ledger.record('plan', 'system', false, 'Degraded mode: extraction unavailable, only deterministic rules applied.')
-    return {
-      adapter: adapterId,
-      status: floor.emergency ? 'emergency' : 'degraded',
-      headline: floor.emergency
-        ? 'Emergency signs detected. Act now.'
-        : 'The AI service is unavailable. Showing safety rules only.',
-      actions: floor.emergency ? floor.actions : [SAFETY_NET_ACTION],
-      evidence: [],
-      gates: [],
-      ledger: ledger.snapshot(),
-      artifacts: {},
-      disclaimer: DISCLAIMER,
-    }
   }
 }

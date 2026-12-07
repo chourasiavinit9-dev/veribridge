@@ -2,28 +2,27 @@ import type { GateAnswer, Providers } from '../ai/providers'
 import { contentHash, LruCache } from '../cache'
 import { LIMITS } from '../constants'
 import type { AdapterDefinition, Extraction } from './adapter'
-import type { Ledger } from './ledger'
+import { type LedgerNote, ledgerNote } from './ledger'
 import type { Media } from './media'
 
 /** Settled outcome of the two model calls that run in parallel. */
-export interface ModelOutcome<TExtract extends Extraction> {
+interface ModelOutcome<TExtract extends Extraction> {
   extract: TExtract | undefined
   gates: GateAnswer[] | undefined
+  notes: LedgerNote[]
 }
 
 function mediaKey(media: readonly Media[]): string[] {
   return media.map((item) => contentHash(item.mimeType, item.data))
 }
 
-function recordOutcome(
-  ledger: Ledger,
-  extract: PromiseSettledResult<unknown>,
-  gates: PromiseSettledResult<GateAnswer[]>,
-): void {
+function outcomeNotes(extract: PromiseSettledResult<unknown>, gates: PromiseSettledResult<GateAnswer[]>): LedgerNote[] {
   const extracted = extract.status === 'fulfilled'
-  ledger.record('extract', 'ai', extracted, extracted ? 'Structured extraction validated.' : 'Extraction failed.')
   const answered = gates.status === 'fulfilled'
-  ledger.record('gates', 'gate', answered, answered ? `${gates.value.length} gate answers.` : 'Gate call failed.')
+  return [
+    ledgerNote('extract', 'ai', extracted, extracted ? 'Structured extraction validated.' : 'Extraction failed.'),
+    ledgerNote('gates', 'gate', answered, answered ? `${gates.value.length} gate answers.` : 'Gate call failed.'),
+  ]
 }
 
 /**
@@ -41,16 +40,15 @@ export class ModelCalls {
     adapter: AdapterDefinition<TExtract>,
     text: string,
     media: readonly Media[],
-    ledger: Ledger,
   ): Promise<ModelOutcome<TExtract>> {
     const [extract, gates] = await Promise.allSettled([
       this.extract(adapter, text, media),
       this.decide(adapter, text, media),
     ])
-    recordOutcome(ledger, extract, gates)
     return {
       extract: extract.status === 'fulfilled' ? extract.value : undefined,
       gates: gates.status === 'fulfilled' ? gates.value : undefined,
+      notes: outcomeNotes(extract, gates),
     }
   }
 

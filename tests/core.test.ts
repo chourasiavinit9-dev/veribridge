@@ -7,7 +7,7 @@ import type { GateQuestion } from '@/lib/ai/providers'
 import { sanitizePromptInput } from '@/lib/ai/sanitize'
 import { contentHash, LruCache } from '@/lib/cache'
 import { evaluateBreaker } from '@/lib/core/breaker'
-import { Ledger, verifyLedger } from '@/lib/core/ledger'
+import { chainLedger, ledgerNote, verifyLedger } from '@/lib/core/ledger'
 import { listAdapters } from '@/lib/core/registry'
 import { AnalyzeRequestSchema, type GateName } from '@/lib/core/types'
 import { clientKey, RateLimiter } from '@/lib/http/rateLimit'
@@ -60,10 +60,7 @@ describe('circuit breaker', () => {
 
 describe('ledger', () => {
   it('chains entries and rejects reordering', () => {
-    const ledger = new Ledger()
-    ledger.record('a', 'rule', true, 'one')
-    ledger.record('b', 'ai', false, 'two')
-    const entries = ledger.snapshot()
+    const entries = chainLedger([ledgerNote('a', 'rule', true, 'one'), ledgerNote('b', 'ai', false, 'two')])
     expect(verifyLedger(entries)).toBe(true)
     expect(verifyLedger([...entries].reverse())).toBe(false)
     expect(verifyLedger([])).toBe(true)
