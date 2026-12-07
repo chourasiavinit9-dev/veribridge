@@ -32,22 +32,24 @@ Target: **WCAG 2.2 AA**. No AAA claim is made.
 - **@axe-core/playwright** with `wcag2a, wcag2aa, wcag21aa, wcag22aa` on: the home page, the emergency result, the degraded result, the photo-attached result, and the page at 320 px wide (`e2e/app.spec.ts`).
 - **Keyboard-only E2E**: example → submit → focus lands on the result heading → focus remains visible (`e2e/app.spec.ts`).
 - **Responsive E2E**: six viewports from 320 px to 1920 px, no horizontal scroll, zero axe violations, 44 px targets (`e2e/responsive.spec.ts`).
+- **Every state at four widths**: home, emergency result, degraded result and verified plan (`act`, answered by the local Gemini mock) at 320, 390, 820 and 1280 px: zero axe violations and no horizontal scroll, 16 tests (`e2e/states.spec.ts`).
 - **Reflow E2E**: `scrollWidth` equals viewport width at 320 px.
 - Component tests assert accessible names, descriptions, `aria-pressed`, `aria-invalid`, alerts and focus (`tests/ui.test.tsx`).
 
 ## Latest automated run
 
-7 December 2026, `PW_CHANNEL=chrome npx playwright test e2e/responsive.spec.ts -g "no axe violations"`:
+7 December 2026, `PW_CHANNEL=chrome npx playwright test e2e/states.spec.ts --reporter=line`:
 
 ```
-✓  small phone (320x568): no horizontal scroll, no axe violations
-✓  phone (390x844): no horizontal scroll, no axe violations
-✓  large phone landscape (844x390): no horizontal scroll, no axe violations
-✓  tablet (820x1180): no horizontal scroll, no axe violations
-✓  laptop (1280x800): no horizontal scroll, no axe violations
-✓  wide desktop (1920x1080): no horizontal scroll, no axe violations
-6 passed (6.2s)
+[1/16] home at 320px: no axe violations, no horizontal scroll
+[2/16] emergency result at 320px: no axe violations, no horizontal scroll
+[3/16] degraded result at 320px: no axe violations, no horizontal scroll
+[4/16] verified plan (act) at 320px: no axe violations, no horizontal scroll
+... the same four states at 390, 820 and 1280 px ...
+16 passed (36.7s)
 ```
+
+The six-viewport home-page run in `e2e/responsive.spec.ts` also passed (6 of 6) on the same day.
 
 ## Manual checks
 
