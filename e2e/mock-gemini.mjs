@@ -2,12 +2,14 @@
 // The app reaches it through GOOGLE_GEMINI_BASE_URL (read by @google/genai). Scenarios:
 //   text mentions "Coumadin": the first model answers 503 (overloaded), the fallback model answers;
 //   anything else: every model answers 503, so the app must degrade honestly.
-// GET /calls lists the model calls received; GET /health is the readiness probe.
+// GET /calls lists the model calls received, tagged with any "(run N)" marker in the input so parallel
+// tests can pick out their own calls; GET /health is the readiness probe.
 import { createServer } from 'node:http'
 
 const PORT = Number(process.env.MOCK_GEMINI_PORT ?? 3199)
 const FALLBACK_MODEL = 'gemini-3.5-flash-lite'
 const calls = []
+const runTag = (body) => JSON.stringify(body).match(/\(run (\d+)\)/)?.[1] ?? null
 
 const EXTRACT = {
   mediaText: '',
@@ -35,14 +37,14 @@ const overloaded = (res) => send(res, 503, { error: { code: 503, message: 'mock 
 
 function generate(res, model, body) {
   const healthy = JSON.stringify(body).includes('Coumadin') && model === FALLBACK_MODEL
-  calls.push({ model, status: healthy ? 200 : 503 })
+  calls.push({ model, status: healthy ? 200 : 503, run: runTag(body) })
   if (!healthy) return overloaded(res)
   send(res, 200, { candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(EXTRACT) }] } }], usageMetadata: { totalTokenCount: 100 } })
 }
 
 function decide(res, body) {
   const healthy = JSON.stringify(body.input ?? '').includes('Coumadin')
-  calls.push({ model: body.model, status: healthy ? 200 : 503 })
+  calls.push({ model: body.model, status: healthy ? 200 : 503, run: runTag(body) })
   if (!healthy) return overloaded(res)
   send(res, 200, { answers: Object.fromEntries(Object.keys(body.questions ?? {}).map((name) => [name, answer(name)])), usage: { total_tokens: 100 } })
 }

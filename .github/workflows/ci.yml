@@ -13,8 +13,10 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run check:exports
       - run: npm test
       - run: npm run build
+      - run: npm run smoke:build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm audit --audit-level=high

@@ -2,14 +2,14 @@ import type { SEVERITIES } from '../../constants'
 
 type Severity = (typeof SEVERITIES)[number]
 
-export interface Interaction {
+interface Interaction {
   drugs: readonly [string, string]
   severity: Severity
   note: string
 }
 
 /** Brand or local names mapped to generic names. A curated sample, not a drug database. */
-export const BRAND_ALIASES: Readonly<Record<string, string>> = {
+const BRAND_ALIASES: Readonly<Record<string, string>> = {
   crocin: 'paracetamol',
   dolo: 'paracetamol',
   calpol: 'paracetamol',
@@ -33,7 +33,7 @@ export const BRAND_ALIASES: Readonly<Record<string, string>> = {
  * Curated seed of widely documented interactions. It is NOT exhaustive: a missing pair never means a combination is safe.
  * Extend it or load a licensed dataset (see docs/ADAPTERS.md) without changing the adapter.
  */
-export const INTERACTIONS: readonly Interaction[] = [
+const INTERACTIONS: readonly Interaction[] = [
   { drugs: ['warfarin', 'aspirin'], severity: 'major', note: 'Higher risk of serious bleeding.' },
   { drugs: ['warfarin', 'ibuprofen'], severity: 'major', note: 'Higher risk of serious bleeding.' },
   { drugs: ['sildenafil', 'nitroglycerin'], severity: 'contraindicated', note: 'Can cause a dangerous drop in blood pressure.' },

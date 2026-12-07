@@ -50,7 +50,7 @@ export function parseDecisionResponse(raw: unknown, questions: readonly GateQues
 type InputBlock = { type: 'text'; text: string } | { type: 'image' | 'audio'; data: string; mime_type: string }
 
 /** The gates see exactly what the extractor sees: fenced text plus any photo or voice note. */
-export function buildInput(text: string, media: readonly Media[]): InputBlock[] {
+function buildInput(text: string, media: readonly Media[]): InputBlock[] {
   return [{ type: 'text', text: fenceUserInput(text) }, ...media.map((item) => ({ type: item.kind, data: item.data, mime_type: item.mimeType }))]
 }
 

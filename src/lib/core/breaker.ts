@@ -4,7 +4,7 @@ import type { GateResult } from './types'
 /** Gates where a confident "no" means the input is unreliable (complete, credible, actionable). */
 const POSITIVE_GATES: ReadonlySet<string> = new Set(['complete', 'credible', 'actionable'])
 
-export interface BreakerDecision {
+interface BreakerDecision {
   tripped: boolean
   reasons: string[]
 }

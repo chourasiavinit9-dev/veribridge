@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { JsonFetcher } from '../../ai/providers'
 
-export type Pollutant = 'pm25' | 'pm10' | 'no2' | 'so2' | 'o3' | 'co'
+type Pollutant = 'pm25' | 'pm10' | 'no2' | 'so2' | 'o3' | 'co'
 
 /**
  * CPCB National AQI breakpoints (upper bound of each band; CO in mg/m3, others in ug/m3). Bands map to index
@@ -18,8 +18,8 @@ const BREAKPOINTS: Readonly<Record<Pollutant, readonly number[]>> = {
 const INDEX_BOUNDS = [50, 100, 200, 300, 400] as const
 const MAX_INDEX = 500
 
-export const CATEGORIES = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very poor', 'Severe'] as const
-export type Category = (typeof CATEGORIES)[number]
+const CATEGORIES = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very poor', 'Severe'] as const
+type Category = (typeof CATEGORIES)[number]
 
 export function subIndex(pollutant: Pollutant, concentration: number): number {
   const bounds = BREAKPOINTS[pollutant]
@@ -41,9 +41,9 @@ export function categoryFor(index: number): Category {
   return CATEGORIES[band === -1 ? CATEGORIES.length - 1 : band] ?? 'Severe'
 }
 
-export type Concentrations = Partial<Record<Pollutant, number>>
+type Concentrations = Partial<Record<Pollutant, number>>
 
-export interface AqiResult {
+interface AqiResult {
   index: number
   category: Category
   dominant: Pollutant

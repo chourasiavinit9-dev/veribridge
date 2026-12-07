@@ -9,7 +9,7 @@ export interface FloorResult {
   actions: Action[]
 }
 
-export interface Place {
+interface Place {
   lat?: number
   lon?: number
 }
@@ -35,7 +35,7 @@ export interface PlanDraft {
 
 /** What an adapter author writes. Everything domain-specific lives here; the pipeline stays generic. */
 /** Every extraction schema carries `mediaText`: the voice-note transcript or text read from a photo. */
-export interface AdapterDefinition<TExtract extends { mediaText: string }> {
+interface AdapterDefinition<TExtract extends { mediaText: string }> {
   id: AdapterId
   label: string
   description: string
@@ -48,7 +48,7 @@ export interface AdapterDefinition<TExtract extends { mediaText: string }> {
   plan(input: PlanInput<TExtract>): Promise<PlanDraft> | PlanDraft
 }
 
-export interface BuiltPlan {
+interface BuiltPlan {
   evidence: Evidence[]
   draft: PlanDraft
 }

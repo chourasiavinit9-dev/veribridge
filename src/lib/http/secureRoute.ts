@@ -5,7 +5,7 @@ import { API_ERRORS, LIMITS } from '../constants'
 import { logger } from '../logger'
 import { clientKey, RateLimiter } from './rateLimit'
 
-export interface RouteContext {
+interface RouteContext {
   body: unknown
   requestId: string
 }

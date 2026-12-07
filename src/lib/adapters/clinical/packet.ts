@@ -41,7 +41,7 @@ export function keyId(key: KeyObject = signingKeys().publicKey): string {
 }
 
 const PayloadSchema = z.object({ v: z.literal(1), iat: z.string(), kid: z.string(), data: z.unknown() })
-export type PacketPayload = z.infer<typeof PayloadSchema>
+type PacketPayload = z.infer<typeof PayloadSchema>
 
 /** Compact signed packet: `VB1.<deflated JSON, base64url>.<ECDSA signature, base64url>`. Works offline once printed as a QR. */
 export function createPacket(data: unknown, issuedAt: Date): string {

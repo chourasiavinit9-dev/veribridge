@@ -8,7 +8,7 @@ export interface Attachment {
   dataUrl: string
 }
 
-export type AttachmentResult = { ok: true; attachment: Attachment } | { ok: false; message: string }
+type AttachmentResult = { ok: true; attachment: Attachment } | { ok: false; message: string }
 
 /** Client-side checks give fast, readable errors; the server re-checks the real file type from its bytes. */
 export async function readAttachment(file: File, kind: 'image' | 'audio'): Promise<AttachmentResult> {

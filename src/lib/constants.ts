@@ -27,6 +27,9 @@ export const LIMITS = {
   AI_RETRY_BACKOFF_MS: 500,
   LOOKUP_TIMEOUT_MS: 6_000,
   QR_MAX_BYTES: 2_300,
+  /** Upper bounds for POST /api/packet/verify inputs. */
+  PACKET_CHARS: 4_000,
+  PUBLIC_KEY_CHARS: 400,
 } as const
 
 /** Confidence Circuit Breaker: a gate answer below this confidence forces human review. */

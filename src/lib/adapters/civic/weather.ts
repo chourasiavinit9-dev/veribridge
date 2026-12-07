@@ -13,7 +13,7 @@ const DailySchema = z.object({
   }),
 })
 
-export interface DailyWeather {
+interface DailyWeather {
   maxRainMm: number
   maxTempC: number
 }

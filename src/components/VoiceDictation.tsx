@@ -6,7 +6,7 @@ interface RecognitionResultEvent {
   resultIndex: number
   results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>
 }
-export interface Recognition {
+interface Recognition {
   lang: string
   interimResults: boolean
   continuous: boolean
@@ -64,7 +64,7 @@ export function VoiceDictation({ onTranscript }: { onTranscript: (phrase: string
   )
 }
 
-export function startRecognition(instance: Recognition, language: string, onTranscript: (phrase: string) => void, onStop: () => void): Recognition {
+function startRecognition(instance: Recognition, language: string, onTranscript: (phrase: string) => void, onStop: () => void): Recognition {
   instance.lang = language
   instance.interimResults = false
   instance.continuous = true

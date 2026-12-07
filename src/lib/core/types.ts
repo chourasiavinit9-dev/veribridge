@@ -4,7 +4,13 @@ import { mediaSchema } from './media'
 
 /** Domain-named schemas shared by every adapter and by the API. */
 
-export const AdapterIdSchema = z.enum(ADAPTER_IDS)
+const AdapterIdSchema = z.enum(ADAPTER_IDS)
+
+/** A signed handoff packet and the public key that should have signed it. */
+export const VerifyRequestSchema = z.object({
+  packet: z.string().min(1).max(LIMITS.PACKET_CHARS),
+  publicKey: z.string().min(1).max(LIMITS.PUBLIC_KEY_CHARS),
+})
 
 /** Text, a photo, a voice note, or any mix. At least one of them is required. */
 export const AnalyzeRequestSchema = z
@@ -21,7 +27,7 @@ export const AnalyzeRequestSchema = z
     path: ['text'],
   })
 
-export const LedgerEntrySchema = z.object({
+const LedgerEntrySchema = z.object({
   index: z.number().int().nonnegative(),
   stage: z.string(),
   source: z.enum(LEDGER_SOURCES),
@@ -30,7 +36,7 @@ export const LedgerEntrySchema = z.object({
   hash: z.string(),
 })
 
-export const ActionSchema = z.object({
+const ActionSchema = z.object({
   id: z.string(),
   kind: z.enum(ACTION_KINDS),
   label: z.string(),
@@ -39,7 +45,7 @@ export const ActionSchema = z.object({
   evidenceIds: z.array(z.string()),
 })
 
-export const EvidenceSchema = z.object({
+const EvidenceSchema = z.object({
   id: z.string(),
   title: z.string(),
   detail: z.string(),
@@ -50,7 +56,7 @@ export const EvidenceSchema = z.object({
   corroborates: z.boolean().optional(),
 })
 
-export const GateResultSchema = z.object({
+const GateResultSchema = z.object({
   name: z.string(),
   probability: z.number().min(0).max(1),
   confidence: z.number().min(0).max(1),
@@ -72,6 +78,7 @@ export type AdapterId = z.infer<typeof AdapterIdSchema>
 /** Parsed request (media decoded and typed). */
 export type AnalyzeRequest = z.output<typeof AnalyzeRequestSchema>
 /** What a client sends: attachments are plain base64 strings. */
+export type VerifyRequest = z.infer<typeof VerifyRequestSchema>
 export type AnalyzeInput = z.input<typeof AnalyzeRequestSchema>
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>
 export type Action = z.infer<typeof ActionSchema>

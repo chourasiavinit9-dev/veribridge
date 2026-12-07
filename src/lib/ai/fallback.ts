@@ -10,7 +10,7 @@ import { logger } from '../logger'
 const TRANSIENT_STATUSES: readonly number[] = [408, 429, 500, 502, 503, 504]
 const TRANSIENT_NAMES: readonly string[] = ['AbortError', 'TimeoutError']
 
-export type ModelCall<T> = (model: string, signal: AbortSignal) => Promise<T>
+type ModelCall<T> = (model: string, signal: AbortSignal) => Promise<T>
 
 /**
  * GEMINI_MODEL (or the default) first, then the fallback model. If GEMINI_MODEL already is the fallback model,

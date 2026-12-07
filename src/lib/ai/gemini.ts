@@ -22,7 +22,7 @@ export function toResponseSchema(schema: z.ZodType): Record<string, unknown> {
 type Part = { text: string } | { inlineData: { mimeType: string; data: string } }
 
 /** Fenced text first, then each photo or voice note as inline data (one multimodal call). */
-export function buildParts(request: ExtractionRequest): Part[] {
+function buildParts(request: ExtractionRequest): Part[] {
   return [{ text: fenceUserInput(request.text) }, ...request.media.map((item) => ({ inlineData: { mimeType: item.mimeType, data: item.data } }))]
 }
 

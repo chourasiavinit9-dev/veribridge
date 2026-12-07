@@ -5,7 +5,10 @@ import type { Plan } from '@/lib/core/types'
 import { NOW } from './helpers'
 
 const analyzeMock = vi.fn()
-vi.mock('@/lib/core/service', () => ({ analyze: (...args: unknown[]) => analyzeMock(...args) }))
+vi.mock('@/lib/core/service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/core/service')>()),
+  analyze: (...args: unknown[]) => analyzeMock(...args),
+}))
 
 const { POST: analyzePost } = await import('@/app/api/bridge/analyze/route')
 const { POST: verifyPost } = await import('@/app/api/packet/verify/route')

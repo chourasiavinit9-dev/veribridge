@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { LIMITS, type MEDIA_KINDS } from '../constants'
 
-export type MediaKind = (typeof MEDIA_KINDS)[number]
+type MediaKind = (typeof MEDIA_KINDS)[number]
 
 export interface Media {
   kind: MediaKind

@@ -8,7 +8,7 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
   expect(violations).toEqual([])
 }
 
-type MockCall = { model: string; status: number }
+type MockCall = { model: string; status: number; run: string | null }
 
 async function mockCalls(request: APIRequestContext): Promise<MockCall[]> {
   return ((await (await request.get('http://127.0.0.1:3199/calls')).json()) as { calls: MockCall[] }).calls
@@ -54,15 +54,15 @@ test('a non-emergency input degrades honestly when the AI service is unavailable
 })
 
 test('happy path: the first model is overloaded, the fallback answers, and a verified plan is shown', async ({ page, request }) => {
-  const before = await mockCalls(request)
+  const run = String(Date.now())
   await page.goto('/')
-  await submit(page, `Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma. (run ${Date.now()})`)
+  await submit(page, `Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma. (run ${run})`)
   const heading = page.getByRole('heading', { level: 2, name: /interaction/i })
   await expect(heading).toBeFocused({ timeout: 25_000 })
   await expect(page.getByText('Do not combine warfarin + aspirin until a pharmacist or doctor confirms')).toBeVisible()
   await expect(page.getByRole('img', { name: /QR/i })).toBeVisible()
-  const extraction = (await mockCalls(request)).slice(before.length).filter((call) => call.model.startsWith('gemini-3'))
-  expect(extraction).toEqual([
+  const extraction = (await mockCalls(request)).filter((call) => call.run === run && call.model.startsWith('gemini-3'))
+  expect(extraction.map(({ model, status }) => ({ model, status }))).toEqual([
     { model: 'gemini-3.8-flash', status: 503 },
     { model: 'gemini-3.8-flash', status: 503 },
     { model: 'gemini-3.5-flash-lite', status: 200 },
