@@ -5,12 +5,15 @@ import type { Action } from '../../core/types'
 interface CivicRule {
   reason: string
   pattern: RegExp
+  /** A road accident with injured people: bystanders also get the Good Samaritan guidance. */
+  roadInjury: boolean
 }
 
 /** Deterministic imminent-danger rules for civic and road reports (English). */
 export const CIVIC_RULES: readonly CivicRule[] = [
   {
     reason: 'Report describes imminent danger to people',
+    roadInjury: false,
     pattern: new RegExp(
       String.raw`\b(people (are )?trapped|building (has )?collaps\w*|gas leak|` +
         String.raw`(house|building|factory|shop) (is )?on fire|fire (has )?broke out|` +
@@ -20,6 +23,7 @@ export const CIVIC_RULES: readonly CivicRule[] = [
   },
   {
     reason: 'Road accident with injured people',
+    roadInjury: true,
     pattern: new RegExp(
       String.raw`\b(accident|crash\w*|collision|collided|overturned|skidded|` +
         String.raw`hit by|run over)\b[^.]{0,80}\b(injured|bleeding|unconscious|` +
@@ -30,6 +34,7 @@ export const CIVIC_RULES: readonly CivicRule[] = [
   },
   {
     reason: 'Possible heatstroke',
+    roadInjury: false,
     pattern: /\b(heat ?stroke|collapsed in the heat|fainted in the (sun|heat))\b/i,
   },
 ]
@@ -60,7 +65,7 @@ const GOOD_SAMARITAN: Action = {
 export function civicFloor(text: string): FloorResult {
   const matched = CIVIC_RULES.filter((rule) => rule.pattern.test(text))
   if (matched.length === 0) return { emergency: false, reasons: [], actions: [] }
-  const roadInjury = matched.some((rule) => rule.reason.startsWith('Road accident'))
+  const roadInjury = matched.some((rule) => rule.roadInjury)
   return {
     emergency: true,
     reasons: matched.map((rule) => rule.reason),

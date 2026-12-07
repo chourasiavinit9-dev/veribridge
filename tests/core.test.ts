@@ -3,15 +3,18 @@ import { describe, expect, it } from 'vitest'
 import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
 import { parseDecisionResponse } from '@/lib/ai/decisions'
 import { toResponseSchema } from '@/lib/ai/gemini'
+import type { GateQuestion } from '@/lib/ai/providers'
 import { sanitizePromptInput } from '@/lib/ai/sanitize'
 import { contentHash, LruCache } from '@/lib/cache'
 import { evaluateBreaker } from '@/lib/core/breaker'
 import { Ledger, verifyLedger } from '@/lib/core/ledger'
 import { listAdapters } from '@/lib/core/registry'
-import { AnalyzeRequestSchema } from '@/lib/core/types'
+import { AnalyzeRequestSchema, type GateName } from '@/lib/core/types'
 import { clientKey, RateLimiter } from '@/lib/http/rateLimit'
 
-const questions = [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }]
+const questions: GateQuestion[] = [
+  { name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' },
+]
 
 describe('decisions response mapping', () => {
   it('maps noul answers to probability and confidence', () => {
@@ -33,7 +36,7 @@ describe('decisions response mapping', () => {
 })
 
 describe('circuit breaker', () => {
-  const gate = (name: string, probability: number, confidence: number) => ({ name, probability, confidence })
+  const gate = (name: GateName, probability: number, confidence: number) => ({ name, probability, confidence })
 
   it('stays closed for confident, benign gates', () => {
     expect(evaluateBreaker([gate('injection', 0.02, 0.95), gate('complete', 0.9, 0.9)], true).tripped).toBe(false)

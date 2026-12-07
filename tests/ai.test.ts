@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
-import { AiUnavailableError } from '@/lib/ai/providers'
+import { AiUnavailableError, type GateQuestion } from '@/lib/ai/providers'
 import { fenceUserInput } from '@/lib/ai/sanitize'
 import { Pipeline } from '@/lib/core/pipeline'
 
@@ -78,7 +78,9 @@ describe('geminiExtractor', () => {
 })
 
 describe('geminiDecider', () => {
-  const questions = [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }]
+  const questions: GateQuestion[] = [
+    { name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' },
+  ]
 
   it('sends noul questions to gemini-decision-1 on v1beta and maps the answers', async () => {
     createDecision.mockResolvedValue({ answers: { injection: { type: 'noul', noul: 0.8, confidence: 0.9 } } })

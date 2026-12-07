@@ -18,6 +18,8 @@ export const INCIDENT_KINDS = [
   'other',
 ] as const
 export const MEDIA_KINDS = ['image', 'audio'] as const
+/** Confidence gates the adapters ask; the circuit breaker treats injection and the reliability gates specially. */
+export const GATE_NAMES = ['urgent', 'complete', 'injection', 'credible', 'actionable'] as const
 /** What a piece of evidence is about; behaviour keys off this, never off ids or titles. */
 export const EVIDENCE_KINDS = ['interaction', 'air-quality', 'weather', 'earthquake', 'fact-check'] as const
 

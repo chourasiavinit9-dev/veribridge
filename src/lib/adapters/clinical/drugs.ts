@@ -82,12 +82,9 @@ function matches(interaction: Interaction, a: string, b: string): boolean {
 /** Every known interaction between distinct drugs in the list, each reported once. */
 export function findInteractions(names: readonly string[]): Interaction[] {
   const generics = [...new Set(names.map(normaliseDrug).filter((name) => name.length > 0))]
-  const found: Interaction[] = []
-  for (const [index, a] of generics.entries()) {
-    for (const b of generics.slice(index + 1)) {
-      const hit = INTERACTIONS.find((interaction) => matches(interaction, a, b))
-      if (hit) found.push(hit)
-    }
-  }
-  return found
+  return generics.flatMap((a, index) =>
+    generics
+      .slice(index + 1)
+      .flatMap((b) => INTERACTIONS.filter((interaction) => matches(interaction, a, b)).slice(0, 1)),
+  )
 }

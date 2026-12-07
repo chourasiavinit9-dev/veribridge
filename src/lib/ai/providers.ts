@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 
 import type { Media } from '../core/media'
+import type { GateName } from '../core/types'
 
 /** Provider seams. Production uses Gemini; tests inject deterministic fakes. */
 
@@ -23,14 +24,14 @@ export interface Extractor {
 }
 
 export interface GateQuestion {
-  name: string
+  name: GateName
   instructions: string
   trueDescription: string
   falseDescription: string
 }
 
 export interface GateAnswer {
-  name: string
+  name: GateName
   /** Calibrated P(true) in [0.01, 0.99]. */
   probability: number
   /** Closed-world confidence in [0, 1]. */

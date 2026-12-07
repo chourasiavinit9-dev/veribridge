@@ -62,23 +62,17 @@ function callAction(id: string, label: string, detail: string): Action {
 }
 
 function actionsFor(matched: readonly EmergencyRule[]): Action[] {
-  const actions = [
-    callAction(
-      'floor-112',
-      `Call ${EMERGENCY_NUMBERS.UNIFIED} now`,
-      `India's unified emergency number. Ambulance: ${EMERGENCY_NUMBERS.AMBULANCE}.`,
-    ),
-  ]
-  if (matched.some((rule) => rule.mentalHealth)) {
-    actions.push(
-      callAction(
-        'floor-14416',
-        'Call Tele-MANAS 14416',
-        'Free 24x7 mental health support line in India. Stay with the person if you can.',
-      ),
-    )
-  }
-  return actions
+  const call112 = callAction(
+    'floor-112',
+    `Call ${EMERGENCY_NUMBERS.UNIFIED} now`,
+    `India's unified emergency number. Ambulance: ${EMERGENCY_NUMBERS.AMBULANCE}.`,
+  )
+  const teleManas = callAction(
+    'floor-14416',
+    'Call Tele-MANAS 14416',
+    'Free 24x7 mental health support line in India. Stay with the person if you can.',
+  )
+  return [call112, ...(matched.some((rule) => rule.mentalHealth) ? [teleManas] : [])]
 }
 
 export function clinicalFloor(text: string): FloorResult {

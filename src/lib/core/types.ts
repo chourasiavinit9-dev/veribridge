@@ -5,6 +5,7 @@ import {
   ADAPTER_IDS,
   COORDINATES,
   EVIDENCE_KINDS,
+  GATE_NAMES,
   LEDGER_SOURCES,
   LIMITS,
   PLAN_STATUSES,
@@ -69,7 +70,7 @@ const EvidenceSchema = z.object({
 })
 
 const GateResultSchema = z.object({
-  name: z.string(),
+  name: z.enum(GATE_NAMES),
   probability: z.number().min(0).max(1),
   confidence: z.number().min(0).max(1),
 })
@@ -110,5 +111,6 @@ export type Action = z.infer<typeof ActionSchema>
 export type Evidence = z.infer<typeof EvidenceSchema>
 export type Artifacts = z.infer<typeof ArtifactsSchema>
 export type EvidenceKind = Evidence['kind']
+export type GateName = (typeof GATE_NAMES)[number]
 export type GateResult = z.infer<typeof GateResultSchema>
 export type Plan = z.infer<typeof PlanSchema>

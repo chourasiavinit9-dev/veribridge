@@ -1,12 +1,30 @@
 import { GATE_CONFIDENCE_THRESHOLD, INJECTION_PROBABILITY_THRESHOLD } from '../constants'
-import type { GateResult } from './types'
+import type { GateName, GateResult } from './types'
 
-/** Gates where a confident "no" means the input is unreliable (complete, credible, actionable). */
-const POSITIVE_GATES: ReadonlySet<string> = new Set(['complete', 'credible', 'actionable'])
+/** Gates where a confident "no" means the input is unreliable. */
+const RELIABILITY_GATES: ReadonlySet<GateName> = new Set<GateName>(['complete', 'credible', 'actionable'])
+const INJECTION_GATE: GateName = 'injection'
+const UNAVAILABLE_REASON = 'Confidence gates were unavailable, so nothing is released without human review.'
 
 interface BreakerDecision {
   tripped: boolean
   reasons: string[]
+}
+
+/** Every reason one gate answer gives for human review, in a fixed order. */
+function gateReasons(gate: GateResult): string[] {
+  const lowConfidence = gate.confidence < GATE_CONFIDENCE_THRESHOLD
+  const injection = gate.name === INJECTION_GATE && gate.probability >= INJECTION_PROBABILITY_THRESHOLD
+  const unreliable = RELIABILITY_GATES.has(gate.name) && gate.probability < 1 - GATE_CONFIDENCE_THRESHOLD
+  return [
+    ...(lowConfidence
+      ? [`Gate "${gate.name}" confidence ${gate.confidence.toFixed(2)} is below ${GATE_CONFIDENCE_THRESHOLD}.`]
+      : []),
+    ...(injection
+      ? ['The input looks like it contains instructions aimed at an AI; it was treated as data only.']
+      : []),
+    ...(unreliable ? [`Gate "${gate.name}" answered no with high probability, so the result needs human review.`] : []),
+  ]
 }
 
 /**
@@ -15,20 +33,6 @@ interface BreakerDecision {
  * and routes the plan to human review. It never lowers the deterministic emergency floor.
  */
 export function evaluateBreaker(gates: readonly GateResult[], gatesAvailable: boolean): BreakerDecision {
-  const reasons: string[] = []
-  if (!gatesAvailable) reasons.push('Confidence gates were unavailable, so nothing is released without human review.')
-  for (const gate of gates) {
-    if (gate.confidence < GATE_CONFIDENCE_THRESHOLD) {
-      reasons.push(
-        `Gate "${gate.name}" confidence ${gate.confidence.toFixed(2)} is below ${GATE_CONFIDENCE_THRESHOLD}.`,
-      )
-    }
-    if (gate.name === 'injection' && gate.probability >= INJECTION_PROBABILITY_THRESHOLD) {
-      reasons.push('The input looks like it contains instructions aimed at an AI; it was treated as data only.')
-    }
-    if (POSITIVE_GATES.has(gate.name) && gate.probability < 1 - GATE_CONFIDENCE_THRESHOLD) {
-      reasons.push(`Gate "${gate.name}" answered no with high probability, so the result needs human review.`)
-    }
-  }
+  const reasons = [...(gatesAvailable ? [] : [UNAVAILABLE_REASON]), ...gates.flatMap(gateReasons)]
   return { tripped: reasons.length > 0, reasons }
 }
