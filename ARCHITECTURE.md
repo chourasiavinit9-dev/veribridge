@@ -5,7 +5,7 @@
 | Layer | Path | Responsibility |
 |---|---|---|
 | Route | `src/app/api/**/route.ts` | Parse and validate input, call one service function, shape the response |
-| HTTP wrapper | `src/lib/http/secureRoute.ts` | Rate limit, content-type check, body size cap, JSON parse, generic 500, request id, `no-store` |
+| HTTP wrapper | `src/lib/http/secureRoute.ts` | Rate limit, content-type check, body size cap, JSON parse, generic 500, request id, `no-store`; `validationError` builds every 400 |
 | Service | `src/lib/core/service.ts` | Wires live providers into one shared `Pipeline` (`analyze`); checks handoff packets (`verifyHandoff`) |
 | Pipeline | `src/lib/core/pipeline.ts`, `models.ts`, `floor.ts` | The four stages; parallel cached model calls; floor merge and safety net; degraded mode; ledger |
 | Media | `src/lib/core/media.ts` | Base64 attachments, type detection from magic bytes, Zod schema shared by server and client |

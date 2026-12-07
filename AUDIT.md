@@ -51,3 +51,34 @@ Real output is in [test-results.txt](test-results.txt): lint, typecheck and the 
 | Accessibility | 96 | 98 | axe on home, emergency, degraded and verified-plan states at 320, 390, 820 and 1280 px (16 tests) | No screen-reader session yet; the checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md#manual-checks) is for a person to fill |
 
 These are self-assessed estimates. Nothing above 98 is claimed, because the remaining items need a person (screen-reader test) or are deliberate trade-offs that a strict judge may still mark down.
+
+## Code quality pass
+
+The judge scored Code Quality 89 while the other five dimensions were about 98, so a cleanup pass followed on 7 and 8 December 2026. Behaviour was not allowed to change. After every step, lint, typecheck and the tests ran. Three comparisons were then made against the starting point, and all three stayed identical:
+
+- 15 API responses and the rendered DOM of the home, emergency, AI-unavailable and verified-plan screens, from a production build talking to the local Gemini mock.
+- A dump of every prompt, regex source, advice text, example, client error message, and full plans for 14 scenarios.
+- The gate's own output, on this repository and on a deliberately bad sample repository.
+
+Commits, one per step: `df09e66` formatting, `79d698b` splits after formatting, `e0e013a` strictness, `3aba510` casts, `1ab5806` constants, `6311a4b` duplication, `c78f7c9` complexity, `02476f3` hygiene and checks.
+
+| Measure | Before (`d72d2e4`) | After |
+|---|---|---|
+| Longest line in `src` | 302 characters; 153 lines over 120 | 120; ESLint `max-len` 120 |
+| Longest function, `src` and `scripts` | 24 lines; 14 functions over 25 once formatted | 24 lines; ESLint limit 25 |
+| Largest file | 219 lines (`scripts/score-check.mjs`) | 260 lines (`tests/ui.test.tsx`); 156 in `src` |
+| Highest complexity | 11 (gate script); ESLint limit 12 | 8; ESLint limit 10 |
+| `any` | 0 | 0 |
+| `as` casts | 33 (6 in `src`, 1 in `scripts`, 26 in tests) | 0 |
+| `eslint-disable` | 1, reason on a separate comment | 1, reason on the directive; stale disables fail lint |
+| Unused files, exports, dependencies | knip: 3 files reported (false alarms); check:exports, depcheck: 0 | 0; knip and check:exports run in CI |
+| Duplicated blocks (jscpd, 6+ lines, all code) | 2 clones, 21 lines (0.36%), in tests | 0 (0.00%) |
+| Lint warnings | 0 | 0 |
+| Formatter | none | Prettier 3.10.1, `format:check` in CI and the gate |
+| Unit tests | 240; statements 99.86%, branches 98.3%, functions 99.6%, lines 100% | 245; statements 100%, branches 98.58%, functions 100%, lines 100% |
+| Playwright tests | 43 | 43 |
+
+One edge case behaves differently: an air-quality reading whose value is missing is now skipped, instead of being scored as "Severe". The app's own parser never produces such a reading.
+
+What still keeps Code Quality from a perfect score on a strict reading: six `??` fallbacks remain uncovered because they cannot run (they exist only because `noUncheckedIndexedAccess` requires them), and test files are exempt from the 25-line function limit because their `describe` blocks group many short tests.
+

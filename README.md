@@ -115,6 +115,8 @@ npm run dev                    # http://localhost:3000
 | `npm run test:e2e` | Playwright E2E against a production build, with Gemini replaced by a local mock (`PW_CHANNEL=chrome` uses installed Chrome) |
 | `npm run smoke:build` | Starts the production build and checks the key routes (run after `npm run build`) |
 | `npm run check:exports` | Fails on exported names no other file uses |
+| `npm run check:unused` | knip: fails on unused files, exports or dependencies |
+| `npm run format` / `npm run format:check` | Prettier: format the code, or fail if it is not formatted |
 | `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |
 | `node scripts/check-live.mjs <url>` | Sends the four sample inputs to a deployment and saves the replies |
 | `npm run score` | Hack2Skill pre-submit gate |
