@@ -26,7 +26,7 @@ export function AboutCard() {
       <ul className="chips" aria-label="At a glance">
         <Chip label="domains">{listAdapters().length}</Chip>
         <Chip label="inputs">{INPUT_KINDS.length}</Chip>
-        <Chip label="per file">{Math.round(LIMITS.MEDIA_BYTES / 1_000_000)} MB</Chip>
+        <Chip label="per file">{LIMITS.MEDIA_MB} MB</Chip>
       </ul>
       <p className="hint">Inputs: {INPUT_KINDS.join(', ')}.</p>
     </section>

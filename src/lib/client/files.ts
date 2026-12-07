@@ -15,7 +15,7 @@ export async function readAttachment(file: File, kind: 'image' | 'audio'): Promi
   if (!file.type.startsWith(`${kind}/`))
     return { ok: false, message: `That file is not ${kind === 'image' ? 'a photo' : 'an audio file'}.` }
   if (file.size > LIMITS.MEDIA_BYTES)
-    return { ok: false, message: 'That file is larger than 4 MB. Please choose a smaller one.' }
+    return { ok: false, message: `That file is larger than ${LIMITS.MEDIA_MB} MB. Please choose a smaller one.` }
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))

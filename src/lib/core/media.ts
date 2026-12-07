@@ -23,7 +23,7 @@ const ascii = (bytes: Uint8Array, offset: number, text: string): boolean =>
 /** Isomorphic (browser and Node) decode of the first bytes only. */
 function headBytes(data: string): Uint8Array {
   try {
-    return Uint8Array.from(atob(data.slice(0, 24)), (char) => char.charCodeAt(0))
+    return Uint8Array.from(atob(data.slice(0, LIMITS.MEDIA_SNIFF_BASE64_CHARS)), (char) => char.charCodeAt(0))
   } catch {
     return new Uint8Array()
   }
@@ -60,7 +60,7 @@ const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 export function mediaSchema(expected: MediaKind) {
   return z
     .string()
-    .max(LIMITS.MEDIA_BASE64_CHARS, `${expected} must be 4 MB or smaller`)
+    .max(LIMITS.MEDIA_BASE64_CHARS, `${expected} must be ${LIMITS.MEDIA_MB} MB or smaller`)
     .regex(BASE64, `${expected} must be base64 without a data-URL prefix`)
     .transform((data, context): Media => {
       const detected = detectMedia(data)

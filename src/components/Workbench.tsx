@@ -3,6 +3,7 @@ import { type FormEvent, useId } from 'react'
 
 import { useVeriBridge } from '@/hooks/useVeriBridge'
 import { useWorkbenchForm, type WorkbenchForm } from '@/hooks/useWorkbenchForm'
+import { LIMITS } from '@/lib/constants'
 
 import { type AdapterOption, AdapterPicker } from './AdapterPicker'
 import { AttachmentField } from './AttachmentField'
@@ -17,14 +18,18 @@ export type { AdapterOption }
 const PHOTO_FIELD = {
   kind: 'image',
   label: 'Photo',
-  help: 'A prescription, medicine strip, injury, flood, road or news screenshot. JPEG, PNG or WebP, up to 4 MB.',
+  help:
+    'A prescription, medicine strip, injury, flood, road or news screenshot. ' +
+    `JPEG, PNG or WebP, up to ${LIMITS.MEDIA_MB} MB.`,
   accept: 'image/jpeg,image/png,image/webp',
 } as const
 
 const VOICE_FIELD = {
   kind: 'audio',
   label: 'Voice note',
-  help: 'A recorded voice message, for example a WhatsApp voice note. OGG, MP3, WAV, AAC or FLAC, up to 4 MB.',
+  help:
+    'A recorded voice message, for example a WhatsApp voice note. ' +
+    `OGG, MP3, WAV, AAC or FLAC, up to ${LIMITS.MEDIA_MB} MB.`,
   accept: 'audio/ogg,audio/opus,audio/mpeg,audio/mp3,audio/wav,audio/aac,audio/flac,.opus,.ogg',
 } as const
 
@@ -52,7 +57,7 @@ function MessyTextBox({ form, placeholder }: { form: WorkbenchForm; placeholder:
         onChange={(event) => form.setText(event.target.value)}
         placeholder={placeholder}
         rows={7}
-        maxLength={6000}
+        maxLength={LIMITS.TEXT_CHARS}
       />
     </>
   )

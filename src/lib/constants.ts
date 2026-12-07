@@ -19,16 +19,29 @@ export const INCIDENT_KINDS = [
 ] as const
 export const MEDIA_KINDS = ['image', 'audio'] as const
 
+const MEBIBYTE = 1024 * 1024
+/** Largest photo or voice note, in megabytes as people see it. */
+const MEDIA_MB = 4
+
 export const LIMITS = {
   TEXT_CHARS: 6000,
+  MEDIA_MB,
   LIST_ITEMS: 20,
   /** Claims Gemini may extract from one forward. */
   CLAIMS: 5,
+  /** Claims actually looked up per forward, and fact-check results requested per claim. */
+  FACT_CHECK_CLAIMS: 3,
+  FACT_CHECK_RESULTS: 3,
+  MAX_AGE_YEARS: 120,
+  /** Resources in one FHIR handoff bundle. */
+  BUNDLE_ENTRIES: 60,
   SHORT_TEXT_CHARS: 200,
   /** Two attachments of up to 4 MB each, base64-encoded, plus text: well under Gemini's 20 MB inline request limit. */
-  MAX_BODY_BYTES: 12 * 1024 * 1024,
-  MEDIA_BYTES: 4 * 1024 * 1024,
-  MEDIA_BASE64_CHARS: Math.ceil((4 * 1024 * 1024) / 3) * 4,
+  MAX_BODY_BYTES: 12 * MEBIBYTE,
+  MEDIA_BYTES: MEDIA_MB * MEBIBYTE,
+  MEDIA_BASE64_CHARS: Math.ceil((MEDIA_MB * MEBIBYTE) / 3) * 4,
+  /** Base64 characters read to detect a file's type from its first bytes (18 bytes). */
+  MEDIA_SNIFF_BASE64_CHARS: 24,
   RATE_LIMIT_PER_MINUTE: 20,
   RATE_WINDOW_MS: 60_000,
   /** Above this many tracked clients, idle ones are forgotten. */
@@ -45,6 +58,29 @@ export const LIMITS = {
   /** Upper bounds for POST /api/packet/verify inputs. */
   PACKET_CHARS: 4_000,
   PUBLIC_KEY_CHARS: 400,
+  LOCATION_TIMEOUT_MS: 10_000,
+  LOCATION_MAX_AGE_MS: 300_000,
+} as const
+
+/** Valid coordinate ranges, shared by the request schema and the form. */
+export const COORDINATES = { LAT_MIN: -90, LAT_MAX: 90, LON_MIN: -180, LON_MAX: 180 } as const
+
+/** Decimal places kept: about 100 m for public-data lookups, about 10 m for the device position. */
+export const COORDINATE_DECIMALS = { LOOKUP: 3, DEVICE: 4 } as const
+
+/** Hex characters kept from a sha256 hash for short identifiers. */
+export const ID_HEX_CHARS = { PACKET_KEY: 8, CAP_ALERT: 16 } as const
+
+export const HTTP_STATUS = {
+  BAD_REQUEST: 400,
+  REQUEST_TIMEOUT: 408,
+  PAYLOAD_TOO_LARGE: 413,
+  UNSUPPORTED_MEDIA_TYPE: 415,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL: 500,
+  BAD_GATEWAY: 502,
+  SERVICE_UNAVAILABLE: 503,
+  GATEWAY_TIMEOUT: 504,
 } as const
 
 /** Confidence Circuit Breaker: a gate answer below this confidence forces human review. */

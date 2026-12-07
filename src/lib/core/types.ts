@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { ACTION_KINDS, ADAPTER_IDS, LEDGER_SOURCES, LIMITS, PLAN_STATUSES } from '../constants'
+import { ACTION_KINDS, ADAPTER_IDS, COORDINATES, LEDGER_SOURCES, LIMITS, PLAN_STATUSES } from '../constants'
 import { mediaSchema } from './media'
 
 /** Domain-named schemas shared by every adapter and by the API. */
@@ -20,8 +20,8 @@ export const AnalyzeRequestSchema = z
     text: z.string().trim().max(LIMITS.TEXT_CHARS).default(''),
     image: mediaSchema('image').optional(),
     audio: mediaSchema('audio').optional(),
-    lat: z.number().min(-90).max(90).optional(),
-    lon: z.number().min(-180).max(180).optional(),
+    lat: z.number().min(COORDINATES.LAT_MIN).max(COORDINATES.LAT_MAX).optional(),
+    lon: z.number().min(COORDINATES.LON_MIN).max(COORDINATES.LON_MAX).optional(),
   })
   .refine((request) => request.text.length > 0 || request.image !== undefined || request.audio !== undefined, {
     message: 'Provide text, a photo or a voice note',

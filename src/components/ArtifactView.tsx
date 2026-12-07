@@ -4,6 +4,8 @@ const TEXT_ARTIFACTS: ReadonlyArray<{ key: string; title: string }> = [
   { key: 'packet', title: 'Signed handoff packet' },
 ]
 
+const QR_SIZE_PX = 220
+
 function qrSource(svg: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
@@ -14,8 +16,8 @@ function QrImage({ svg }: { svg: string }) {
       className="qr"
       src={qrSource(svg)}
       alt="Signed QR code containing the offline handoff packet"
-      width={220}
-      height={220}
+      width={QR_SIZE_PX}
+      height={QR_SIZE_PX}
     />
   )
 }

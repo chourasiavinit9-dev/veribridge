@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { LIMITS } from '../../constants'
 import type { ClinicalExtract } from './schema'
 
 const CodeableText = z.object({ text: z.string().min(1) })
@@ -30,7 +31,9 @@ const AllergySchema = z.object({
 export const BundleSchema = z.object({
   resourceType: z.literal('Bundle'),
   type: z.literal('collection'),
-  entry: z.array(z.object({ resource: z.union([ConditionSchema, MedicationStatementSchema, AllergySchema]) })).max(60),
+  entry: z
+    .array(z.object({ resource: z.union([ConditionSchema, MedicationStatementSchema, AllergySchema]) }))
+    .max(LIMITS.BUNDLE_ENTRIES),
 })
 
 export type Bundle = z.infer<typeof BundleSchema>

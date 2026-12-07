@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/providers'
-import { WEATHER_THRESHOLDS } from '../../constants'
+import { COORDINATE_DECIMALS, WEATHER_THRESHOLDS } from '../../constants'
 import { unverifiedEvidence } from '../../core/evidence'
 import type { Evidence } from '../../core/types'
 
@@ -22,8 +22,8 @@ interface DailyWeather {
 
 export function weatherUrl(lat: number, lon: number): string {
   const params = new URLSearchParams({
-    latitude: lat.toFixed(3),
-    longitude: lon.toFixed(3),
+    latitude: lat.toFixed(COORDINATE_DECIMALS.LOOKUP),
+    longitude: lon.toFixed(COORDINATE_DECIMALS.LOOKUP),
     daily: 'precipitation_sum,temperature_2m_max',
     past_days: '1',
     forecast_days: '1',

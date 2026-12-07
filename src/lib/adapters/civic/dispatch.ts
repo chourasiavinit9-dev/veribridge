@@ -1,4 +1,5 @@
 import { contentHash } from '../../cache'
+import { ID_HEX_CHARS } from '../../constants'
 import type { CivicExtract } from './schema'
 
 type IncidentKind = CivicExtract['incidentKind']
@@ -55,7 +56,7 @@ function capInfoLines(extract: CivicExtract, corroborated: boolean): string[] {
  * VeriBridge never transmits it. `corroborated` raises certainty from Possible to Likely.
  */
 export function buildCapXml(extract: CivicExtract, now: Date, corroborated: boolean): string {
-  const identifier = `VB-${contentHash('cap', extract.summary, now.toISOString()).slice(0, 16)}`
+  const identifier = `VB-${contentHash('cap', extract.summary, now.toISOString()).slice(0, ID_HEX_CHARS.CAP_ALERT)}`
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">',

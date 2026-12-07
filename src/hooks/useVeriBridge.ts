@@ -1,18 +1,19 @@
 'use client'
 import { useCallback, useState } from 'react'
 
+import { HTTP_STATUS, LIMITS } from '@/lib/constants'
 import { type AnalyzeInput, AnalyzeResponseSchema, type Plan } from '@/lib/core/types'
 
 export type BridgeState =
   { phase: 'idle' } | { phase: 'loading' } | { phase: 'error'; message: string } | { phase: 'done'; plan: Plan }
 
 const ERROR_MESSAGES: Record<number, string> = {
-  400:
+  [HTTP_STATUS.BAD_REQUEST]:
     'Please check the input and try again. Photos must be JPEG, PNG or WebP and voice notes ' +
     'OGG, MP3, WAV, AAC or FLAC.',
-  413: 'That input is too large. Keep each file under 4 MB.',
-  415: 'The request format was not accepted. Please reload the page.',
-  429: 'Too many requests. Please wait a minute.',
+  [HTTP_STATUS.PAYLOAD_TOO_LARGE]: `That input is too large. Keep each file under ${LIMITS.MEDIA_MB} MB.`,
+  [HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE]: 'The request format was not accepted. Please reload the page.',
+  [HTTP_STATUS.TOO_MANY_REQUESTS]: 'Too many requests. Please wait a minute.',
 }
 const GENERIC_ERROR = 'Something went wrong. If this is an emergency, call 112.'
 

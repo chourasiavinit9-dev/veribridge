@@ -2,6 +2,7 @@
 import { useState } from 'react'
 
 import type { Attachment } from '@/lib/client/files'
+import { COORDINATES } from '@/lib/constants'
 import type { AdapterId, AnalyzeInput } from '@/lib/core/types'
 
 function parseCoordinate(value: string, min: number, max: number): number | undefined {
@@ -32,8 +33,8 @@ function toRequest(fields: FormFields): AnalyzeInput {
     text: fields.text,
     ...(fields.image ? { image: fields.image.data } : {}),
     ...(fields.audio ? { audio: fields.audio.data } : {}),
-    lat: parseCoordinate(fields.lat, -90, 90),
-    lon: parseCoordinate(fields.lon, -180, 180),
+    lat: parseCoordinate(fields.lat, COORDINATES.LAT_MIN, COORDINATES.LAT_MAX),
+    lon: parseCoordinate(fields.lon, COORDINATES.LON_MIN, COORDINATES.LON_MAX),
   }
 }
 

@@ -14,7 +14,7 @@ import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate'
 import QRCode from 'qrcode'
 import { z } from 'zod'
 
-import { LIMITS } from '../../constants'
+import { ID_HEX_CHARS, LIMITS } from '../../constants'
 
 const PREFIX = 'VB1'
 
@@ -49,7 +49,7 @@ export function publicKeyB64(key: KeyObject = signingKeys().publicKey): string {
 }
 
 export function keyId(key: KeyObject = signingKeys().publicKey): string {
-  return createHash('sha256').update(publicKeyB64(key)).digest('hex').slice(0, 8)
+  return createHash('sha256').update(publicKeyB64(key)).digest('hex').slice(0, ID_HEX_CHARS.PACKET_KEY)
 }
 
 const PayloadSchema = z.object({ v: z.literal(1), iat: z.string(), kid: z.string(), data: z.unknown() })

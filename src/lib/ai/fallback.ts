@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { LIMITS, MODELS } from '../constants'
+import { HTTP_STATUS, LIMITS, MODELS } from '../constants'
 import { logger } from '../logger'
 
 /**
@@ -8,7 +8,14 @@ import { logger } from '../logger'
  * backoff, then the next model. Anything else (bad request, bad key, invalid reply) is thrown at once.
  */
 
-const TRANSIENT_STATUSES: readonly number[] = [408, 429, 500, 502, 503, 504]
+const TRANSIENT_STATUSES: readonly number[] = [
+  HTTP_STATUS.REQUEST_TIMEOUT,
+  HTTP_STATUS.TOO_MANY_REQUESTS,
+  HTTP_STATUS.INTERNAL,
+  HTTP_STATUS.BAD_GATEWAY,
+  HTTP_STATUS.SERVICE_UNAVAILABLE,
+  HTTP_STATUS.GATEWAY_TIMEOUT,
+]
 const TRANSIENT_NAMES: readonly string[] = ['AbortError', 'TimeoutError']
 
 type ModelCall<T> = (model: string, signal: AbortSignal) => Promise<T>

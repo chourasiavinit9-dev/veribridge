@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
 
+import { COORDINATE_DECIMALS, LIMITS } from '@/lib/constants'
+
 /** Asks the device for its position only when called; the result message is meant for a polite live region. */
 export function useDeviceLocation(onLocate: (lat: number, lon: number) => void): {
   message: string
@@ -15,11 +17,12 @@ export function useDeviceLocation(onLocate: (lat: number, lon: number) => void):
     setMessage('Finding your location…')
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        onLocate(Number(position.coords.latitude.toFixed(4)), Number(position.coords.longitude.toFixed(4)))
+        const round = (value: number): number => Number(value.toFixed(COORDINATE_DECIMALS.DEVICE))
+        onLocate(round(position.coords.latitude), round(position.coords.longitude))
         setMessage('Location added.')
       },
       () => setMessage('Location permission was not given. You can type coordinates instead.'),
-      { timeout: 10_000, maximumAge: 300_000 },
+      { timeout: LIMITS.LOCATION_TIMEOUT_MS, maximumAge: LIMITS.LOCATION_MAX_AGE_MS },
     )
   }
   return { message, locate }

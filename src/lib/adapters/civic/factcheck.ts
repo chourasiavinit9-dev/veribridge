@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/providers'
+import { LIMITS } from '../../constants'
 import { unverifiedEvidence } from '../../core/evidence'
 import type { Evidence } from '../../core/types'
 
@@ -28,7 +29,12 @@ const ResponseSchema = z.object({
 })
 
 export function factCheckUrl(claim: string, apiKey: string): string {
-  const params = new URLSearchParams({ query: claim, languageCode: 'en', pageSize: '3', key: apiKey })
+  const params = new URLSearchParams({
+    query: claim,
+    languageCode: 'en',
+    pageSize: String(LIMITS.FACT_CHECK_RESULTS),
+    key: apiKey,
+  })
   return `${FACT_CHECK_URL}?${params.toString()}`
 }
 
@@ -76,7 +82,9 @@ export async function checkClaims(
     return [
       unverifiedEvidence('claim-0', 'Fact check not configured', 'Set FACT_CHECK_API_KEY to look claims up.', SOURCE),
     ]
-  return Promise.all(claims.slice(0, 3).map((claim, index) => checkClaim(fetchJson, claim, index, apiKey)))
+  return Promise.all(
+    claims.slice(0, LIMITS.FACT_CHECK_CLAIMS).map((claim, index) => checkClaim(fetchJson, claim, index, apiKey)),
+  )
 }
 
 export function hasFalseVerdict(evidence: readonly Evidence[]): boolean {

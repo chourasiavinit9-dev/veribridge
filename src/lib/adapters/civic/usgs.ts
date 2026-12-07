@@ -7,6 +7,7 @@ import type { Evidence } from '../../core/types'
 const FEED_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson'
 const NEARBY_KM = 500
 const EARTH_RADIUS_KM = 6371
+const RADIANS_PER_DEGREE = Math.PI / 180
 const FEED_SOURCE = 'USGS earthquake feed (M2.5+, past 24h)'
 
 const FeedSchema = z.object({
@@ -19,7 +20,7 @@ const FeedSchema = z.object({
 })
 
 export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const toRad = (degrees: number): number => (degrees * Math.PI) / 180
+  const toRad = (degrees: number): number => degrees * RADIANS_PER_DEGREE
   const a =
     Math.sin(toRad(lat2 - lat1) / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lon2 - lon1) / 2) ** 2

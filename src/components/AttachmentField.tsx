@@ -4,6 +4,8 @@ import { useId } from 'react'
 import { useAttachmentInput } from '@/hooks/useAttachmentInput'
 import type { Attachment } from '@/lib/client/files'
 
+const PREVIEW_PX = { width: 160, height: 120 } as const
+
 interface AttachmentFieldProps {
   kind: 'image' | 'audio'
   label: string
@@ -60,7 +62,9 @@ function AttachmentPreview({
 }) {
   return (
     <div className="preview">
-      {kind === 'image' ? <img src={value.dataUrl} alt={`Attached: ${value.name}`} width={160} height={120} /> : null}
+      {kind === 'image' ? (
+        <img src={value.dataUrl} alt={`Attached: ${value.name}`} width={PREVIEW_PX.width} height={PREVIEW_PX.height} />
+      ) : null}
       {kind === 'audio' ? <p>Attached: {value.name}</p> : null}
       <button type="button" className="secondary" onClick={onRemove}>
         Remove {kind === 'image' ? 'photo' : 'voice note'}
