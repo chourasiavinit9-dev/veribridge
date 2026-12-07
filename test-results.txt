@@ -1,16 +1,18 @@
-# Real command output (generated 2026-12-06T18:36Z, Node v22.23.5)
+# Real command output (generated 2026-12-07T13:49Z, Node v25.2.1; the local repository path is shown as <repo>, ANSI colours off)
 
 $ npm run lint
 
 > veribridge@1.0.0 lint
 > eslint . --max-warnings 0
 
+(exit 0)
 
 $ npm run typecheck
 
 > veribridge@1.0.0 typecheck
 > tsc --noEmit
 
+(exit 0)
 
 $ npm run test:coverage
 
@@ -18,37 +20,41 @@ $ npm run test:coverage
 > vitest run --coverage
 
 
- RUN  v5.1.2 /home/claude/veribridge
+ RUN  v5.1.2 <repo>
       Coverage enabled with v8
 
-Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
-Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+{"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":3}
+{"level":"info","event":"ai_call","call":"extract","model":"custom-model","ms":1}
+{"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":0}
+{"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":1}
+{"level":"info","event":"ai_call","call":"gates","model":"gemini-decision-1","ms":0}
+{"level":"info","event":"ai_call","call":"gates","model":"gemini-decision-1","ms":0}
+{"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":0}
+{"level":"info","event":"ai_call","call":"gates","model":"gemini-decision-1","ms":0}
+{"level":"error","event":"route_failed","requestId":"8fdbbc84-3c08-4d45-b021-4553b38f8e2e","error":"Error: secret-internal-detail at /srv/app"}
+{"level":"error","event":"route_failed","requestId":"f35bc124-b6b4-430f-9030-b26c39efcbce","error":"ZodError: [\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"emergency\",\n      \"act\",\n      \"review\",\n      \"degraded\"\n    ],\n    \"path\": [\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"emergency\\\"|\\\"act\\\"|\\\"review\\\"|\\\"degraded\\\"\"\n  }\n]"}
 {"level":"error","event":"plan_build_failed","adapter":"clinical","error":"Error: signing key invalid"}
 {"level":"error","event":"plan_build_failed","adapter":"clinical","error":"Error: signing key invalid"}
-{"level":"error","event":"route_failed","requestId":"58d1f098-d8e9-4e6e-bccb-068c53b555a4","error":"Error: secret-internal-detail at /srv/app"}
-{"level":"error","event":"route_failed","requestId":"4264102e-606d-4424-98de-ae916caa7f41","error":"ZodError: [\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"emergency\",\n      \"act\",\n      \"review\",\n      \"degraded\"\n    ],\n    \"path\": [\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"emergency\\\"|\\\"act\\\"|\\\"review\\\"|\\\"degraded\\\"\"\n  }\n]"}
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
 
- Test Files  10 passed (10)
-      Tests  185 passed (185)
-   Start at  00:06:57
-   Duration  9.14s (environment 43%, tests 27%, import 14%, setup 10%, worker 4%, transform 2%)
-
-Environment  jsdom was created 10 times · 3.31s total, 43% of tracked time
-             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
-             learn more: https://vitest.dev/guide/improving-performance#test-environments
+ Test Files  11 passed (11)
+      Tests  192 passed (192)
+   Start at  19:19:46
+   Duration  2.63s (environment 49%, tests 26%, setup 11%, import 10%, worker 2%, transform 2%)
 
  % Coverage report from v8
 
 =============================== Coverage summary ===============================
-Statements   : 98.72% ( 695/704 )
-Branches     : 90.6% ( 347/383 )
-Functions    : 98.32% ( 235/239 )
-Lines        : 99.66% ( 594/596 )
+Statements   : 98.79% ( 735/744 )
+Branches     : 90.79% ( 365/402 )
+Functions    : 98.39% ( 245/249 )
+Lines        : 99.68% ( 627/629 )
 ================================================================================
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   98.72 |     90.6 |   98.32 |   99.66 |                   
+All files          |   98.79 |    90.79 |   98.39 |   99.68 |                   
  components        |   97.84 |    76.66 |   98.48 |     100 |                   
   ArtifactView.tsx |     100 |    83.33 |     100 |     100 | 18                
   ...mentField.tsx |     100 |    78.57 |     100 |     100 | 33-35             
@@ -65,6 +71,8 @@ All files          |   98.72 |     90.6 |   98.32 |   99.66 |
   drugs.ts         |     100 |       90 |     100 |     100 | 51                
   index.ts         |   97.14 |    72.72 |     100 |     100 | 37-70,79-97       
   packet.ts        |     100 |    94.44 |     100 |     100 | 64                
+ lib/ai            |     100 |    97.29 |     100 |     100 |                   
+  fallback.ts      |     100 |    95.23 |     100 |     100 | 57                
  lib/client        |   85.71 |       70 |      60 |      90 |                   
   files.ts         |   85.71 |       70 |      60 |      90 | 22                
  lib/core          |   99.32 |    97.67 |   98.07 |   99.23 |                   
@@ -73,88 +81,67 @@ All files          |   98.72 |     90.6 |   98.32 |   99.66 |
  lib/http          |   97.56 |    95.65 |     100 |     100 |                   
   secureRoute.ts   |   96.29 |    91.66 |     100 |     100 | 23                
 -------------------|---------|----------|---------|---------|-------------------
+(exit 0)
 
-$ PW_CHANNEL=chrome npm run test:e2e
-  ✓  23 [chromium] › e2e/responsive.spec.ts:70:1 › navigation pills jump to their sections and the emergency link is a tel: link (377ms)
-  ✓  24 [chromium] › e2e/responsive.spec.ts:78:1 › is installable: manifest and icon are served; viewport allows zoom (315ms)
-  ✓  25 [chromium] › e2e/responsive.spec.ts:89:1 › the full result screen also reflows on a phone (emergency card) (9.2s)
+$ npm run test:e2e
 
-  25 passed (1.1m)
+> veribridge@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:48213) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48218) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48219) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48217) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48222) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48223) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 25 tests using 2 workers
+
+(node:48243) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chromium] › e2e/responsive.spec.ts:19:3 › small phone (320x568): no horizontal scroll, no axe violations (552ms)
+  ✓   1 [chromium] › e2e/app.spec.ts:16:1 › home page is accessible and has a working skip link (563ms)
+  ✓   4 [chromium] › e2e/app.spec.ts:25:1 › submit stays disabled until there is text (190ms)
+  ✓   3 [chromium] › e2e/responsive.spec.ts:19:3 › phone (390x844): no horizontal scroll, no axe violations (483ms)
+  ✓   6 [chromium] › e2e/responsive.spec.ts:19:3 › large phone landscape (844x390): no horizontal scroll, no axe violations (416ms)
+  ✓   7 [chromium] › e2e/responsive.spec.ts:19:3 › tablet (820x1180): no horizontal scroll, no axe violations (407ms)
+  ✓   8 [chromium] › e2e/responsive.spec.ts:19:3 › laptop (1280x800): no horizontal scroll, no axe violations (412ms)
+  ✓   9 [chromium] › e2e/responsive.spec.ts:19:3 › wide desktop (1920x1080): no horizontal scroll, no axe violations (410ms)
+  ✓  10 [chromium] › e2e/responsive.spec.ts:29:1 › every button, link and radio is at least 44 CSS px tall (WCAG 2.5.8 and touch guidance) (140ms)
+  ✓  11 [chromium] › e2e/responsive.spec.ts:45:1 › layout adapts: one column on phones, side by side on desktop (168ms)
+  ✓   5 [chromium] › e2e/app.spec.ts:33:1 › emergency signs show the emergency number even though the AI service fails (2.4s)
+  ✓  12 [chromium] › e2e/responsive.spec.ts:56:1 › prefers-reduced-motion removes all decorative animation (139ms)
+  ✓  14 [chromium] › e2e/responsive.spec.ts:63:1 › animation is present when motion is allowed (170ms)
+  ✓  15 [chromium] › e2e/responsive.spec.ts:70:1 › navigation pills jump to their sections and the emergency link is a tel: link (261ms)
+  ✓  16 [chromium] › e2e/responsive.spec.ts:78:1 › is installable: manifest and icon are served; viewport allows zoom (145ms)
+  ✓  13 [chromium] › e2e/app.spec.ts:42:1 › a non-emergency input degrades honestly when the AI service is unavailable (2.4s)
+  ✓  18 [chromium] › e2e/app.spec.ts:50:1 › the civic adapter can be selected by keyboard (139ms)
+  ✓  17 [chromium] › e2e/responsive.spec.ts:89:1 › the full result screen also reflows on a phone (emergency card) (2.9s)
+  ✓  19 [chromium] › e2e/app.spec.ts:60:1 › a photo alone can be submitted and the 112 safety net shows when AI is unavailable (1.3s)
+  ✓  20 [chromium] › e2e/app.spec.ts:70:1 › the traffic accident example triggers the emergency floor and Good Samaritan guidance (1.1s)
+  ✓  21 [chromium] › e2e/app.spec.ts:78:1 › the API rejects a disguised file whose bytes are not an image (15ms)
+  ✓  22 [chromium] › e2e/app.spec.ts:84:1 › API: health, adapters and validation errors (10ms)
+  ✓  23 [chromium] › e2e/app.spec.ts:94:1 › security headers include a CSP and no framing (3ms)
+  ✓  24 [chromium] › e2e/app.spec.ts:102:1 › reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10) (381ms)
+  ✓  25 [chromium] › e2e/app.spec.ts:110:1 › the whole flow works with the keyboard alone (955ms)
+
+  25 passed (13.2s)
+(exit 0)
 
 $ npm audit --audit-level=high
 found 0 vulnerabilities
-
-$ PW_CHANNEL=chrome npm run score
-
-> veribridge@1.0.0 score
-> node scripts/score-check.mjs
-
-
-== Code Quality  [PASS]
-OK   npm run lint passes with zero warnings
-OK   typecheck passes
-OK   production build passes
-OK   tsconfig strict: true
-OK   noUnusedLocals enabled
-OK   lint script is a real linter (not tsc)
-OK   zero `any` in app code
-OK   no function > 40 lines
-OK   functions <= 25 lines (heuristic)
-OK   no source file > 300 lines
-OK   constants module exists
-OK   types module exists
-
-== Security  [PASS]
-OK   npm audit (high+)
-OK   'server-only' in every route
-OK   .env.example exists
-OK   .env ignored by git
-OK   no secrets committed
-OK   Content-Security-Policy header
-OK   Permissions-Policy has no wildcard
-OK   X-Frame-Options / frame-ancestors set
-OK   responses never expose err.message/stack
-OK   identity not taken from request body
-OK   no "first record" fallback for ownership
-OK   Zod on every mutating route
-
-== Efficiency  [PASS]
-OK   AI results cached
-OK   lazy loading for heavy UI
-OK   EFFICIENCY.md exists
-
-== Testing  [PASS]
-OK   unit/API tests pass
-OK   E2E tests pass
-OK   at least 25 test cases
-OK   no tautological tests (expect(literal)...)
-OK   real axe accessibility test
-OK   E2E config present
-OK   CI runs lint + test + build
-OK   TESTING.md exists
-
-== Accessibility  [PASS]
-OK   layout: html lang
-OK   layout: skip-to-content link
-OK   layout/page: <main> landmark
-OK   aria-live regions
-OK   role="alert" on errors
-OK   role="status" on loading
-OK   every <img> has alt
-OK   no outline removal without focus style
-OK   ACCESSIBILITY.md exists
-OK   no unsupported WCAG AAA claim
-
-== Problem Alignment  [PASS]
-OK   per-criterion docs present
-OK   traceability matrix (REQUIREMENTS/PROBLEM_ALIGNMENT)
-OK   README has live demo URL
-OK   no absolute local paths in docs
-OK   docs match Next.js 16
-OK   docs match Node 20
-OK   README claims only Google services that are used
-
-Gate: 0 failing, 0 warnings.
-Fix every failure, then clear the warnings in the Judge Pass before submitting.
-
-Not run here: npm run smoke:live (Gemini host unreachable from the build sandbox), docker build (no daemon), real microphone and device location, manual screen reader, real phones (viewports were emulated in Chrome).
+(exit 0)
