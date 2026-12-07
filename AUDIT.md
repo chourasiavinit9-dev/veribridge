@@ -43,7 +43,7 @@ Real output is in [test-results.txt](test-results.txt): lint, typecheck and the 
 
 | Dimension | Before | After | What changed | Weakest remaining evidence |
 |---|---|---|---|---|
-| Testing | 94 | 98 | Local Gemini mock for E2E (happy path, 503 fallback, AI down); 46 new unit tests (schemas, routes with the real service, edges, components); no file under 90% branch coverage; production-build smoke test in CI | Live Gemini runs are manual (`scripts/check-live.mjs`), not in CI |
+| Testing | 94 | 98 | Local Gemini mock for E2E (happy path, 503 fallback, AI down); 48 new unit tests (192 to 240) (schemas, routes with the real service, edges, components); no file under 90% branch coverage; production-build smoke test in CI | Live Gemini runs are manual (`scripts/check-live.mjs`), not in CI |
 | Efficiency | 95 | 98 | Measured bundle (208.3 KB gzip JS, 3.8 KB CSS) and live latency and tokens from two fresh runs | Cost per request is left to the reader (token counts given, prices not) |
 | Code Quality | 95 | 98 | `scripts/` linted; verify route goes through `service.ts`; request schemas in one module; 23 unused exports removed and `npm run check:exports` in CI; longest function 24 lines | `scripts/score-check.mjs` is one long top-level script (lint-clean, but dense) |
 | Problem Alignment | 96 | 98 | Live checks on the deployment for text, photo and voice; every input type traced to a visible control, code and test, with an E2E test; README logic includes the fallback; stale "no key" text removed | Synthetic photo and voice only; no real handwriting or noisy audio |
