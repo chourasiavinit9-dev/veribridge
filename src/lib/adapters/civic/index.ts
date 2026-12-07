@@ -1,3 +1,4 @@
+import 'server-only'
 import { defineAdapter, type PlanDraft, type PlanInput, type VerifyContext } from '../../core/adapter'
 import type { Action, Evidence } from '../../core/types'
 import { adviceFor } from './advice'
