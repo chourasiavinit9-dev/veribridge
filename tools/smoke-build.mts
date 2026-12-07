@@ -1,6 +1,10 @@
 // Production-build smoke test: starts `next start` on the existing build and hits the key routes.
 // Run after `npm run build`. Gemini is deliberately unconfigured, so the AI-down path is what runs.
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
+
+/** The Next.js command-line entry, run with this Node so nothing on PATH is involved. */
+const NEXT_BIN = createRequire(import.meta.url).resolve('next/dist/bin/next')
 
 const PORT = 3300
 const BASE = `http://127.0.0.1:${PORT}`
@@ -9,7 +13,9 @@ const POLL_MS = 250
 const HTTP_STATUS = { OK: 200, BAD_REQUEST: 400, UNSUPPORTED_MEDIA_TYPE: 415 }
 const json = { 'content-type': 'application/json' }
 
-const CHECKS = [
+type SmokeCheck = readonly [string, () => Promise<boolean>]
+
+const CHECKS: readonly SmokeCheck[] = [
   [
     'home page renders',
     async () =>
@@ -66,7 +72,7 @@ async function waitForServer() {
   throw new Error('server did not start')
 }
 
-const server = spawn('npx', ['next', 'start', '-p', String(PORT), '-H', '127.0.0.1'], {
+const server = spawn(process.execPath, [NEXT_BIN, 'start', '-p', String(PORT), '-H', '127.0.0.1'], {
   env: { ...process.env, GEMINI_API_KEY: '' },
   stdio: 'ignore',
 })

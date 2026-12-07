@@ -118,7 +118,7 @@ npm run dev                    # http://localhost:3000
 | `npm run check:unused` | knip: fails on unused files, exports or dependencies |
 | `npm run format` / `npm run format:check` | Prettier: format the code, or fail if it is not formatted |
 | `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |
-| `node scripts/check-live.mjs <url>` | Sends the four sample inputs to a deployment and saves the replies |
+| `node tools/check-live.mts <url>` | Sends the four sample inputs to a deployment and saves the replies |
 | `npm run score` | Hack2Skill pre-submit gate |
 
 **No-login demo path:** open the app and press one of the four example buttons (messy medical history, viral news forward, traffic accident, weather emergency), or attach a photo or voice note.

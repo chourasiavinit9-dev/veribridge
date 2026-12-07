@@ -4,7 +4,7 @@
   "private": true,
   "description": "VeriBridge: a universal chaos-to-verified-action engine with pluggable adapter manifests.",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "next dev",
@@ -17,11 +17,11 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "smoke:live": "node --env-file-if-exists=.env.local --experimental-transform-types --import ./scripts/ts-hooks.mjs scripts/smoke-live.mts",
-    "check:exports": "node scripts/check-exports.mjs",
+    "smoke:live": "node --env-file-if-exists=.env.local --experimental-transform-types --import ./tools/ts-hooks.mts tools/smoke-live.mts",
+    "check:exports": "node tools/check-exports.mts",
     "check:unused": "knip --no-progress",
-    "smoke:build": "node scripts/smoke-build.mjs",
-    "score": "node scripts/score-check.mjs"
+    "smoke:build": "node tools/smoke-build.mts",
+    "score": "node tools/score-check.mts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

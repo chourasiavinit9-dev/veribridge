@@ -6,7 +6,7 @@ Problem statement (Societal Benefit): *Build a Gemini-powered App that solves fo
 
 | Requirement (quoted) | Feature | Files | Tests |
 |---|---|---|---|
-| "Gemini-powered" | One multimodal Gemini structured-output call (text + photo + audio) with an ordered model fallback, and one Decisions API call for calibrated gates | `src/lib/ai/gemini.ts`, `fallback.ts`, `decisions.ts` | `tests/ai.test.ts`, `tests/fallback.test.ts`; live: deployment checks in [TESTING.md](TESTING.md#live-deployment-checks), `scripts/smoke-live.mts` |
+| "Gemini-powered" | One multimodal Gemini structured-output call (text + photo + audio) with an ordered model fallback, and one Decisions API call for calibrated gates | `src/lib/ai/gemini.ts`, `fallback.ts`, `decisions.ts` | `tests/ai.test.ts`, `tests/fallback.test.ts`; live: deployment checks in [TESTING.md](TESTING.md#live-deployment-checks), `tools/smoke-live.mts` |
 | "solves for societal benefit" | Emergency-first actions, medication safety, misinformation checks, disaster and road-safety reporting; voice, photo, Hindi dictation and full accessibility for inclusion | README "Societal benefit", adapters | `tests/pipeline.test.ts`, `tests/traffic-weather.test.ts`, `e2e/app.spec.ts` |
 | "universal bridge" | One four-stage pipeline; domains plug in as adapters | `src/lib/core/pipeline.ts`, `adapter.ts`, `registry.ts`, `ADAPTERS.md` | `tests/pipeline.test.ts`, `tests/core.test.ts` |
 | "between human intent and complex systems" | Output in the formats complex systems use: FHIR R4 (health records), OASIS CAP 1.2 (public alerts), Open311 (city services) | `clinical/fhir.ts`, `civic/dispatch.ts` | `tests/clinical.test.ts`, `tests/civic.test.ts` |

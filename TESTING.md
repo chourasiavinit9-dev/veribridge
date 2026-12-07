@@ -11,7 +11,7 @@
 | `npm run check:exports` | Fails on exported names that no other file uses |
 | `npm run check:unused` | knip: fails on unused files, exports or dependencies |
 | `npm run format:check` | Prettier: fails if any code file is not formatted |
-| `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local` and a Node release with `module.registerHooks`, 22.15 or later); not part of CI |
+| `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local`; like every tool in `tools/`, it needs Node 22.18 or later); not part of CI |
 | `npm run score` | Lint, typecheck, tests, E2E, build, audit and static checks |
 
 CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export and unused-code checks, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
@@ -47,7 +47,7 @@ Statements 100%, branches 98.58%, functions 100%, lines 100%. The 6 uncovered br
 
 ## Live deployment checks
 
-Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node scripts/check-live.mjs https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
+Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node tools/check-live.mts https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
 
 **Final deployment, 2026-12-07 18:43 UTC, commit `02d763a`** (after the code quality pass): traffic accident `emergency` in 1,781 ms, medicine text `act` in 1,715 ms, photo `act` in 5,980 ms, voice note `emergency` in 4,283 ms, each with three gate answers. Saved: [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json).
 

@@ -1,4 +1,4 @@
-// Builds the synthetic smoke-test inputs (macOS: needs installed Chrome, `say` and `afconvert`).
+// Builds the synthetic smoke-test inputs (macOS: needs installed Chrome and the system `say` and `afconvert`).
 // Everything is invented; no real patient, prescriber or recording is involved.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync } from 'node:fs'
@@ -13,6 +13,9 @@ const PRESCRIPTION =
   `Condition: asthma<br><br>\n` +
   `1. Ecosprin 75 mg - once daily<br>2. Coumadin 5 mg - once daily<br><br>` +
   `Prescriber: Dr. Example (fictional)</body>`
+/** macOS system tools, by absolute path so nothing earlier on PATH is run instead. */
+const SAY = '/usr/bin/say'
+const AFCONVERT = '/usr/bin/afconvert'
 const SPEECH = 'This is a test recording. My father has chest pain and is sweating. He takes Coumadin.'
 
 mkdirSync('samples', { recursive: true })
@@ -23,6 +26,6 @@ await page.screenshot({ path: 'samples/prescription.png' })
 await browser.close()
 
 const aiff = path.join(mkdtempSync(path.join(tmpdir(), 'veribridge-')), 'voice.aiff')
-execFileSync('say', ['-o', aiff, SPEECH])
-execFileSync('afconvert', ['-f', 'WAVE', '-d', 'LEI16@16000', '-c', '1', aiff, 'samples/voice-note.wav'])
+execFileSync(SAY, ['-o', aiff, SPEECH])
+execFileSync(AFCONVERT, ['-f', 'WAVE', '-d', 'LEI16@16000', '-c', '1', aiff, 'samples/voice-note.wav'])
 console.log('Wrote samples/prescription.png and samples/voice-note.wav')

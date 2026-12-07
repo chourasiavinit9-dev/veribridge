@@ -44,7 +44,7 @@ export default tseslint.config(
   },
   {
     // Command-line scripts report to the terminal by design.
-    files: ['scripts/**'],
+    files: ['tools/**'],
     rules: { 'no-console': 'off' },
   },
   {

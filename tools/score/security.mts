@@ -1,4 +1,4 @@
-import { list } from './context.mjs'
+import { type Checks, type Context, list } from './context.mts'
 
 const SEC = 'Security'
 const RESPONSE_CALL = 'NextResponse.json('
@@ -11,18 +11,18 @@ const BODY_ID = new RegExp(
     String.raw`\b(actorRole|actorName)\b\s*=\s*body`,
 )
 
-function secretChecks(ctx, check) {
+function secretChecks(ctx: Context, { check }: Checks): void {
   const noServerOnly = ctx.routes.filter((f) => !/['"]server-only['"]/.test(ctx.read(f)))
   const detail = `${noServerOnly.length}/${ctx.routes.length} routes lack it: ${list(noServerOnly)}`
   check(SEC, "'server-only' in every route", ctx.routes.length === 0 || noServerOnly.length === 0, detail)
   check(SEC, '.env.example exists', ctx.exists('.env.example'), 'add .env.example with placeholders')
   check(SEC, '.env ignored by git', /^\.env/m.test(ctx.read('.gitignore')), 'add .env* to .gitignore')
-  const scanned = (f) => !/\.(png|jpg|jpeg|webp|ico|lock)$|package-lock\.json$/.test(f)
+  const scanned = (f: string): boolean => !/\.(png|jpg|jpeg|webp|ico|lock)$|package-lock\.json$/.test(f)
   const secretHits = ctx.files.filter((f) => scanned(f) && SECRET.test(ctx.read(f)))
   check(SEC, 'no secrets committed', secretHits.length === 0, `possible secrets in: ${list(secretHits)}`)
 }
 
-function headerChecks(ctx, check) {
+function headerChecks(ctx: Context, { check }: Checks): void {
   const nextCfg = ctx.files.find((f) => /^next\.config\.(js|mjs|ts)$/.test(f))
   const cfgText = nextCfg ? ctx.read(nextCfg) : ''
   check(
@@ -38,7 +38,7 @@ function headerChecks(ctx, check) {
 }
 
 /** End index of the NextResponse.json( call that starts at `start`. */
-function callEnd(t, start) {
+function callEnd(t: string, start: number): number {
   let depth = 0
   let k = start + RESPONSE_CALL.length - 1
   for (; k < t.length; k++) {
@@ -51,8 +51,8 @@ function callEnd(t, start) {
   return k
 }
 
-function leakingRoutes(ctx) {
-  const leaks = []
+function leakingRoutes(ctx: Context): string[] {
+  const leaks: string[] = []
   for (const f of ctx.routes) {
     const t = ctx.read(f)
     for (let i = t.indexOf(RESPONSE_CALL); i !== -1; i = t.indexOf(RESPONSE_CALL, i + 1)) {
@@ -62,7 +62,7 @@ function leakingRoutes(ctx) {
   return [...new Set(leaks)]
 }
 
-function routeChecks(ctx, check) {
+function routeChecks(ctx: Context, { check, warn }: Checks): void {
   const leakFiles = leakingRoutes(ctx)
   const leakDetail = `${leakFiles.length} routes leak error text: ${list(leakFiles)}`
   check(SEC, 'responses never expose err.message/stack', leakFiles.length === 0, leakDetail)
@@ -71,8 +71,8 @@ function routeChecks(ctx, check) {
   check(SEC, 'identity not taken from request body', bodyId.length === 0, idDetail)
   const firstRec = ctx.routes.filter((f) => /\b\w+s\[0\]\??\.id\b/.test(ctx.read(f)))
   const firstDetail = `routes fall back to items[0]: ${list(firstRec)}`
-  check(SEC, 'no "first record" fallback for ownership', firstRec.length === 0, firstDetail, 'warn')
-  const mutating = (f) =>
+  warn(SEC, 'no "first record" fallback for ownership', firstRec.length === 0, firstDetail)
+  const mutating = (f: string): boolean =>
     /\bexport\s+(async\s+function|const)\s+(POST|PUT|PATCH)\b|handle(POST|PUT|PATCH)\b/.test(ctx.read(f))
   const noZod = ctx.routes.filter((f) => mutating(f) && !/(safeParse|\.parse\()/.test(ctx.read(f)))
   check(SEC, 'Zod on every mutating route', noZod.length === 0, `no schema parse in: ${list(noZod)}`)
@@ -82,8 +82,8 @@ function routeChecks(ctx, check) {
   }
 }
 
-export function securityChecks(ctx, check) {
-  secretChecks(ctx, check)
-  headerChecks(ctx, check)
-  routeChecks(ctx, check)
+export function securityChecks(ctx: Context, checks: Checks): void {
+  secretChecks(ctx, checks)
+  headerChecks(ctx, checks)
+  routeChecks(ctx, checks)
 }
