@@ -6,7 +6,7 @@ Problem statement (Societal Benefit): *Build a Gemini-powered App that solves fo
 
 | Requirement (quoted) | Feature | Files | Tests |
 |---|---|---|---|
-| "Gemini-powered" | One multimodal Gemini structured-output call (text + photo + audio) and one Decisions API call for calibrated gates | `src/lib/ai/gemini.ts`, `src/lib/ai/decisions.ts` | `tests/ai.test.ts` (SDK mocked, request shapes asserted); live: `scripts/smoke-live.mts` |
+| "Gemini-powered" | One multimodal Gemini structured-output call (text + photo + audio) with an ordered model fallback, and one Decisions API call for calibrated gates | `src/lib/ai/gemini.ts`, `fallback.ts`, `decisions.ts` | `tests/ai.test.ts`, `tests/fallback.test.ts`; live: deployment checks in [TESTING.md](TESTING.md#live-deployment-checks), `scripts/smoke-live.mts` |
 | "solves for societal benefit" | Emergency-first actions, medication safety, misinformation checks, disaster and road-safety reporting; voice, photo, Hindi dictation and full accessibility for inclusion | README "Societal benefit", adapters | `tests/pipeline.test.ts`, `tests/traffic-weather.test.ts`, `e2e/app.spec.ts` |
 | "universal bridge" | One four-stage pipeline; domains plug in as adapters | `src/lib/core/pipeline.ts`, `adapter.ts`, `registry.ts`, `ADAPTERS.md` | `tests/pipeline.test.ts`, `tests/core.test.ts` |
 | "between human intent and complex systems" | Output in the formats complex systems use: FHIR R4 (health records), OASIS CAP 1.2 (public alerts), Open311 (city services) | `clinical/fhir.ts`, `civic/dispatch.ts` | `tests/clinical.test.ts`, `tests/civic.test.ts` |
@@ -23,14 +23,25 @@ Problem statement (Societal Benefit): *Build a Gemini-powered App that solves fo
 | "verified" | Verification stage (rules and public data), `verified` on every action and evidence item, hash-chained ledger, signed packet, confidence circuit breaker | `core/ledger.ts`, `core/breaker.ts`, `clinical/packet.ts` | `tests/core.test.ts`, `tests/clinical.test.ts` |
 | "and life-saving actions" | 112 first on red flags (typed, spoken or photographed), Tele-MANAS for self-harm, heatstroke and accident guidance, interaction warnings, flood and heat advice, CAP drafts | `clinical/emergency.ts`, `civic/emergency.ts`, `civic/advice.ts`, `core/floor.ts` | `tests/clinical.test.ts`, `tests/traffic-weather.test.ts`, `e2e/app.spec.ts` |
 
+## Every input type: what a judge can click, the code path, the test
+
+| Input named in the statement | Visible UI path (home page) | Code path | Tests |
+|---|---|---|---|
+| Voice | "Start dictation" button (English or Hindi; a text alternative where the browser has no speech API) and the "Voice note" file field | `VoiceDictation.tsx`, `AttachmentField.tsx` → `media.ts` → `gemini.ts` (`mediaText`) → `pipeline.ts` (`mediaFloor`) | `tests/ui.test.tsx`, `tests/components.test.tsx`, `tests/multimodal.test.ts` (speech-only emergency); live: synthetic voice note → `emergency` ([TESTING.md](TESTING.md#live-deployment-checks)) |
+| Traffic | "Traffic accident" example; "Disaster, traffic, weather or news report" choice | `civic/emergency.ts`, `civic/advice.ts`, `civic/dispatch.ts` | `tests/traffic-weather.test.ts`, `e2e/app.spec.ts` (traffic example → 112 and Good Samaritan); live: `emergency` |
+| Weather | "Weather emergency" example (fills the text and location) | `civic/weather.ts` (Open-Meteo vs IMD thresholds), `clinical/aqi.ts` | `tests/traffic-weather.test.ts`, `tests/clinical.test.ts`, `e2e/app.spec.ts` ("every input … has a visible control") |
+| News | "Viral news forward" example | `civic/factcheck.ts`, `civic/index.ts` (hold or do-not-forward) | `tests/civic.test.ts`, `tests/pipeline.test.ts`, `tests/edges.test.ts` |
+| Photos | "Photo" file field with preview | `media.ts` (magic bytes) → `gemini.ts`, `decisions.ts` | `tests/multimodal.test.ts`, `e2e/app.spec.ts` (photo-only submit); live: synthetic prescription photo → both medicines read |
+| Messy medical history | "Messy medical history" example; "Medical history, medicines or symptoms" choice; free text | `clinical/schema.ts`, `clinical/drugs.ts`, `clinical/fhir.ts`, `clinical/packet.ts` | `tests/clinical.test.ts`, `tests/schemas.test.ts`, `e2e/app.spec.ts` (happy path → interaction warning and QR) |
+
 ## Safety beyond the statement
 
 | Risk | Handling | Test |
 |---|---|---|
-| AI unavailable | `degraded` plan with floor actions or the fixed 112 safety net | `tests/pipeline.test.ts`, `tests/multimodal.test.ts`, `e2e/app.spec.ts` |
+| AI unavailable or overloaded (HTTP 503) | One retry, then the next model; if all fail, a `degraded` plan with floor actions or the fixed 112 safety net, never invented data | `tests/fallback.test.ts`, `tests/routes-service.test.ts`, `tests/pipeline.test.ts`, `e2e/app.spec.ts`, `e2e/states.spec.ts`; live overload in [TESTING.md](TESTING.md#live-deployment-checks) |
 | AI over-confident or manipulated | Circuit breaker; injection gate; floor cannot be downgraded | `tests/pipeline.test.ts` |
 | Disguised uploads | File type from magic bytes; mismatches rejected | `tests/multimodal.test.ts`, `e2e/app.spec.ts` |
 
 ## Honest scope notes
 
-Traffic input is human reports (text, voice, photo), not a live traffic-speed feed. Weather values are point model estimates checked against IMD thresholds, not IMD declarations. Live Gemini behaviour is verified by `npm run smoke:live`, not in CI.
+Traffic input is human reports (text, voice, photo), not a live traffic-speed feed. Weather values are point model estimates checked against IMD thresholds, not IMD declarations. Live Gemini behaviour was checked on the deployment on 7 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)); CI uses a local mock of the Gemini API.

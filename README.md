@@ -42,7 +42,8 @@ Design rule: **AI proposes, rules and sources decide, and AI can only add cautio
 |---|---|---|
 | Red-flag words in typed text (chest pain, stroke signs, anaphylaxis, heatstroke, accident with injured, trapped people) | Deterministic rules, before any AI | `emergency`; "Call 112" first, even if every AI call fails |
 | Same red flags in a transcribed voice note or text in a photo | Same rules, run on Gemini's `mediaText` | `emergency` |
-| Gemini extraction fails or returns invalid JSON | Zod validation | `degraded`: floor actions, or the fixed "If anyone is in danger, call 112" safety net; nothing invented |
+| Gemini model overloaded or rate-limited (HTTP 503, 429), timeout or network error | Model fallback (`src/lib/ai/fallback.ts`) | One retry after 500 ms, then the next model (`GEMINI_MODEL`, then `gemini-3.5-flash-lite`); 45 s overall limit |
+| Gemini extraction fails on every model or returns invalid JSON | Zod validation | `degraded`: floor actions, or the fixed "If anyone is in danger, call 112" safety net; nothing invented |
 | Any gate has confidence below 0.7, the injection gate fires, or the gate call fails | Decisions API gates + circuit breaker | `review`; QR packet, CAP and Open311 drafts withheld |
 | Two listed medicines match the interaction table | Curated seed table | "Do not combine until a pharmacist or doctor confirms" |
 | Location given and AQI ≥ 201 | Open-Meteo values on the CPCB scale | Air advisory, stronger with a stated respiratory condition |
@@ -65,6 +66,7 @@ Every step is written to a hash-chained **ledger** that the UI shows and the API
         v                                 v
  [2a Gemini multimodal extraction]   [2b Decisions API gates]      parallel, cached by content hash
   Zod JSON incl. mediaText            yes/no + confidence on the same text, photo and audio
+  (503/429: retry, then next model)
         |                                 |
         v                                 |
  [floor again on mediaText]               |
@@ -111,7 +113,10 @@ npm run dev                    # http://localhost:3000
 | `npm run typecheck` | `tsc --noEmit`, strict |
 | `npm test` / `npm run test:coverage` | Vitest unit, API and component (axe) tests |
 | `npm run test:e2e` | Playwright E2E against a production build (`PW_CHANNEL=chrome` uses installed Chrome) |
-| `npm run smoke:live` | Real Gemini calls (needs a key) |
+| `npm run smoke:build` | Starts the production build and checks the key routes (run after `npm run build`) |
+| `npm run check:exports` | Fails on exported names no other file uses |
+| `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |
+| `node scripts/check-live.mjs <url>` | Sends the four sample inputs to a deployment and saves the replies |
 | `npm run score` | Hack2Skill pre-submit gate |
 
 **No-login demo path:** open the app and press one of the four example buttons (messy medical history, viral news forward, traffic accident, weather emergency), or attach a photo or voice note.
@@ -130,5 +135,6 @@ Gemini model documentation used for these choices: https://ai.google.dev/gemini-
 | API | [API_DOCS.md](API_DOCS.md) |
 | Architecture and AI | [ARCHITECTURE.md](ARCHITECTURE.md), [AI.md](AI.md) |
 | Summary scorecard | [SCORECARD.md](SCORECARD.md) |
+| Self-audit with scores and weakest points | [AUDIT.md](AUDIT.md) |
 | Replaceable UI | [UI_CONTRACT.md](UI_CONTRACT.md) |
 | Responsive, installable UI | Lime-and-blue bento layout (1, 2 or 12 columns), animated, tested at six viewports from 320 to 1920 px; installable via `src/app/manifest.ts` |

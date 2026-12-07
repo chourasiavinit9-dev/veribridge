@@ -70,6 +70,21 @@ test('happy path: the first model is overloaded, the fallback answers, and a ver
   await expectNoAxeViolations(page)
 })
 
+test('every input named in the problem statement has a visible control', async ({ page }) => {
+  await page.goto('/')
+  for (const example of ['Messy medical history', 'Viral news forward', 'Traffic accident', 'Weather emergency']) {
+    await expect(page.getByRole('button', { name: example })).toBeVisible()
+  }
+  await expect(page.getByLabel('Photo')).toBeVisible()
+  await expect(page.getByLabel('Voice note')).toBeVisible()
+  await expect(page.getByRole('button', { name: /start dictation/i }).or(page.getByText(/live dictation is not available/i))).toBeVisible()
+  await expect(page.getByRole('radio', { name: /medical history/i })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /disaster, traffic, weather or news/i })).toBeVisible()
+  await page.getByRole('button', { name: 'Weather emergency' }).click()
+  await expect(page.getByLabel('Type, paste or dictate the messy input')).toHaveValue(/Heavy rain/)
+  await expect(page.getByRole('radio', { name: /disaster, traffic, weather or news/i })).toBeChecked()
+})
+
 test('the civic adapter can be selected by keyboard', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('radio', { name: /disaster, traffic/i }).focus()
