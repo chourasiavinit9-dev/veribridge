@@ -16,21 +16,10 @@ import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
 import { secureRoute } from '@/lib/http/secureRoute'
 
-import { CLINICAL_EXTRACT, fakeProviders } from './helpers'
+import { CLINICAL_EXTRACT, fakeProviders, SMOGGY_AIR } from './helpers'
 
 const clinical = getAdapter('clinical')
 const request = { adapter: 'clinical' as const, text: 'meds list' }
-const SMOGGY = {
-  hourly: {
-    pm10: [300],
-    pm2_5: [200],
-    nitrogen_dioxide: [20],
-    sulphur_dioxide: [10],
-    ozone: [30],
-    carbon_monoxide: [500],
-  },
-}
-
 afterEach(() => vi.restoreAllMocks())
 
 describe('public-data parsing edges', () => {
@@ -87,7 +76,7 @@ describe('clinical adapter edges', () => {
 
   it('gives general air advice to someone without a respiratory condition', async () => {
     const extraction = { ...CLINICAL_EXTRACT, conditions: [], hasRespiratoryCondition: false }
-    const plan = await new Pipeline(fakeProviders({ extraction, fetchJson: async () => SMOGGY })).run(clinical, {
+    const plan = await new Pipeline(fakeProviders({ extraction, fetchJson: async () => SMOGGY_AIR })).run(clinical, {
       ...request,
       lat: 28.6,
       lon: 77.2,

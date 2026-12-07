@@ -112,3 +112,51 @@ export const VerifyBodySchema = z.object({
   requestId: z.string(),
 })
 export const AdaptersBodySchema = z.object({ adapters: z.array(z.object({ id: z.string() })) })
+
+/** Stand-ins for the two Gemini SDK methods the app calls. Mock the SDK with FakeGoogleGenAI; reset these per test. */
+export const geminiSdk = { generateContent: vi.fn(), createDecision: vi.fn() }
+
+export class FakeGoogleGenAI {
+  models = { generateContent: geminiSdk.generateContent }
+  decisions = { create: geminiSdk.createDecision }
+}
+
+export interface FakeRecognitionInstance {
+  lang: string
+  onresult: ((event: unknown) => void) | null
+}
+
+/** Installs a fake Web Speech API (Chrome's prefixed name) and returns every instance the page creates. */
+export function installFakeSpeechRecognition(): FakeRecognitionInstance[] {
+  const instances: FakeRecognitionInstance[] = []
+  class FakeRecognition {
+    lang = ''
+    interimResults = true
+    continuous = false
+    onresult: ((event: unknown) => void) | null = null
+    onend: (() => void) | null = null
+    onerror: (() => void) | null = null
+    start = vi.fn()
+    stop = vi.fn(() => this.onend?.())
+    constructor() {
+      instances.push(this)
+    }
+  }
+  vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+  return instances
+}
+
+/** A speech recognition result list entry, as the browser reports it. */
+export const speechResult = (transcript: string, isFinal: boolean) => Object.assign([{ transcript }], { isFinal })
+
+/** Open-Meteo air-quality reply for very poor air (AQI above 300 on the CPCB scale). */
+export const SMOGGY_AIR = {
+  hourly: {
+    pm10: [300],
+    pm2_5: [200],
+    nitrogen_dioxide: [20],
+    sulphur_dioxide: [10],
+    ozone: [30],
+    carbon_monoxide: [500],
+  },
+}

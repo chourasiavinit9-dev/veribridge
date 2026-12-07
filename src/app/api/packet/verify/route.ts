@@ -2,10 +2,9 @@ import 'server-only'
 
 import { NextResponse } from 'next/server'
 
-import { API_ERRORS } from '@/lib/constants'
 import { verifyHandoff } from '@/lib/core/service'
 import { VerifyRequestSchema } from '@/lib/core/types'
-import { secureRoute } from '@/lib/http/secureRoute'
+import { secureRoute, validationError } from '@/lib/http/secureRoute'
 
 export const runtime = 'nodejs'
 
@@ -15,8 +14,6 @@ export const runtime = 'nodejs'
  */
 export const POST = secureRoute(async ({ body, requestId }) => {
   const parsed = VerifyRequestSchema.safeParse(body)
-  if (!parsed.success) {
-    return NextResponse.json({ error: API_ERRORS.VALIDATION, requestId }, { status: 400 })
-  }
+  if (!parsed.success) return validationError(requestId)
   return NextResponse.json({ ...verifyHandoff(parsed.data), requestId })
 })

@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 
 import { createPacket, publicKeyB64 } from '@/lib/adapters/clinical/packet'
 import type { Plan } from '@/lib/core/types'
@@ -53,6 +54,14 @@ describe('POST /api/bridge/analyze', () => {
     expect(json.plan.headline).toBe('ok')
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect(response.headers.get('x-request-id')).toBe(json.requestId)
+  })
+
+  it('answers invalid input with exactly { error, issues, requestId }, each issue a path and a message', async () => {
+    const response = await analyzePost(post({ adapter: 'clinical', text: '' }))
+    const json = await readJson(response, z.record(z.string(), z.unknown()))
+    expect(response.status).toBe(400)
+    expect(Object.keys(json)).toEqual(['error', 'issues', 'requestId'])
+    expect(json.issues).toEqual([{ path: ['text'], message: expect.any(String) }])
   })
 
   it('returns 400 with field paths for invalid input and never calls the service', async () => {
@@ -120,6 +129,13 @@ describe('POST /api/packet/verify', () => {
 
   it('validates its input', async () => {
     expect((await verifyPost(post({ packet: '' }))).status).toBe(400)
+  })
+
+  it('answers invalid input with exactly { error, requestId } and no field list', async () => {
+    const response = await verifyPost(post({ packet: '' }))
+    const json = await readJson(response, z.record(z.string(), z.unknown()))
+    expect(Object.keys(json)).toEqual(['error', 'requestId'])
+    expect(json.error).toBe('validation_failed')
   })
 })
 

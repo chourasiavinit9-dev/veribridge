@@ -3,6 +3,7 @@ import 'server-only'
 import { randomUUID } from 'node:crypto'
 
 import { type NextRequest, NextResponse } from 'next/server'
+import type { z } from 'zod'
 
 import { API_ERRORS, HTTP_STATUS, LIMITS } from '../constants'
 import { logger } from '../logger'
@@ -19,6 +20,25 @@ const requestRateLimiter = new RateLimiter()
 
 function errorResponse(status: number, error: string, requestId: string): NextResponse {
   return NextResponse.json({ error, requestId }, { status, headers: { 'Cache-Control': 'no-store' } })
+}
+
+interface FieldIssue {
+  path: PropertyKey[]
+  message: string
+}
+
+/** Field paths and messages from a failed Zod parse, without Zod's internal codes. */
+export function fieldIssues(error: z.ZodError): FieldIssue[] {
+  return error.issues.map((issue) => ({ path: issue.path, message: issue.message }))
+}
+
+/** The 400 every route returns for invalid input. The failing fields are listed only when a route passes them. */
+export function validationError(requestId: string, issues?: FieldIssue[]): NextResponse {
+  const body =
+    issues === undefined
+      ? { error: API_ERRORS.VALIDATION, requestId }
+      : { error: API_ERRORS.VALIDATION, issues, requestId }
+  return NextResponse.json(body, { status: HTTP_STATUS.BAD_REQUEST })
 }
 
 async function readBody(

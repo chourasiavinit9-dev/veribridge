@@ -11,7 +11,7 @@ import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
 
-import { OGG_B64 } from './helpers'
+import { installFakeSpeechRecognition, OGG_B64, speechResult } from './helpers'
 
 const DEGRADED: Plan = {
   adapter: 'clinical',
@@ -100,37 +100,19 @@ describe('Workbench defaults and dictation', () => {
   })
 
   it('appends a dictated phrase after typed text with a space and ignores interim results', async () => {
-    const instances: Array<{ onresult: ((event: unknown) => void) | null }> = []
-    class FakeRecognition {
-      lang = ''
-      interimResults = true
-      continuous = false
-      onresult: ((event: unknown) => void) | null = null
-      onend: (() => void) | null = null
-      onerror: (() => void) | null = null
-      start = vi.fn()
-      stop = vi.fn()
-      constructor() {
-        instances.push(this)
-      }
-    }
-    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+    const instances = installFakeSpeechRecognition()
     const user = userEvent.setup()
     render(<Workbench adapters={listAdapters()} />)
     const box = screen.getByLabelText(/type, paste or dictate/i)
     await user.type(box, 'papa 68')
     await user.click(screen.getByRole('button', { name: /start dictation/i }))
-    const interim = Object.assign([{ transcript: 'ignored' }], { isFinal: false })
-    const final = Object.assign([{ transcript: 'chest pain' }], { isFinal: true })
-    act(() => instances[0]?.onresult?.({ resultIndex: 0, results: [interim, final] }))
+    const results = [speechResult('ignored', false), speechResult('chest pain', true)]
+    act(() => instances[0]?.onresult?.({ resultIndex: 0, results }))
     expect(box).toHaveValue('papa 68 chest pain')
   })
 
   it('does nothing when speech recognition disappears after the page loaded', async () => {
-    class FakeRecognition {
-      start = vi.fn()
-    }
-    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+    installFakeSpeechRecognition()
     render(<Workbench adapters={listAdapters()} />)
     vi.unstubAllGlobals()
     await userEvent.setup().click(screen.getByRole('button', { name: /start dictation/i }))

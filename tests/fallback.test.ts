@@ -6,15 +6,11 @@ import { geminiExtractor } from '@/lib/ai/gemini'
 import { SAFETY_NET_ACTION } from '@/lib/core/floor'
 import { Pipeline } from '@/lib/core/pipeline'
 
-import { callArg, CLINICAL_EXTRACT, fakeProviders, ModelCallSchema } from './helpers'
+import { callArg, CLINICAL_EXTRACT, fakeProviders, geminiSdk, ModelCallSchema } from './helpers'
 
-const generateContent = vi.fn()
+vi.mock('@google/genai', async () => ({ GoogleGenAI: (await import('./helpers')).FakeGoogleGenAI }))
 
-vi.mock('@google/genai', () => ({
-  GoogleGenAI: class {
-    models = { generateContent }
-  },
-}))
+const { generateContent } = geminiSdk
 
 const httpError = (status: number) => Object.assign(new Error(`upstream detail ${status}`), { status })
 const request = { text: 'x', media: [], instructions: 'i', schema: clinicalAdapter.extractionSchema }

@@ -11,7 +11,7 @@ import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
 
-import { callArg, PNG_B64 } from './helpers'
+import { callArg, installFakeSpeechRecognition, PNG_B64, speechResult } from './helpers'
 
 const PLAN: Plan = {
   adapter: 'clinical',
@@ -213,27 +213,7 @@ describe('Workbench: photo, voice, location and examples', () => {
 
 describe('VoiceDictation with speech recognition', () => {
   it('toggles with aria-pressed, announces listening, and appends final phrases to the text', async () => {
-    const instances: Array<{
-      onresult: ((event: unknown) => void) | null
-      onend: (() => void) | null
-      lang: string
-      start: () => void
-      stop: () => void
-    }> = []
-    class FakeRecognition {
-      lang = ''
-      interimResults = true
-      continuous = false
-      onresult: ((event: unknown) => void) | null = null
-      onend: (() => void) | null = null
-      onerror: (() => void) | null = null
-      start = vi.fn()
-      stop = vi.fn(() => this.onend?.())
-      constructor() {
-        instances.push(this)
-      }
-    }
-    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+    const instances = installFakeSpeechRecognition()
     const user = userEvent.setup()
     render(<Workbench adapters={listAdapters()} />)
     await user.selectOptions(screen.getByLabelText(/dictation language/i), 'hi-IN')
@@ -241,8 +221,7 @@ describe('VoiceDictation with speech recognition', () => {
     expect(screen.getByRole('button', { name: /stop dictation/i })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(/listening/i)).toBeInTheDocument()
     expect(instances[0]?.lang).toBe('hi-IN')
-    const final = Object.assign([{ transcript: ' seene mein dard ' }], { isFinal: true })
-    act(() => instances[0]?.onresult?.({ resultIndex: 0, results: [final] }))
+    act(() => instances[0]?.onresult?.({ resultIndex: 0, results: [speechResult(' seene mein dard ', true)] }))
     expect(textBox()).toHaveValue('seene mein dard')
     await user.click(screen.getByRole('button', { name: /stop dictation/i }))
     expect(screen.getByRole('button', { name: /start dictation/i })).toHaveAttribute('aria-pressed', 'false')

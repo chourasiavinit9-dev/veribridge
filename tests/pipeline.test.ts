@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
+import type { JsonFetcher } from '@/lib/ai/providers'
 import { verifyLedger } from '@/lib/core/ledger'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
@@ -13,11 +14,20 @@ import {
   CLINICAL_EXTRACT,
   CONFIDENT,
   fakeProviders,
+  SMOGGY_AIR,
 } from './helpers'
 
 const clinical = getAdapter('clinical')
 const civic = getAdapter('civic')
 const request = { adapter: 'clinical' as const, text: 'Mom takes Ecosprin and Coumadin, asthma' }
+
+/** The clinical pipeline with a location, so the air-quality lookup runs through the given fetcher. */
+const runWithLocation = (fetchJson: JsonFetcher) =>
+  new Pipeline(fakeProviders({ extraction: CLINICAL_EXTRACT, fetchJson })).run(clinical, {
+    ...request,
+    lat: 28.65,
+    lon: 77.31,
+  })
 
 describe('pipeline: clinical happy path', () => {
   it('releases a signed packet and flags the known interaction', async () => {
@@ -37,20 +47,7 @@ describe('pipeline: clinical happy path', () => {
   })
 
   it('looks up air quality when a location is given and adds a respiratory advisory', async () => {
-    const hourly = {
-      pm10: [300],
-      pm2_5: [200],
-      nitrogen_dioxide: [20],
-      sulphur_dioxide: [10],
-      ozone: [30],
-      carbon_monoxide: [500],
-    }
-    const fetchJson = vi.fn(async () => ({ hourly }))
-    const plan = await new Pipeline(fakeProviders({ extraction: CLINICAL_EXTRACT, fetchJson })).run(clinical, {
-      ...request,
-      lat: 28.65,
-      lon: 77.31,
-    })
+    const plan = await runWithLocation(vi.fn(async () => SMOGGY_AIR))
     expect(plan.evidence.find((item) => item.id === 'aqi')?.verified).toBe(true)
     expect(plan.actions.some((action) => action.id === 'act-aqi')).toBe(true)
   })
@@ -59,11 +56,7 @@ describe('pipeline: clinical happy path', () => {
     const fetchJson = vi.fn(async () => {
       throw new Error('network down')
     })
-    const plan = await new Pipeline(fakeProviders({ extraction: CLINICAL_EXTRACT, fetchJson })).run(clinical, {
-      ...request,
-      lat: 28.65,
-      lon: 77.31,
-    })
+    const plan = await runWithLocation(fetchJson)
     expect(plan.evidence.find((item) => item.id === 'aqi')?.verified).toBe(false)
   })
 })

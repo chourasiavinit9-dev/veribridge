@@ -8,7 +8,7 @@ import { AiUnavailableError } from '@/lib/ai/providers'
 import { fenceUserInput } from '@/lib/ai/sanitize'
 import { Pipeline } from '@/lib/core/pipeline'
 
-import { callArg, CLINICAL_EXTRACT, fakeProviders, ModelCallSchema } from './helpers'
+import { callArg, CLINICAL_EXTRACT, fakeProviders, geminiSdk, ModelCallSchema } from './helpers'
 
 /** Shapes of the recorded Gemini SDK calls these tests inspect. */
 const TextCallSchema = z.object({
@@ -22,15 +22,9 @@ const TextCallSchema = z.object({
 })
 const PartsCallSchema = z.object({ contents: z.array(z.object({ parts: z.array(z.unknown()) })) })
 
-const generateContent = vi.fn()
-const createDecision = vi.fn()
+vi.mock('@google/genai', async () => ({ GoogleGenAI: (await import('./helpers')).FakeGoogleGenAI }))
 
-vi.mock('@google/genai', () => ({
-  GoogleGenAI: class {
-    models = { generateContent }
-    decisions = { create: createDecision }
-  },
-}))
+const { generateContent, createDecision } = geminiSdk
 
 beforeEach(() => {
   generateContent.mockReset()
