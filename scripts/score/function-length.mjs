@@ -1,4 +1,5 @@
 // Heuristic function-length scan used by the Code Quality checks.
+const LONG_FUNCTION_LINES = 25
 const FN_START = [
   /^\s*(export\s+)?(default\s+)?(async\s+)?function\b[^(]*\(/,
   /^\s*(export\s+)?(const|let|var)\s+[\w$]+\s*(:[^=]+)?=\s*(async\s*)?(\([^)]*\)|[\w$]+)\s*(:[^={]+)?=>\s*\{/,
@@ -35,7 +36,7 @@ export function longFunctions(ctx) {
     lines.forEach((line, i) => {
       if (!startsFunction(line)) return
       const len = functionLength(lines, i)
-      if (len > 25) longFns.push({ at: `${f}:${i + 1}`, len })
+      if (len > LONG_FUNCTION_LINES) longFns.push({ at: `${f}:${i + 1}`, len })
     })
   }
   return longFns.sort((a, b) => b.len - a.len)

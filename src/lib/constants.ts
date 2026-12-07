@@ -23,9 +23,15 @@ export const GATE_NAMES = ['urgent', 'complete', 'injection', 'credible', 'actio
 /** What a piece of evidence is about; behaviour keys off this, never off ids or titles. */
 export const EVIDENCE_KINDS = ['interaction', 'air-quality', 'weather', 'earthquake', 'fact-check'] as const
 
-const MEBIBYTE = 1024 * 1024
+/** 1024 × 1024 bytes. */
+const MEBIBYTE = 1_048_576
 /** Largest photo or voice note, in megabytes as people see it. */
 const MEDIA_MB = 4
+/** Two attachments of up to 4 MB each, base64-encoded, plus text: well under Gemini's 20 MB inline request limit. */
+const MAX_BODY_MB = 12
+/** Base64 turns every 3 bytes into 4 characters. */
+const BASE64_BYTES_PER_GROUP = 3
+const BASE64_CHARS_PER_GROUP = 4
 
 export const LIMITS = {
   TEXT_CHARS: 6000,
@@ -40,10 +46,9 @@ export const LIMITS = {
   /** Resources in one FHIR handoff bundle. */
   BUNDLE_ENTRIES: 60,
   SHORT_TEXT_CHARS: 200,
-  /** Two attachments of up to 4 MB each, base64-encoded, plus text: well under Gemini's 20 MB inline request limit. */
-  MAX_BODY_BYTES: 12 * MEBIBYTE,
+  MAX_BODY_BYTES: MAX_BODY_MB * MEBIBYTE,
   MEDIA_BYTES: MEDIA_MB * MEBIBYTE,
-  MEDIA_BASE64_CHARS: Math.ceil((MEDIA_MB * MEBIBYTE) / 3) * 4,
+  MEDIA_BASE64_CHARS: Math.ceil((MEDIA_MB * MEBIBYTE) / BASE64_BYTES_PER_GROUP) * BASE64_CHARS_PER_GROUP,
   /** Base64 characters read to detect a file's type from its first bytes (18 bytes). */
   MEDIA_SNIFF_BASE64_CHARS: 24,
   RATE_LIMIT_PER_MINUTE: 20,
@@ -51,7 +56,8 @@ export const LIMITS = {
   /** Above this many tracked clients, idle ones are forgotten. */
   RATE_LIMIT_KEYS: 10_000,
   CACHE_ENTRIES: 100,
-  CACHE_TTL_MS: 60 * 60 * 1000,
+  /** One hour. */
+  CACHE_TTL_MS: 3_600_000,
   /** Per attempt. */
   AI_TIMEOUT_MS: 15_000,
   /** Across every retry and fallback model, so a result (and the emergency floor) is never held longer. */
@@ -65,6 +71,9 @@ export const LIMITS = {
   LOCATION_TIMEOUT_MS: 10_000,
   LOCATION_MAX_AGE_MS: 300_000,
 } as const
+
+/** Earthquake corroboration: USGS events within this distance of the report count as nearby. */
+export const EARTHQUAKE = { NEARBY_KM: 500, EARTH_RADIUS_KM: 6371 } as const
 
 /** Valid coordinate ranges, shared by the request schema and the form. */
 export const COORDINATES = { LAT_MIN: -90, LAT_MAX: 90, LON_MIN: -180, LON_MAX: 180 } as const

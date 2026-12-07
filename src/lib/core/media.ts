@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
 import { LIMITS, type MEDIA_KINDS } from '../constants'
+import { type BytePattern, FILE_SIGNATURES, type FileSignature } from '../data/file-signatures'
+
+/** A byte compared without a mask. */
+const ALL_BITS = 0xff
 
 type MediaKind = (typeof MEDIA_KINDS)[number]
 
@@ -9,12 +13,6 @@ export interface Media {
   mimeType: string
   /** Base64 without a data-URL prefix. */
   data: string
-}
-
-interface Signature {
-  mimeType: string
-  kind: MediaKind
-  matches: (bytes: Uint8Array) => boolean
 }
 
 const ascii = (bytes: Uint8Array, offset: number, text: string): boolean =>
@@ -29,28 +27,18 @@ function headBytes(data: string): Uint8Array {
   }
 }
 
-/**
- * The MIME type is decided from the file's leading bytes, never from what the client claims.
- * Audio types are the formats Gemini documents for audio understanding.
- */
-const SIGNATURES: readonly Signature[] = [
-  { mimeType: 'image/jpeg', kind: 'image', matches: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
-  { mimeType: 'image/png', kind: 'image', matches: (b) => ascii(b, 1, 'PNG') && b[0] === 0x89 },
-  { mimeType: 'image/webp', kind: 'image', matches: (b) => ascii(b, 0, 'RIFF') && ascii(b, 8, 'WEBP') },
-  { mimeType: 'audio/wav', kind: 'audio', matches: (b) => ascii(b, 0, 'RIFF') && ascii(b, 8, 'WAVE') },
-  { mimeType: 'audio/ogg', kind: 'audio', matches: (b) => ascii(b, 0, 'OggS') },
-  { mimeType: 'audio/flac', kind: 'audio', matches: (b) => ascii(b, 0, 'fLaC') },
-  {
-    mimeType: 'audio/mp3',
-    kind: 'audio',
-    matches: (b) => ascii(b, 0, 'ID3') || (b[0] === 0xff && ((b[1] ?? 0) & 0xe6) === 0xe2),
-  },
-  { mimeType: 'audio/aac', kind: 'audio', matches: (b) => b[0] === 0xff && ((b[1] ?? 0) & 0xf6) === 0xf0 },
-]
+function matchesPattern(bytes: Uint8Array, pattern: BytePattern): boolean {
+  if ('ascii' in pattern) return ascii(bytes, pattern.offset, pattern.ascii)
+  const byte = bytes[pattern.offset]
+  return byte !== undefined && (byte & (pattern.mask ?? ALL_BITS)) === pattern.value
+}
+
+const matchesSignature = (bytes: Uint8Array, signature: FileSignature): boolean =>
+  signature.alternatives.some((patterns) => patterns.every((pattern) => matchesPattern(bytes, pattern)))
 
 export function detectMedia(data: string): Pick<Media, 'kind' | 'mimeType'> | undefined {
   const head = headBytes(data)
-  const signature = SIGNATURES.find((candidate) => candidate.matches(head))
+  const signature = FILE_SIGNATURES.find((candidate) => matchesSignature(head, candidate))
   return signature ? { kind: signature.kind, mimeType: signature.mimeType } : undefined
 }
 

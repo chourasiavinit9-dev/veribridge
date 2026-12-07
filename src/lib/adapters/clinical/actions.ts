@@ -1,9 +1,7 @@
 import type { Action, Evidence } from '../../core/types'
+import { CPCB_POOR_FROM } from '../../data/cpcb'
 import { flaggedInteractions } from './evidence'
 import type { ClinicalExtract } from './schema'
-
-/** CPCB "Poor" starts at an index of 201: from there the plan adds an air-quality action. */
-const AQI_ELEVATED_FROM = 201
 
 const SHARE_ACTION: Action = {
   id: 'act-share',
@@ -27,7 +25,7 @@ function interactionActions(extract: ClinicalExtract): Action[] {
 
 function airActions(extract: ClinicalExtract, evidence: readonly Evidence[]): Action[] {
   const aqi = evidence.find((item) => item.kind === 'air-quality' && item.verified)
-  if (!aqi || (aqi.value ?? 0) < AQI_ELEVATED_FROM) return []
+  if (!aqi || (aqi.value ?? 0) < CPCB_POOR_FROM) return []
   const detail = extract.hasRespiratoryCondition
     ? 'You have a respiratory condition: stay indoors, keep your reliever inhaler close, and avoid exertion.'
     : 'Limit outdoor exertion and consider a well-fitted mask outdoors.'

@@ -29,6 +29,13 @@ for (const viewport of VIEWPORTS) {
   })
 }
 
+/** Touch targets at least 44 CSS px tall (touch guidance; WCAG 2.5.8 asks for 24). */
+const MIN_TARGET_PX = 44
+/** The home page has more interactive controls than this, so the size check cannot pass on an empty page. */
+const MIN_CONTROLS_ON_HOME = 8
+/** The bento grid's column count at desktop width. */
+const DESKTOP_COLUMNS = 12
+
 const ManifestSchema = z.object({ name: z.string(), display: z.string() })
 
 /** The computed animation of the first element matching the selector. */
@@ -51,12 +58,12 @@ test('every button, link and radio is at least 44 CSS px tall (WCAG 2.5.8 and to
         return { name: target.textContent?.trim() || node.tagName, height: target.offsetHeight }
       }),
     )
-  expect(heights.length).toBeGreaterThan(8)
-  expect(heights.filter((item) => item.height < 44)).toEqual([])
+  expect(heights.length).toBeGreaterThan(MIN_CONTROLS_ON_HOME)
+  expect(heights.filter((item) => item.height < MIN_TARGET_PX)).toEqual([])
   const buttons = await page
     .locator('button:visible')
     .evaluateAll<number[], void, HTMLElement>((nodes) => nodes.map((node) => node.offsetHeight))
-  expect(Math.min(...buttons)).toBeGreaterThanOrEqual(44)
+  expect(Math.min(...buttons)).toBeGreaterThanOrEqual(MIN_TARGET_PX)
 })
 
 test('layout adapts: one column on phones, side by side on desktop', async ({ page }) => {
@@ -68,7 +75,7 @@ test('layout adapts: one column on phones, side by side on desktop', async ({ pa
   await page.setViewportSize({ width: 820, height: 900 })
   expect(await columns()).toBe(2)
   await page.setViewportSize({ width: 1280, height: 900 })
-  expect(await columns()).toBe(12)
+  expect(await columns()).toBe(DESKTOP_COLUMNS)
 })
 
 test('prefers-reduced-motion removes all decorative animation', async ({ page }) => {

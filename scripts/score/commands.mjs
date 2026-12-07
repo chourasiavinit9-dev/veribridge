@@ -1,13 +1,16 @@
 // Runs the project's own commands (lint, typecheck, tests, E2E, build, audit) and records pass or fail.
 import { execSync } from 'node:child_process'
 
+/** How many of a failing command's last output lines the report shows. */
+const OUTPUT_TAIL_LINES = 6
+
 function runner(ctx, add) {
   return (dim, name, cmd, level = 'fail') => {
     try {
       execSync(cmd, { cwd: ctx.root, stdio: 'pipe', timeout: 600000 })
       add(dim, name, 'pass')
     } catch (e) {
-      const out = `${e.stdout ?? ''}${e.stderr ?? ''}`.trim().split('\n').slice(-6).join(' | ')
+      const out = `${e.stdout ?? ''}${e.stderr ?? ''}`.trim().split('\n').slice(-OUTPUT_TAIL_LINES).join(' | ')
       add(dim, name, level, out || String(e.message))
     }
   }

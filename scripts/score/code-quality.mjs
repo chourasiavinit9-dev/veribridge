@@ -2,6 +2,8 @@ import { list, stripComments } from './context.mjs'
 import { longFunctions } from './function-length.mjs'
 
 const CQ = 'Code Quality'
+const HUGE_FUNCTION_LINES = 40
+const MAX_FILE_LINES = 300
 const ANY = /(:\s*any\b|\bas\s+any\b|<any(\[\])?>|\bany\[\]|Array<any>|Record<[^,>]+,\s*any>|Promise<any>)/g
 
 function configChecks(ctx, check) {
@@ -26,12 +28,12 @@ function configChecks(ctx, check) {
 
 function sizeChecks(ctx, check) {
   const longFns = longFunctions(ctx)
-  const huge = longFns.filter((x) => x.len > 40)
+  const huge = longFns.filter((x) => x.len > HUGE_FUNCTION_LINES)
   const describe = (items) => list(items.map((x) => `${x.at}=${x.len}`))
   check(CQ, 'no function > 40 lines', huge.length === 0, `${huge.length} functions: ${describe(huge)}`)
   const detail = `${longFns.length} functions exceed 25 lines: ${describe(longFns)}`
   check(CQ, 'functions <= 25 lines (heuristic)', longFns.length === 0, detail, 'warn')
-  const bigFiles = ctx.appCode.filter((f) => ctx.read(f).split('\n').length > 300)
+  const bigFiles = ctx.appCode.filter((f) => ctx.read(f).split('\n').length > MAX_FILE_LINES)
   check(CQ, 'no source file > 300 lines', bigFiles.length === 0, `${bigFiles.length} files: ${list(bigFiles)}`)
   const constants = ctx.code.some((f) => /(^|\/)constants(\/index)?\.(ts|js)$/.test(f))
   check(CQ, 'constants module exists', constants, 'add src/lib/constants.ts', 'warn')

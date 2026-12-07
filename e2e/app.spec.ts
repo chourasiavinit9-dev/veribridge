@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
 import { z } from 'zod'
 
+import { HTTP_STATUS } from '../src/lib/constants'
+
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 
 async function expectNoAxeViolations(page: Page): Promise<void> {
@@ -128,7 +130,7 @@ test('the traffic accident example triggers the emergency floor and Good Samarit
 test('the API rejects a disguised file whose bytes are not an image', async ({ request }) => {
   const fake = Buffer.from('%PDF-1.7 not a photo').toString('base64')
   const response = await request.post('/api/bridge/analyze', { data: { adapter: 'clinical', image: fake } })
-  expect(response.status()).toBe(400)
+  expect(response.status()).toBe(HTTP_STATUS.BAD_REQUEST)
 })
 
 test('API: health, adapters and validation errors', async ({ request }) => {
@@ -136,9 +138,9 @@ test('API: health, adapters and validation errors', async ({ request }) => {
   const adapters = AdaptersSchema.parse(await (await request.get('/api/adapters')).json())
   expect(adapters.adapters.map((adapter) => adapter.id)).toEqual(['clinical', 'civic'])
   const invalid = await request.post('/api/bridge/analyze', { data: { adapter: 'clinical', text: '' } })
-  expect(invalid.status()).toBe(400)
+  expect(invalid.status()).toBe(HTTP_STATUS.BAD_REQUEST)
   const wrongType = await request.post('/api/bridge/analyze', { headers: { 'content-type': 'text/plain' }, data: 'x' })
-  expect(wrongType.status()).toBe(415)
+  expect(wrongType.status()).toBe(HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE)
 })
 
 test('security headers include a CSP and no framing', async ({ request }) => {

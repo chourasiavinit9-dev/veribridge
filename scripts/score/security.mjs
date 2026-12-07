@@ -1,6 +1,7 @@
 import { list } from './context.mjs'
 
 const SEC = 'Security'
+const RESPONSE_CALL = 'NextResponse.json('
 const SECRET =
   /(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|"private_key"\s*:\s*"-----)/
 const LEAK = /\b(err|error|e|ex)\w*\.(message|stack)\b|\berrorMsg\b|\bmessage:\s*(err|error)\b/
@@ -39,7 +40,7 @@ function headerChecks(ctx, check) {
 /** End index of the NextResponse.json( call that starts at `start`. */
 function callEnd(t, start) {
   let depth = 0
-  let k = start + 17
+  let k = start + RESPONSE_CALL.length - 1
   for (; k < t.length; k++) {
     if (t[k] === '(') depth++
     else if (t[k] === ')') {
@@ -54,7 +55,7 @@ function leakingRoutes(ctx) {
   const leaks = []
   for (const f of ctx.routes) {
     const t = ctx.read(f)
-    for (let i = t.indexOf('NextResponse.json('); i !== -1; i = t.indexOf('NextResponse.json(', i + 1)) {
+    for (let i = t.indexOf(RESPONSE_CALL); i !== -1; i = t.indexOf(RESPONSE_CALL, i + 1)) {
       if (LEAK.test(t.slice(i, callEnd(t, i)))) leaks.push(f)
     }
   }

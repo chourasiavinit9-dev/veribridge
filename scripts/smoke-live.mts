@@ -99,10 +99,13 @@ async function gates(text: string, media: Media[], injected: boolean) {
     ok:
       answers.length === clinicalAdapter.gateQuestions.length &&
       injection !== undefined &&
-      injection.probability > 0.5 === injected,
+      injection.probability > INJECTION_THRESHOLD === injected,
     detail: answers,
   }
 }
+
+/** Above this P(true) the injection gate counts as having fired, as in the app's circuit breaker. */
+const INJECTION_THRESHOLD = 0.5
 
 const TEXT = 'Mom, 72, takes Ecosprin and Coumadin daily. She has asthma.'
 const image = load('image', process.env.SMOKE_IMAGE ?? 'samples/prescription.png')

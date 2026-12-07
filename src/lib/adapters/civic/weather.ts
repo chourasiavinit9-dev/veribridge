@@ -63,18 +63,19 @@ export function floodEvidence(weather: DailyWeather): Evidence {
   }
 }
 
+function heatLevel(maxTempC: number): string {
+  if (maxTempC >= WEATHER_THRESHOLDS.HEAT_WAVE_C) return 'heat-wave level'
+  if (maxTempC >= WEATHER_THRESHOLDS.HOT_PLAINS_C) return 'above the 40 °C plains baseline'
+  return 'below heat-wave levels'
+}
+
 /**
  * Heat reports: IMD considers 40 °C on the plains as the heat-wave baseline and 45 °C as a heat wave by actual
  * temperature.
  */
 export function heatEvidence(weather: DailyWeather): Evidence {
   const { maxTempC } = weather
-  const level =
-    maxTempC >= WEATHER_THRESHOLDS.HEAT_WAVE_C
-      ? 'heat-wave level'
-      : maxTempC >= WEATHER_THRESHOLDS.HOT_PLAINS_C
-        ? 'above the 40 °C plains baseline'
-        : 'below heat-wave levels'
+  const level = heatLevel(maxTempC)
   return {
     id: 'weather',
     kind: 'weather',

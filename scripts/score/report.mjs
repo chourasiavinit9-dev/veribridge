@@ -2,10 +2,15 @@ import { DIMS } from './context.mjs'
 
 const ICON = { pass: 'OK  ', fail: 'FAIL', warn: 'WARN' }
 
+function statusLabel(failures, warnings) {
+  if (failures) return 'FAIL'
+  return warnings ? 'PASS with warnings' : 'PASS'
+}
+
 function printDimension(dim, rows) {
   const f = rows.filter((r) => r.status === 'fail').length
   const w = rows.filter((r) => r.status === 'warn').length
-  console.log(`\n== ${dim}  [${f ? 'FAIL' : w ? 'PASS with warnings' : 'PASS'}]`)
+  console.log(`\n== ${dim}  [${statusLabel(f, w)}]`)
   for (const r of rows) console.log(`${ICON[r.status]} ${r.name}${r.detail ? `\n     ${r.detail}` : ''}`)
   return { f, w }
 }

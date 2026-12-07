@@ -7,7 +7,8 @@ import { expect, type Page, test } from '@playwright/test'
  */
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
-const WIDTHS = [320, 390, 820, 1280] as const
+/** Small phone, phone, tablet and laptop widths, in CSS px. */
+const WIDTHS = Object.values({ smallPhone: 320, phone: 390, tablet: 820, laptop: 1280 })
 
 async function submit(page: Page, text: string, expected: RegExp): Promise<void> {
   await page.getByLabel('Type, paste or dictate the messy input').fill(text)

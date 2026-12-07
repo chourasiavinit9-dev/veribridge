@@ -14,8 +14,9 @@ import { securityChecks } from './score/security.mjs'
 
 const args = process.argv.slice(2)
 const STATIC = args.includes('--static')
-const rootArg = args.find((a) => a.startsWith('--root='))
-const ctx = loadContext(path.resolve(rootArg ? rootArg.slice(7) : process.cwd()))
+const ROOT_FLAG = '--root='
+const rootArg = args.find((a) => a.startsWith(ROOT_FLAG))
+const ctx = loadContext(path.resolve(rootArg ? rootArg.slice(ROOT_FLAG.length) : process.cwd()))
 const { results, add, check } = createResults()
 
 if (!STATIC) runCommands(ctx, add)

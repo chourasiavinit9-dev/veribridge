@@ -2,6 +2,7 @@ import { list } from './context.mjs'
 
 const EFF = 'Efficiency'
 const TST = 'Testing'
+const MIN_TEST_CASES = 25
 const TAUT = /expect\(\s*-?[\d.]+\s*\)\s*\.\s*(toBe|toEqual|toBeGreaterThan(OrEqual)?|toBeLessThan(OrEqual)?)\(/
 
 export function efficiencyChecks(ctx, check) {
@@ -15,7 +16,7 @@ export function efficiencyChecks(ctx, check) {
 
 function testQualityChecks(ctx, check) {
   const cases = ctx.testCode.reduce((n, f) => n + (ctx.read(f).match(/\b(it|test)\(/g) ?? []).length, 0)
-  check(TST, 'at least 25 test cases', cases >= 25, `only ${cases} cases found`, 'warn')
+  check(TST, 'at least 25 test cases', cases >= MIN_TEST_CASES, `only ${cases} cases found`, 'warn')
   const tautFiles = ctx.testCode.filter((f) => TAUT.test(ctx.read(f)))
   const tautDetail = `assertions on literals in: ${list(tautFiles)}`
   check(TST, 'no tautological tests (expect(literal)...)', tautFiles.length === 0, tautDetail)

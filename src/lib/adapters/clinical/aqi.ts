@@ -2,45 +2,28 @@ import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/providers'
 import { COORDINATE_DECIMALS } from '../../constants'
+import { CPCB_BREAKPOINTS, CPCB_CATEGORIES, CPCB_INDEX_BOUNDS, CPCB_MAX_INDEX, type Pollutant } from '../../data/cpcb'
 
-type Pollutant = 'pm25' | 'pm10' | 'no2' | 'so2' | 'o3' | 'co'
-
-/**
- * CPCB National AQI breakpoints (upper bound of each band; CO in mg/m3, others in ug/m3). Bands map to index
- * 50 / 100 / 200 / 300 / 400. Source: CPCB "National Air Quality Index" (2014), checked against PMC-hosted copies.
- */
-const BREAKPOINTS: Readonly<Record<Pollutant, readonly number[]>> = {
-  pm25: [30, 60, 90, 120, 250],
-  pm10: [50, 100, 250, 350, 430],
-  no2: [40, 80, 180, 280, 400],
-  so2: [40, 80, 380, 800, 1600],
-  o3: [50, 100, 168, 208, 748],
-  co: [1, 2, 10, 17, 34],
-}
-const INDEX_BOUNDS = [50, 100, 200, 300, 400] as const
-const MAX_INDEX = 500
-
-const CATEGORIES = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very poor', 'Severe'] as const
-type Category = (typeof CATEGORIES)[number]
+type Category = (typeof CPCB_CATEGORIES)[number]
 
 export function subIndex(pollutant: Pollutant, concentration: number): number {
-  const bounds = BREAKPOINTS[pollutant]
+  const bounds = CPCB_BREAKPOINTS[pollutant]
   let lowBound = 0
   let lowIndex = 0
   for (const [band, highBound] of bounds.entries()) {
-    const highIndex = INDEX_BOUNDS[band] ?? MAX_INDEX
+    const highIndex = CPCB_INDEX_BOUNDS[band] ?? CPCB_MAX_INDEX
     if (concentration <= highBound) {
       return Math.round(lowIndex + ((highIndex - lowIndex) * (concentration - lowBound)) / (highBound - lowBound))
     }
     lowBound = highBound
     lowIndex = highIndex
   }
-  return MAX_INDEX
+  return CPCB_MAX_INDEX
 }
 
 export function categoryFor(index: number): Category {
-  const band = INDEX_BOUNDS.findIndex((bound) => index <= bound)
-  return CATEGORIES[band === -1 ? CATEGORIES.length - 1 : band] ?? 'Severe'
+  const band = CPCB_INDEX_BOUNDS.findIndex((bound) => index <= bound)
+  return CPCB_CATEGORIES[band === -1 ? CPCB_CATEGORIES.length - 1 : band] ?? 'Severe'
 }
 
 type Concentrations = Partial<Record<Pollutant, number>>
@@ -52,7 +35,7 @@ export interface AqiResult {
 }
 
 const isReading = (entry: [string, number | undefined]): entry is [Pollutant, number] =>
-  Object.hasOwn(BREAKPOINTS, entry[0]) && entry[1] !== undefined
+  Object.hasOwn(CPCB_BREAKPOINTS, entry[0]) && entry[1] !== undefined
 
 /** Overall AQI is the worst sub-index, as in the CPCB method. Returns undefined when nothing was measured. */
 export function computeAqi(concentrations: Concentrations): AqiResult | undefined {

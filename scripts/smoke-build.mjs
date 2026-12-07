@@ -5,14 +5,17 @@ import { spawn } from 'node:child_process'
 const PORT = 3300
 const BASE = `http://127.0.0.1:${PORT}`
 const STARTUP_MS = 30_000
+const POLL_MS = 250
+const HTTP_STATUS = { OK: 200, BAD_REQUEST: 400, UNSUPPORTED_MEDIA_TYPE: 415 }
 const json = { 'content-type': 'application/json' }
 
 const CHECKS = [
   [
     'home page renders',
-    async () => (await fetch(BASE)).status === 200 && (await (await fetch(BASE)).text()).includes('VeriBridge'),
+    async () =>
+      (await fetch(BASE)).status === HTTP_STATUS.OK && (await (await fetch(BASE)).text()).includes('VeriBridge'),
   ],
-  ['health', async () => (await fetch(`${BASE}/api/health`)).status === 200],
+  ['health', async () => (await fetch(`${BASE}/api/health`)).status === HTTP_STATUS.OK],
   ['adapters listed', async () => (await (await fetch(`${BASE}/api/adapters`)).json()).adapters.length === 2],
   [
     'security headers',
@@ -32,11 +35,13 @@ const CHECKS = [
           headers: json,
           body: '{"adapter":"clinical","text":""}',
         })
-      ).status === 400,
+      ).status === HTTP_STATUS.BAD_REQUEST,
   ],
   [
     'wrong content type is 415',
-    async () => (await fetch(`${BASE}/api/bridge/analyze`, { method: 'POST', body: 'x' })).status === 415,
+    async () =>
+      (await fetch(`${BASE}/api/bridge/analyze`, { method: 'POST', body: 'x' })).status ===
+      HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
   ],
   [
     'emergency floor works with AI down',
@@ -56,7 +61,7 @@ async function waitForServer() {
     } catch {
       /* not listening yet */
     }
-    await new Promise((resolve) => setTimeout(resolve, 250))
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS))
   }
   throw new Error('server did not start')
 }

@@ -2,6 +2,7 @@
 // Needs no key: the server holds it. Usage: node scripts/check-live.mjs https://your-deployment
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
+const HTTP_OK = 200
 const base = process.argv[2]
 if (!base?.startsWith('https://')) {
   console.error('Usage: node scripts/check-live.mjs https://your-deployment')
@@ -66,5 +67,5 @@ writeFileSync(
 )
 // Non-zero when any case fell back to degraded mode, so a run during a model outage is not read as a pass.
 process.exit(
-  results.every((result) => result.http === 200 && result.status !== 'degraded' && result.gates.length > 0) ? 0 : 1,
+  results.every((result) => result.http === HTTP_OK && result.status !== 'degraded' && result.gates.length > 0) ? 0 : 1,
 )
