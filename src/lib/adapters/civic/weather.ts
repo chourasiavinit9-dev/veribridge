@@ -49,6 +49,7 @@ export function floodEvidence(weather: DailyWeather): Evidence {
   const heavy = weather.maxRainMm >= WEATHER_THRESHOLDS.HEAVY_RAIN_MM
   return {
     id: 'weather',
+    kind: 'weather',
     title: heavy
       ? `Heavy rain: ${weather.maxRainMm.toFixed(1)} mm in a day`
       : `No heavy rain (${weather.maxRainMm.toFixed(1)} mm max in a day)`,
@@ -76,6 +77,7 @@ export function heatEvidence(weather: DailyWeather): Evidence {
         : 'below heat-wave levels'
   return {
     id: 'weather',
+    kind: 'weather',
     title: `Maximum temperature ${maxTempC.toFixed(1)} °C (${level})`,
     detail:
       'IMD declares heat waves per region over two days; this is a single-location model ' +
@@ -88,7 +90,7 @@ export function heatEvidence(weather: DailyWeather): Evidence {
 }
 
 const uncorroborated = (title: string): Evidence =>
-  unverifiedEvidence('weather', title, 'Could not corroborate the report.', SOURCE)
+  unverifiedEvidence({ id: 'weather', kind: 'weather', source: SOURCE }, title, 'Could not corroborate the report.')
 
 export async function checkWeather(
   fetchJson: JsonFetcher,

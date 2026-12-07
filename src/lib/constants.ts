@@ -18,6 +18,8 @@ export const INCIDENT_KINDS = [
   'other',
 ] as const
 export const MEDIA_KINDS = ['image', 'audio'] as const
+/** What a piece of evidence is about; behaviour keys off this, never off ids or titles. */
+export const EVIDENCE_KINDS = ['interaction', 'air-quality', 'weather', 'earthquake', 'fact-check'] as const
 
 const MEBIBYTE = 1024 * 1024
 /** Largest photo or voice note, in megabytes as people see it. */

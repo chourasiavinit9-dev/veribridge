@@ -2,7 +2,7 @@ import type { SEVERITIES } from '../../constants'
 
 type Severity = (typeof SEVERITIES)[number]
 
-interface Interaction {
+export interface Interaction {
   drugs: readonly [string, string]
   severity: Severity
   note: string

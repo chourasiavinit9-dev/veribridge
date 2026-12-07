@@ -1,6 +1,14 @@
 import { z } from 'zod'
 
-import { ACTION_KINDS, ADAPTER_IDS, COORDINATES, LEDGER_SOURCES, LIMITS, PLAN_STATUSES } from '../constants'
+import {
+  ACTION_KINDS,
+  ADAPTER_IDS,
+  COORDINATES,
+  EVIDENCE_KINDS,
+  LEDGER_SOURCES,
+  LIMITS,
+  PLAN_STATUSES,
+} from '../constants'
 import { mediaSchema } from './media'
 
 /** Domain-named schemas shared by every adapter and by the API. */
@@ -48,6 +56,7 @@ const ActionSchema = z.object({
 
 const EvidenceSchema = z.object({
   id: z.string(),
+  kind: z.enum(EVIDENCE_KINDS),
   title: z.string(),
   detail: z.string(),
   source: z.string(),
@@ -55,6 +64,8 @@ const EvidenceSchema = z.object({
   value: z.number().optional(),
   /** True when an independent source supports the reported event (raises CAP certainty). */
   corroborates: z.boolean().optional(),
+  /** Present only when a published fact-check rates the claim false or misleading. */
+  refutes: z.literal(true).optional(),
 })
 
 const GateResultSchema = z.object({
@@ -87,5 +98,6 @@ export type AnalyzeInput = z.input<typeof AnalyzeRequestSchema>
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>
 export type Action = z.infer<typeof ActionSchema>
 export type Evidence = z.infer<typeof EvidenceSchema>
+export type EvidenceKind = Evidence['kind']
 export type GateResult = z.infer<typeof GateResultSchema>
 export type Plan = z.infer<typeof PlanSchema>

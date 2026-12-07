@@ -48,8 +48,15 @@ describe('PlanView for an honest degraded result', () => {
   })
 
   it('labels unverified evidence as unverified', () => {
-    const evidence = [
-      { id: 'aqi', title: 'Air quality unavailable', detail: 'Lookup failed.', source: 'Open-Meteo', verified: false },
+    const evidence: Plan['evidence'] = [
+      {
+        id: 'aqi',
+        kind: 'air-quality',
+        title: 'Air quality unavailable',
+        detail: 'Lookup failed.',
+        source: 'Open-Meteo',
+        verified: false,
+      },
     ]
     render(<PlanView plan={{ ...DEGRADED, status: 'act', evidence }} />)
     expect(screen.getByText(/Source: Open-Meteo \(unverified\)/)).toBeInTheDocument()

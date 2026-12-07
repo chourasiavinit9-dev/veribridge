@@ -37,7 +37,7 @@ function nearbyEvents(features: readonly Feature[], lat: number, lon: number): F
 }
 
 function quakeEvidence(nearby: readonly Feature[]): Evidence {
-  const base = { id: 'usgs', source: FEED_SOURCE }
+  const base = { id: 'usgs', kind: 'earthquake' as const, source: FEED_SOURCE }
   if (nearby.length === 0) {
     return {
       ...base,
@@ -62,7 +62,7 @@ function quakeEvidence(nearby: readonly Feature[]): Evidence {
 export function evidenceFromFeed(raw: unknown, lat: number, lon: number): Evidence {
   const parsed = FeedSchema.safeParse(raw)
   if (!parsed.success) {
-    const base = { id: 'usgs', source: FEED_SOURCE }
+    const base = { id: 'usgs', kind: 'earthquake' as const, source: FEED_SOURCE }
     return {
       ...base,
       title: 'Earthquake feed unreadable',
@@ -77,6 +77,10 @@ export async function corroborateEarthquake(fetchJson: JsonFetcher, lat: number,
   try {
     return evidenceFromFeed(await fetchJson(FEED_URL), lat, lon)
   } catch {
-    return unverifiedEvidence('usgs', 'Earthquake feed unavailable', 'Could not corroborate the report.', 'USGS')
+    return unverifiedEvidence(
+      { id: 'usgs', kind: 'earthquake', source: 'USGS' },
+      'Earthquake feed unavailable',
+      'Could not corroborate the report.',
+    )
   }
 }

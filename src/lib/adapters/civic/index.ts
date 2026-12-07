@@ -73,7 +73,7 @@ function rumorPlan(evidence: readonly Evidence[]): PlanDraft {
     label: falseClaim ? 'Do not forward this message' : 'Do not forward until an official source confirms it',
     detail: 'Check PIB Fact Check or your state disaster management authority before sharing.',
     verified: falseClaim,
-    evidenceIds: evidence.filter((item) => item.id.startsWith('claim-')).map((item) => item.id),
+    evidenceIds: evidence.filter((item) => item.kind === 'fact-check').map((item) => item.id),
   }
   return {
     headline: falseClaim

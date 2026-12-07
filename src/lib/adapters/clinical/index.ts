@@ -2,7 +2,7 @@ import { defineAdapter, type PlanDraft, type PlanInput, type VerifyContext } fro
 import { unverifiedEvidence } from '../../core/evidence'
 import type { Action, Evidence } from '../../core/types'
 import { type AqiResult, fetchAqi } from './aqi'
-import { findInteractions } from './drugs'
+import { findInteractions, type Interaction } from './drugs'
 import { clinicalFloor } from './emergency'
 import { buildBundle } from './fhir'
 import { createPacket, keyId, packetQrSvg, publicKeyB64 } from './packet'
@@ -37,6 +37,7 @@ const GATE_QUESTIONS = [
 function airQualityEvidence(aqi: AqiResult): Evidence {
   return {
     id: 'aqi',
+    kind: 'air-quality',
     title: `Air quality index ${aqi.index} (${aqi.category})`,
     detail:
       `Dominant pollutant: ${aqi.dominant}. ` +
@@ -53,38 +54,51 @@ async function aqiEvidence(context: VerifyContext): Promise<Evidence[]> {
     const aqi = await fetchAqi(context.providers.fetchJson, context.lat, context.lon)
     return aqi ? [airQualityEvidence(aqi)] : []
   } catch {
-    return [unverifiedEvidence('aqi', 'Air quality unavailable', 'The air-quality lookup failed.', 'Open-Meteo')]
+    return [
+      unverifiedEvidence(
+        { id: 'aqi', kind: 'air-quality', source: 'Open-Meteo' },
+        'Air quality unavailable',
+        'The air-quality lookup failed.',
+      ),
+    ]
   }
 }
 
+const INTERACTION_SOURCE = 'Curated interaction seed table (not exhaustive)'
+
+/** Each interaction found in the extracted medicines, with the evidence id its action points back to. */
+function flaggedInteractions(extract: ClinicalExtract): Array<{ evidenceId: string; interaction: Interaction }> {
+  const names = extract.medications.map((medication) => medication.name)
+  return findInteractions(names).map((interaction, index) => ({ evidenceId: `ddi-${index + 1}`, interaction }))
+}
+
 async function verify(extract: ClinicalExtract, context: VerifyContext): Promise<Evidence[]> {
-  const interactions: Evidence[] = findInteractions(extract.medications.map((medication) => medication.name)).map(
-    (interaction, index) => ({
-      id: `ddi-${index + 1}`,
-      title: `${interaction.drugs.join(' + ')}: ${interaction.severity}`,
-      detail: interaction.note,
-      source: 'Curated interaction seed table (not exhaustive)',
-      verified: true,
-    }),
-  )
+  const interactions = flaggedInteractions(extract).map(({ evidenceId, interaction }): Evidence => ({
+    id: evidenceId,
+    kind: 'interaction',
+    title: `${interaction.drugs.join(' + ')}: ${interaction.severity}`,
+    detail: interaction.note,
+    source: INTERACTION_SOURCE,
+    verified: true,
+  }))
   return [...interactions, ...(await aqiEvidence(context))]
 }
 
-function interactionActions(evidence: readonly Evidence[]): Action[] {
-  return evidence
-    .filter((item) => item.id.startsWith('ddi-'))
-    .map((item) => ({
-      id: `act-${item.id}`,
-      kind: 'avoid' as const,
-      label: `Do not combine ${item.title.split(':')[0] ?? 'these medicines'} until a pharmacist or doctor confirms`,
-      detail: item.detail,
-      verified: item.verified,
-      evidenceIds: [item.id],
-    }))
+function interactionActions(extract: ClinicalExtract): Action[] {
+  return flaggedInteractions(extract).map(({ evidenceId, interaction }) => ({
+    id: `act-${evidenceId}`,
+    kind: 'avoid',
+    label: `Do not combine ${interaction.drugs.join(' + ')} until a pharmacist or doctor confirms`,
+    detail: interaction.note,
+    verified: true,
+    evidenceIds: [evidenceId],
+  }))
 }
 
+const isInteraction = (item: Evidence): boolean => item.kind === 'interaction'
+
 function airActions(extract: ClinicalExtract, evidence: readonly Evidence[]): Action[] {
-  const aqi = evidence.find((item) => item.id === 'aqi' && item.verified)
+  const aqi = evidence.find((item) => item.kind === 'air-quality' && item.verified)
   if (!aqi || (aqi.value ?? 0) < AQI_ELEVATED_FROM) return []
   const detail = extract.hasRespiratoryCondition
     ? 'You have a respiratory condition: stay indoors, keep your reliever inhaler close, and avoid exertion.'
@@ -109,7 +123,7 @@ async function handoffArtifacts(
   const packet = createPacket(
     {
       bundle: buildBundle(extract),
-      interactions: evidence.filter((item) => item.id.startsWith('ddi-')).map((item) => item.title),
+      interactions: evidence.filter(isInteraction).map((item) => item.title),
     },
     now,
   )
@@ -118,7 +132,7 @@ async function handoffArtifacts(
 }
 
 async function plan(input: PlanInput<ClinicalExtract>): Promise<PlanDraft> {
-  const actions = [...interactionActions(input.evidence), ...airActions(input.extract, input.evidence)]
+  const actions = [...interactionActions(input.extract), ...airActions(input.extract, input.evidence)]
   const artifacts = await handoffArtifacts(input.extract, input.evidence, input.now)
   actions.push({
     id: 'act-share',
@@ -128,7 +142,7 @@ async function plan(input: PlanInput<ClinicalExtract>): Promise<PlanDraft> {
     verified: true,
     evidenceIds: [],
   })
-  const flagged = input.evidence.filter((item) => item.id.startsWith('ddi-')).length
+  const flagged = input.evidence.filter(isInteraction).length
   return {
     headline:
       flagged > 0

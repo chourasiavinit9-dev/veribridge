@@ -1,6 +1,13 @@
-import type { Evidence } from './types'
+import type { Evidence, EvidenceKind } from './types'
+
+/** Which check a piece of evidence comes from. */
+export interface EvidenceOrigin {
+  id: string
+  kind: EvidenceKind
+  source: string
+}
 
 /** Evidence that could not be checked. It is shown to the person as unverified, never as a pass. */
-export function unverifiedEvidence(id: string, title: string, detail: string, source: string): Evidence {
-  return { id, title, detail, source, verified: false }
+export function unverifiedEvidence(origin: EvidenceOrigin, title: string, detail: string): Evidence {
+  return { id: origin.id, kind: origin.kind, title, detail, source: origin.source, verified: false }
 }

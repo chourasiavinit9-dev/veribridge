@@ -28,7 +28,14 @@ const PLAN: Plan = {
     },
   ],
   evidence: [
-    { id: 'ddi-1', title: 'aspirin + warfarin: major', detail: 'Bleeding.', source: 'Seed table', verified: true },
+    {
+      id: 'ddi-1',
+      kind: 'interaction',
+      title: 'aspirin + warfarin: major',
+      detail: 'Bleeding.',
+      source: 'Seed table',
+      verified: true,
+    },
   ],
   gates: [{ name: 'complete', probability: 0.9, confidence: 0.4 }],
   ledger: [{ index: 0, stage: 'floor', source: 'rule', ok: true, detail: 'No emergency rule fired.', hash: 'h' }],

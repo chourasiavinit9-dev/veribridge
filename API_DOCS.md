@@ -28,7 +28,7 @@ Success `200`: `{ "plan": Plan, "requestId": string }` where `Plan` (`PlanSchema
 | `status` | `emergency`, `act`, `review` or `degraded` |
 | `headline` | One-line summary |
 | `actions[]` | `{ id, kind, label, detail, verified, evidenceIds }`, ordered: emergency floor actions (from typed text and from transcribed voice or photo text), then a human-review step if the breaker tripped, then advice and planned actions. In `degraded` mode without a red flag, the single action is the fixed safety net "If anyone is in danger, call 112" |
-| `evidence[]` | `{ id, title, detail, source, verified, value?, corroborates? }` (ids: `ddi-n`, `aqi`, `weather`, `usgs`, `claim-n`) |
+| `evidence[]` | `{ id, kind, title, detail, source, verified, value?, corroborates?, refutes? }`. `kind` is one of `interaction`, `air-quality`, `weather`, `earthquake`, `fact-check`; `refutes: true` appears only when a published fact-check rates the claim false or misleading. Ids (`ddi-n`, `aqi`, `weather`, `usgs`, `claim-n`) only link actions to evidence; clients should branch on `kind` |
 | `gates[]` | `{ name, probability, confidence }` from the Decisions API |
 | `ledger[]` | Hash-chained `{ index, stage, source, ok, detail, hash }` |
 | `artifacts` | Released only when the breaker is closed: clinical `packet`, `publicKey`, `keyId`, `qrSvg`; civic `capXml` or `open311` |
