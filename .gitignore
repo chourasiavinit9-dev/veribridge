@@ -14,3 +14,4 @@ smoke-output/*
 !smoke-output/live-deployment*.json
 .claude/
 AGENTS.md
+.vitest/
