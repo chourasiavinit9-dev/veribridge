@@ -1,15 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
+import { type APIRequestContext, expect, test } from '@playwright/test'
 import { z } from 'zod'
 
 import { HTTP_STATUS } from '../src/lib/constants'
-
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
-
-async function expectNoAxeViolations(page: Page): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
-  expect(violations).toEqual([])
-}
+import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './helpers'
 
 const MockCallsSchema = z.object({
   calls: z.array(z.object({ model: z.string(), status: z.number(), run: z.string().nullable() })),
@@ -18,11 +11,6 @@ const AdaptersSchema = z.object({ adapters: z.array(z.object({ id: z.string() })
 
 async function mockCalls(request: APIRequestContext): Promise<z.infer<typeof MockCallsSchema>['calls']> {
   return MockCallsSchema.parse(await (await request.get('http://127.0.0.1:3199/calls')).json()).calls
-}
-
-async function submit(page: Page, text: string): Promise<void> {
-  await page.getByLabel('Type, paste or dictate the messy input').fill(text)
-  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
 }
 
 test('home page is accessible and has a working skip link', async ({ page }) => {
@@ -44,17 +32,17 @@ test('submit stays disabled until there is text', async ({ page }) => {
 
 test('emergency signs show the emergency number even though the AI service fails', async ({ page }) => {
   await page.goto('/')
-  await submit(page, 'My father has chest pain and is sweating')
+  await submitText(page, 'My father has chest pain and is sweating')
   const plan = page.getByRole('region', { name: /emergency signs detected/i })
-  await expect(plan).toBeVisible({ timeout: 25_000 })
+  await expect(plan).toBeVisible({ timeout: RESULT_TIMEOUT_MS })
   await expect(plan.getByText('Call 112 now')).toBeVisible()
   await expectNoAxeViolations(page)
 })
 
 test('a non-emergency input degrades honestly when the AI service is unavailable', async ({ page }) => {
   await page.goto('/')
-  await submit(page, 'Mom takes Ecosprin daily')
-  await expect(page.getByText('AI unavailable: safety rules only')).toBeVisible({ timeout: 25_000 })
+  await submitText(page, 'Mom takes Ecosprin daily')
+  await expect(page.getByText('AI unavailable: safety rules only')).toBeVisible({ timeout: RESULT_TIMEOUT_MS })
   await expect(page.getByText(/ledger/i)).toBeVisible()
   await expectNoAxeViolations(page)
 })
@@ -65,9 +53,9 @@ test('happy path: the first model is overloaded, the fallback answers, and a ver
 }) => {
   const run = String(Date.now())
   await page.goto('/')
-  await submit(page, `Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma. (run ${run})`)
+  await submitText(page, `Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma. (run ${run})`)
   const heading = page.getByRole('heading', { level: 2, name: /interaction/i })
-  await expect(heading).toBeFocused({ timeout: 25_000 })
+  await expect(heading).toBeFocused({ timeout: RESULT_TIMEOUT_MS })
   await expect(page.getByText('Do not combine warfarin + aspirin until a pharmacist or doctor confirms')).toBeVisible()
   await expect(page.getByRole('img', { name: /QR/i })).toBeVisible()
   const extraction = (await mockCalls(request)).filter((call) => call.run === run && call.model.startsWith('gemini-3'))
@@ -114,7 +102,7 @@ test('a photo alone can be submitted and the 112 safety net shows when AI is una
   await page.getByLabel('Photo').setInputFiles({ name: 'prescription.png', mimeType: 'image/png', buffer: PNG })
   await expect(page.getByRole('img', { name: 'Attached: prescription.png' })).toBeVisible()
   await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
-  await expect(page.getByText('If anyone is in danger, call 112')).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByText('If anyone is in danger, call 112')).toBeVisible({ timeout: RESULT_TIMEOUT_MS })
   await expect(page.getByRole('heading', { level: 2, name: /AI service is unavailable/i })).toBeFocused()
   await expectNoAxeViolations(page)
 })
@@ -123,7 +111,7 @@ test('the traffic accident example triggers the emergency floor and Good Samarit
   await page.goto('/')
   await page.getByRole('button', { name: 'Traffic accident' }).click()
   await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
-  await expect(page.getByText('Call 112 now')).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByText('Call 112 now')).toBeVisible({ timeout: RESULT_TIMEOUT_MS })
   await expect(page.getByText(/without fear of legal trouble/i)).toBeVisible()
 })
 
@@ -154,10 +142,7 @@ test('security headers include a CSP and no framing', async ({ request }) => {
 test('reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow).toBeLessThanOrEqual(0)
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
   await expectNoAxeViolations(page)
 })
 
@@ -169,7 +154,7 @@ test('the whole flow works with the keyboard alone', async ({ page }) => {
   await page.getByRole('button', { name: 'Bridge to verified actions' }).focus()
   await page.keyboard.press('Enter')
   const heading = page.getByRole('heading', { level: 2, name: /AI service is unavailable/i })
-  await expect(heading).toBeFocused({ timeout: 25_000 })
+  await expect(heading).toBeFocused({ timeout: RESULT_TIMEOUT_MS })
   await page.keyboard.press('Tab')
   await expect(page.locator(':focus')).toBeVisible()
 })

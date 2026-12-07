@@ -37,7 +37,7 @@ describe('model fallback', () => {
     expect(modelChain('gemini-3.5-flash-lite')).toEqual(['gemini-3.5-flash-lite', 'gemini-3.8-flash'])
   })
 
-  it('ignores a status that is not a number', () => {
+  it('does not treat an error whose status is a string such as "503" as transient', () => {
     expect(isTransient(Object.assign(new Error('odd upstream'), { status: '503' }))).toBe(false)
   })
 

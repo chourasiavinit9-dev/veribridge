@@ -18,7 +18,7 @@ const extract: CivicExtract = {
 }
 
 describe('CAP 1.2 draft', () => {
-  it('escapes XML special characters', () => {
+  it('escapes XML special characters in CAP text fields', () => {
     expect(escapeXml(`<a href="x">&'</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&apos;&lt;/a&gt;')
     expect(buildCapXml(extract, NOW, false)).toContain('Water &lt;rising&gt; &amp; &quot;fast&quot;')
   })
@@ -36,7 +36,7 @@ describe('CAP 1.2 draft', () => {
     expect(xml).toContain('<areaDesc>Sector 9</areaDesc>')
   })
 
-  it('handles a missing location and severity', () => {
+  it('writes Unknown severity and no area when location and severity are missing', () => {
     const xml = buildCapXml({ ...extract, severity: null, locationText: null }, NOW, true)
     expect(xml).toContain('<severity>Unknown</severity>')
     expect(xml).toContain('<certainty>Likely</certainty>')
@@ -68,7 +68,7 @@ describe('civic emergency floor', () => {
     expect(floor.actions[0]?.label).toContain('112')
   })
 
-  it('stays quiet for a pothole', () => {
+  it('raises no emergency for a pothole report', () => {
     expect(civicFloor('big pothole near the market').emergency).toBe(false)
   })
 })
@@ -106,7 +106,7 @@ describe('fact-check mapping', () => {
     expect((await checkClaims(failing, ['x'], 'key'))[0]?.verified).toBe(false)
   })
 
-  it('checks at most three claims', async () => {
+  it('looks up at most three claims from one forward', async () => {
     const fetchJson = vi.fn(async () => ({}))
     await checkClaims(fetchJson, ['a', 'b', 'c', 'd', 'e'], 'key')
     expect(fetchJson).toHaveBeenCalledTimes(3)
@@ -119,7 +119,7 @@ describe('USGS corroboration', () => {
     geometry: { coordinates: [lon, lat, 10] },
   })
 
-  it('computes great-circle distance', () => {
+  it('measures great-circle distance: zero for one point, over 1,100 km from Delhi to Mumbai', () => {
     expect(distanceKm(28.6, 77.2, 28.6, 77.2)).toBeCloseTo(0, 5)
     expect(distanceKm(28.6, 77.2, 19.07, 72.87)).toBeGreaterThan(1100)
   })

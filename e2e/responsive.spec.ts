@@ -1,8 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 import { z } from 'zod'
 
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
+import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './helpers'
+
 const VIEWPORTS = [
   { name: 'small phone', width: 320, height: 568 },
   { name: 'phone', width: 390, height: 844 },
@@ -12,10 +12,6 @@ const VIEWPORTS = [
   { name: 'wide desktop', width: 1920, height: 1080 },
 ] as const
 
-async function overflow(page: Page): Promise<number> {
-  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-}
-
 for (const viewport of VIEWPORTS) {
   test(`${viewport.name} (${viewport.width}x${viewport.height}): no horizontal scroll, no axe violations`, async ({
     page,
@@ -23,9 +19,8 @@ for (const viewport of VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    expect(await overflow(page)).toBeLessThanOrEqual(0)
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
-    expect(violations).toEqual([])
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+    await expectNoAxeViolations(page)
   })
 }
 
@@ -116,10 +111,8 @@ test('is installable: manifest and icon are served; viewport allows zoom', async
 test('the full result screen also reflows on a phone (emergency card)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
-  await page.getByLabel('Type, paste or dictate the messy input').fill('My father has chest pain and is sweating')
-  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
-  await expect(page.getByText('Call 112 now')).toBeVisible({ timeout: 25_000 })
-  expect(await overflow(page)).toBeLessThanOrEqual(0)
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
-  expect(violations).toEqual([])
+  await submitText(page, 'My father has chest pain and is sweating')
+  await expect(page.getByText('Call 112 now')).toBeVisible({ timeout: RESULT_TIMEOUT_MS })
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+  await expectNoAxeViolations(page)
 })

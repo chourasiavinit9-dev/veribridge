@@ -84,7 +84,7 @@ const pngFile = () =>
   new File([Uint8Array.from(atob(PNG_B64), (char) => char.charCodeAt(0))], 'prescription.png', { type: 'image/png' })
 
 describe('Workbench: form and accessibility', () => {
-  it('has no axe violations', async () => {
+  it('renders the input form with no axe violations', async () => {
     const { container } = render(
       <main>
         <Workbench adapters={listAdapters()} />
@@ -146,7 +146,7 @@ describe('Workbench: form and accessibility', () => {
   })
 })
 
-describe('Workbench: photo, voice, location and examples', () => {
+describe('Workbench: photo and voice-note attachments', () => {
   it('accepts a photo alone, previews it with alt text, and sends it as base64', async () => {
     const fetchMock = stubFetch(200, { plan: PLAN })
     const user = userEvent.setup()
@@ -176,7 +176,9 @@ describe('Workbench: photo, voice, location and examples', () => {
     await user.upload(screen.getByLabelText('Photo'), big)
     expect(await screen.findByRole('alert')).toHaveTextContent(/larger than 4 mb/i)
   })
+})
 
+describe('Workbench: examples, device location and dictation fallback', () => {
   it('fills the form from each one-tap example', async () => {
     const user = userEvent.setup()
     render(<Workbench adapters={listAdapters()} />)

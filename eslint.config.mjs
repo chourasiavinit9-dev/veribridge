@@ -48,8 +48,10 @@ export default tseslint.config(
     rules: { 'no-console': 'off' },
   },
   {
-    // describe() callbacks group many cases and are long by nature; each test body is kept short by review.
+    // describe() callbacks group related cases, so test files allow longer functions, but not unlimited ones.
     files: ['tests/**', 'e2e/**'],
-    rules: { 'max-lines-per-function': 'off' },
+    rules: {
+      'max-lines-per-function': ['error', { max: LIMITS.testFunctionLines, skipBlankLines: true, skipComments: true }],
+    },
   },
 )

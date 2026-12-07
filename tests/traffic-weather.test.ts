@@ -76,7 +76,7 @@ describe('road and heat emergency rules', () => {
     expect(clinicalFloor('Grandma may have heatstroke, very confused').emergency).toBe(true)
   })
 
-  it('has one reason per civic rule', () => {
+  it('gives every civic rule a distinct reason', () => {
     expect(new Set(CIVIC_RULES.map((rule) => rule.reason)).size).toBe(CIVIC_RULES.length)
   })
 })

@@ -26,7 +26,7 @@ describe('media detection from real file signatures', () => {
     expect(detectMedia(data)?.mimeType).toBe(mimeType)
   })
 
-  it('rejects unknown or undecodable bytes', () => {
+  it('recognises no type for a PDF or for text that is not base64', () => {
     expect(detectMedia(b64('%PDF-1.7 hello'))).toBeUndefined()
     expect(detectMedia('@@@@')).toBeUndefined()
   })
@@ -38,7 +38,7 @@ describe('media detection from real file signatures', () => {
     expect(mediaSchema('audio').safeParse('A'.repeat(6_000_000)).success).toBe(false)
   })
 
-  it('describes the input mix for the ledger', () => {
+  it('describes the mix of text, photo and voice note for the ledger', () => {
     expect(describeMedia([], true)).toBe('text only')
     expect(describeMedia([{ kind: 'audio', mimeType: 'audio/ogg', data: '' }], true)).toBe('text + audio (audio/ogg)')
     expect(describeMedia([{ kind: 'audio', mimeType: 'audio/ogg', data: '' }], false)).toBe('audio (audio/ogg)')

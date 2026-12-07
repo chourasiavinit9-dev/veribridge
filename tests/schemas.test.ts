@@ -93,7 +93,7 @@ describe('PlanSchema (the only shape a route may return)', () => {
     disclaimer: 'd',
   }
 
-  it('accepts a minimal plan', () => {
+  it('accepts a plan with only the required fields and empty lists', () => {
     expect(ok(PlanSchema.safeParse(plan))).toBe(true)
   })
 

@@ -25,7 +25,7 @@ describe('home page composition', () => {
     expect(within(glance).getByText('per file').previousElementSibling).toHaveTextContent('4 MB')
   })
 
-  it('explains the three stages in order', () => {
+  it('shows the Sense, Verify and Act stages in that order', () => {
     render(<HowItWorks />)
     const steps = within(screen.getByRole('list')).getAllByRole('listitem')
     expect(steps.map((step) => step.firstElementChild?.textContent)).toEqual(['Sense', 'Verify', 'Act'])

@@ -15,7 +15,7 @@ import { createPacket, keyId, packetQrSvg, publicKeyB64, verifyPacket } from '@/
 
 import { CLINICAL_EXTRACT, NOW } from './helpers'
 
-describe('CPCB AQI', () => {
+describe('CPCB AQI: index from pollutant concentrations', () => {
   it.each([
     ['pm25', 30, 50],
     ['pm25', 60, 100],
@@ -55,7 +55,9 @@ describe('CPCB AQI', () => {
     })
     expect(computeAqi({})).toBeUndefined()
   })
+})
 
+describe('CPCB AQI: Open-Meteo request and reply', () => {
   it('converts carbon monoxide from ug/m3 to mg/m3 and tolerates nulls', () => {
     const raw = {
       hourly: {
@@ -91,7 +93,7 @@ describe('CPCB AQI', () => {
 })
 
 describe('drug interactions', () => {
-  it('maps brand names to generics', () => {
+  it('maps Indian brand names to the generic drug and leaves generics unchanged', () => {
     expect(normaliseDrug('Ecosprin 75')).toBe('aspirin')
     expect(normaliseDrug('Coumadin')).toBe('warfarin')
     expect(normaliseDrug('metformin')).toBe('metformin')
@@ -107,7 +109,7 @@ describe('drug interactions', () => {
     expect(findInteractions(['aspirin', 'Ecosprin', 'warfarin', '  '])).toHaveLength(1)
   })
 
-  it('returns nothing for unrelated drugs', () => {
+  it('reports no interaction for drugs the table does not pair', () => {
     expect(findInteractions(['paracetamol', 'metformin'])).toEqual([])
   })
 })
@@ -134,12 +136,12 @@ describe('clinical emergency floor', () => {
     expect(clinicalFloor('chest pain').actions.map((action) => action.id)).not.toContain('floor-14416')
   })
 
-  it('stays quiet for routine notes', () => {
+  it('raises no emergency for routine medication notes', () => {
     const floor = clinicalFloor('Takes metformin daily, mild cough for two days')
     expect(floor).toEqual({ emergency: false, reasons: [], actions: [] })
   })
 
-  it('has a unique id per rule', () => {
+  it('gives every emergency rule a unique id', () => {
     expect(new Set(EMERGENCY_RULES.map((rule) => rule.id)).size).toBe(EMERGENCY_RULES.length)
   })
 })
@@ -159,7 +161,7 @@ describe('FHIR bundle', () => {
     expect(JSON.stringify(bundle)).not.toMatch(/"name"|identifier/)
   })
 
-  it('omits dosage when none was stated', () => {
+  it('leaves out the dosage when the person did not state one', () => {
     const med = buildBundle(CLINICAL_EXTRACT)
       .entry.map((entry) => entry.resource)
       .find(
@@ -169,7 +171,7 @@ describe('FHIR bundle', () => {
     expect(med && 'dosage' in med).toBe(false)
   })
 
-  it('rejects a structurally invalid bundle', () => {
+  it('rejects a FHIR bundle with an invalid structure', () => {
     expect(
       BundleSchema.safeParse({
         resourceType: 'Bundle',

@@ -1,19 +1,19 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+
+import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './helpers'
 
 /**
  * Every main screen and result state, at four widths: no axe violations (WCAG 2.2 AA tags)
  * and no horizontal scroll.
  */
 
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 /** Small phone, phone, tablet and laptop widths, in CSS px. */
 const WIDTHS = Object.values({ smallPhone: 320, phone: 390, tablet: 820, laptop: 1280 })
 
+/** Submits the text and waits until focus lands on the result heading. */
 async function submit(page: Page, text: string, expected: RegExp): Promise<void> {
-  await page.getByLabel('Type, paste or dictate the messy input').fill(text)
-  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: expected })).toBeFocused({ timeout: 25_000 })
+  await submitText(page, text)
+  await expect(page.getByRole('heading', { level: 2, name: expected })).toBeFocused({ timeout: RESULT_TIMEOUT_MS })
 }
 
 const STATES: ReadonlyArray<{ name: string; reach: (page: Page) => Promise<void> }> = [
@@ -44,12 +44,8 @@ for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       await state.reach(page)
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
-      expect(overflow).toBeLessThanOrEqual(0)
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
-      expect(violations).toEqual([])
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+      await expectNoAxeViolations(page)
     })
   }
 }

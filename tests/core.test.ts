@@ -38,7 +38,7 @@ describe('decisions response mapping', () => {
 describe('circuit breaker', () => {
   const gate = (name: GateName, probability: number, confidence: number) => ({ name, probability, confidence })
 
-  it('stays closed for confident, benign gates', () => {
+  it('releases the plan when every gate is confident and none raises a concern', () => {
     expect(evaluateBreaker([gate('injection', 0.02, 0.95), gate('complete', 0.9, 0.9)], true).tripped).toBe(false)
   })
 
@@ -59,7 +59,7 @@ describe('circuit breaker', () => {
 })
 
 describe('ledger', () => {
-  it('chains entries and rejects reordering', () => {
+  it('chains notes so any reordering is detected, and accepts an empty ledger', () => {
     const entries = chainLedger([ledgerNote('a', 'rule', true, 'one'), ledgerNote('b', 'ai', false, 'two')])
     expect(verifyLedger(entries)).toBe(true)
     expect(verifyLedger([...entries].reverse())).toBe(false)
@@ -68,7 +68,7 @@ describe('ledger', () => {
 })
 
 describe('request schema', () => {
-  it('accepts a minimal request and trims text', () => {
+  it('accepts an adapter plus text and trims the surrounding spaces', () => {
     expect(AnalyzeRequestSchema.parse({ adapter: 'clinical', text: '  hi  ' }).text).toBe('hi')
   })
 
@@ -89,7 +89,7 @@ describe('sanitiser, cache, limiter, registry', () => {
     expect(sanitizePromptInput('x'.repeat(50), 10)).toHaveLength(10)
   })
 
-  it('expires and evicts cache entries', () => {
+  it('evicts the oldest entry when full and drops entries after their time to live', () => {
     let now = 0
     const cache = new LruCache<number>(2, 100, () => now)
     cache.set('a', 1)
@@ -102,7 +102,7 @@ describe('sanitiser, cache, limiter, registry', () => {
     expect(cache.size).toBeLessThanOrEqual(2)
   })
 
-  it('hashes unambiguously', () => {
+  it('gives different hashes when the same characters are split into different parts', () => {
     expect(contentHash('ab', 'c')).not.toBe(contentHash('a', 'bc'))
   })
 
@@ -134,7 +134,7 @@ describe('sanitiser, cache, limiter, registry', () => {
     expect(limiter.trackedClients).toBe(1)
   })
 
-  it('exposes both adapters without internals', () => {
+  it('lists both adapters with only id, label, description and placeholder', () => {
     const adapters = listAdapters()
     expect(adapters.map((adapter) => adapter.id)).toEqual(['clinical', 'civic'])
     expect(Object.keys(adapters[0] ?? {}).sort()).toEqual(['description', 'id', 'label', 'placeholder'])

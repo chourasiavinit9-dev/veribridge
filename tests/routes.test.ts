@@ -45,7 +45,7 @@ beforeEach(() => {
   analyzeMock.mockReset()
 })
 
-describe('POST /api/bridge/analyze', () => {
+describe('POST /api/bridge/analyze: success and input validation', () => {
   it('returns the validated plan and a request id', async () => {
     analyzeMock.mockResolvedValue(PLAN)
     const response = await analyzePost(post({ adapter: 'clinical', text: 'hello' }))
@@ -78,11 +78,13 @@ describe('POST /api/bridge/analyze', () => {
     expect((await analyzePost(post('x', { 'content-type': 'text/plain' }))).status).toBe(415)
   })
 
-  it('returns 413 for an oversized body', async () => {
+  it('answers 413 when the body is larger than 12 MB', async () => {
     const response = await analyzePost(post({ adapter: 'clinical', text: 'x'.repeat(13 * 1024 * 1024) }))
     expect(response.status).toBe(413)
   })
+})
 
+describe('POST /api/bridge/analyze: failures and rate limiting', () => {
   it('returns a generic 500 that leaks no internal detail', async () => {
     analyzeMock.mockImplementation(async () => {
       throw new Error('secret-internal-detail at /srv/app')
@@ -127,7 +129,7 @@ describe('POST /api/packet/verify', () => {
     expect(bad.valid).toBe(false)
   })
 
-  it('validates its input', async () => {
+  it('answers 400 when the packet is empty and the key is missing', async () => {
     expect((await verifyPost(post({ packet: '' }))).status).toBe(400)
   })
 
@@ -140,7 +142,7 @@ describe('POST /api/packet/verify', () => {
 })
 
 describe('GET routes', () => {
-  it('lists adapters and reports health', async () => {
+  it('lists both adapters and answers the health check with status ok', async () => {
     const adapters = await readJson(adaptersGet(), AdaptersBodySchema)
     expect(adapters.adapters.map((adapter) => adapter.id)).toEqual(['clinical', 'civic'])
     expect(await healthGet().json()).toEqual({ status: 'ok' })
