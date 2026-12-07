@@ -9,4 +9,7 @@ coverage
 playwright-report
 test-results
 
-smoke-output
+smoke-output/*
+!smoke-output/results.json
+.claude/
+AGENTS.md

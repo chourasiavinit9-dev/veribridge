@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "smoke:live": "node --experimental-strip-types scripts/smoke-live.mts",
+    "smoke:live": "node --env-file-if-exists=.env.local --experimental-transform-types --import ./scripts/ts-hooks.mjs scripts/smoke-live.mts",
     "score": "node scripts/score-check.mjs"
   },
   "dependencies": {

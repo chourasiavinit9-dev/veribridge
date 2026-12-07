@@ -7,7 +7,7 @@
 | `npm test` | Vitest: unit, API route and component tests (jsdom) |
 | `npm run test:coverage` | Same, with V8 coverage |
 | `npm run test:e2e` | Playwright against a production build on port 3100 (`PW_CHANNEL=chrome` uses installed Chrome if Playwright's browser cannot be downloaded) |
-| `npm run smoke:live` | Real Gemini extraction and Decisions calls (needs `GEMINI_API_KEY`); not part of CI |
+| `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local` and a Node release with `module.registerHooks`, 22.15 or later); not part of CI |
 | `npm run score` | Lint, typecheck, tests, E2E, build, audit and static checks |
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
