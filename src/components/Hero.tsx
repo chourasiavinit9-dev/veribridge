@@ -6,7 +6,7 @@ import { Starburst } from './Starburst'
 export function Hero() {
   return (
     <section className="card card-lime hero" aria-labelledby="hero-heading">
-      <Starburst className="hero-star" fill="#2b3de0" />
+      <Starburst className="hero-star" />
       <h1 id="hero-heading">Turn a messy moment into verified actions</h1>
       <p>
         Type, dictate, photograph or record what is happening: medical history, a road accident, a flood, extreme heat

@@ -2,9 +2,10 @@
 import { type ChangeEvent, useRef, useState } from 'react'
 
 import { type Attachment, readAttachment } from '@/lib/client/files'
+import type { MediaKind } from '@/lib/constants'
 
 /** File-input state: reads and checks the chosen file, keeps a readable error, and can clear the input. */
-export function useAttachmentInput(kind: 'image' | 'audio', onChange: (attachment: Attachment | undefined) => void) {
+export function useAttachmentInput(kind: MediaKind, onChange: (attachment: Attachment | undefined) => void) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   async function onFile(event: ChangeEvent<HTMLInputElement>): Promise<void> {

@@ -3,11 +3,12 @@ import { useId } from 'react'
 
 import { useAttachmentInput } from '@/hooks/useAttachmentInput'
 import type { Attachment } from '@/lib/client/files'
+import type { MediaKind } from '@/lib/constants'
 
 const PREVIEW_PX = { width: 160, height: 120 } as const
 
 interface AttachmentFieldProps {
-  kind: 'image' | 'audio'
+  kind: MediaKind
   label: string
   help: string
   accept: string
@@ -51,15 +52,7 @@ export function AttachmentField({ kind, label, help, accept, value, onChange }: 
   )
 }
 
-function AttachmentPreview({
-  kind,
-  value,
-  onRemove,
-}: {
-  kind: 'image' | 'audio'
-  value: Attachment
-  onRemove: () => void
-}) {
+function AttachmentPreview({ kind, value, onRemove }: { kind: MediaKind; value: Attachment; onRemove: () => void }) {
   return (
     <div className="preview">
       {kind === 'image' ? (

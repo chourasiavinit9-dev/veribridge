@@ -38,35 +38,38 @@ export function factCheckUrl(claim: string, apiKey: string): string {
   return `${FACT_CHECK_URL}?${params.toString()}`
 }
 
-/** Pure mapping from an API response to evidence, so it can be tested without the network. */
+/** Evidence ids are numbered per claim from 1; `claim-0` is the single "not configured" item. */
 const claimOrigin = (index: number, source: string): EvidenceOrigin => ({
   id: `claim-${index + 1}`,
   kind: 'fact-check',
   source,
 })
+const NOT_CONFIGURED: EvidenceOrigin = { id: 'claim-0', kind: 'fact-check', source: SOURCE }
+
+/** The first review in the response that carries a rating, if any. */
+function firstRatedReview(raw: unknown): { publisher?: string; rating: string } | undefined {
+  const parsed = ResponseSchema.safeParse(raw)
+  if (!parsed.success) return undefined
+  const review = parsed.data.claims?.flatMap((item) => item.claimReview ?? []).find((entry) => entry.textualRating)
+  return review?.textualRating ? { publisher: review.publisher?.name, rating: review.textualRating } : undefined
+}
 
 /** Pure mapping from an API response to evidence, so it can be tested without the network. */
 export function evidenceFromFactCheck(raw: unknown, index: number, claim: string): Evidence {
-  const parsed = ResponseSchema.safeParse(raw)
-  const review = parsed.success
-    ? parsed.data.claims?.flatMap((item) => item.claimReview ?? []).find((entry) => entry.textualRating)
-    : undefined
-  if (!review?.textualRating) {
+  const origin = claimOrigin(index, SEARCH_SOURCE)
+  const review = firstRatedReview(raw)
+  if (!review) {
     const title = `No published fact-check found for: ${claim}`
-    return unverifiedEvidence(
-      claimOrigin(index, SEARCH_SOURCE),
-      title,
-      'Absence of a fact-check does not make a claim true.',
-    )
+    return unverifiedEvidence(origin, title, 'Absence of a fact-check does not make a claim true.')
   }
-  const publisher = review.publisher?.name ?? 'a fact-checker'
-  const falseClaim = FALSE_RATING.test(review.textualRating)
+  const publisher = review.publisher ?? 'a fact-checker'
+  const falseClaim = FALSE_RATING.test(review.rating)
   return {
-    id: `claim-${index + 1}`,
-    kind: 'fact-check',
+    id: origin.id,
+    kind: origin.kind,
     title: `${falseClaim ? 'Fact-checked as false or misleading' : 'Fact-checked'}: ${claim}`,
-    detail: `${publisher} rated a matching claim "${review.textualRating}".`,
-    source: SEARCH_SOURCE,
+    detail: `${publisher} rated a matching claim "${review.rating}".`,
+    source: origin.source,
     verified: true,
     ...(falseClaim ? { refutes: true } : {}),
   }
@@ -90,8 +93,9 @@ export async function checkClaims(
   apiKey: string | undefined,
 ): Promise<Evidence[]> {
   if (!apiKey) {
-    const notConfigured: EvidenceOrigin = { id: 'claim-0', kind: 'fact-check', source: SOURCE }
-    return [unverifiedEvidence(notConfigured, 'Fact check not configured', 'Set FACT_CHECK_API_KEY to look claims up.')]
+    return [
+      unverifiedEvidence(NOT_CONFIGURED, 'Fact check not configured', 'Set FACT_CHECK_API_KEY to look claims up.'),
+    ]
   }
   return Promise.all(
     claims.slice(0, LIMITS.FACT_CHECK_CLAIMS).map((claim, index) => checkClaim(fetchJson, claim, index, apiKey)),

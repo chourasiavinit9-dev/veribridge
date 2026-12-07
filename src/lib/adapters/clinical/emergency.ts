@@ -63,13 +63,13 @@ function callAction(id: string, label: string, detail: string): Action {
 
 function actionsFor(matched: readonly EmergencyRule[]): Action[] {
   const call112 = callAction(
-    'floor-112',
+    `floor-${EMERGENCY_NUMBERS.UNIFIED}`,
     `Call ${EMERGENCY_NUMBERS.UNIFIED} now`,
     `India's unified emergency number. Ambulance: ${EMERGENCY_NUMBERS.AMBULANCE}.`,
   )
   const teleManas = callAction(
-    'floor-14416',
-    'Call Tele-MANAS 14416',
+    `floor-${EMERGENCY_NUMBERS.TELE_MANAS}`,
+    `Call Tele-MANAS ${EMERGENCY_NUMBERS.TELE_MANAS}`,
     'Free 24x7 mental health support line in India. Stay with the person if you can.',
   )
   return [call112, ...(matched.some((rule) => rule.mentalHealth) ? [teleManas] : [])]

@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useState } from 'react'
 
-import { HTTP_STATUS, LIMITS } from '@/lib/constants'
+import { EMERGENCY_NUMBERS, HTTP_STATUS, LIMITS } from '@/lib/constants'
 import { type AnalyzeInput, AnalyzeResponseSchema, type Plan } from '@/lib/core/types'
 
 export type BridgeState =
@@ -15,7 +15,7 @@ const ERROR_MESSAGES: Record<number, string> = {
   [HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE]: 'The request format was not accepted. Please reload the page.',
   [HTTP_STATUS.TOO_MANY_REQUESTS]: 'Too many requests. Please wait a minute.',
 }
-const GENERIC_ERROR = 'Something went wrong. If this is an emergency, call 112.'
+const GENERIC_ERROR = `Something went wrong. If this is an emergency, call ${EMERGENCY_NUMBERS.UNIFIED}.`
 
 /**
  * The only client-side contract with the backend (see UI_CONTRACT.md). A replacement UI can reuse this hook as-is:

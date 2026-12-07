@@ -2,13 +2,13 @@ import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/providers'
 import { EARTHQUAKE } from '../../constants'
-import { unverifiedEvidence } from '../../core/evidence'
+import { type EvidenceOrigin, unverifiedEvidence } from '../../core/evidence'
 import type { Evidence } from '../../core/types'
 
 const FEED_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson'
 const DEGREES_PER_HALF_TURN = 180
 const RADIANS_PER_DEGREE = Math.PI / DEGREES_PER_HALF_TURN
-const FEED_SOURCE = 'USGS earthquake feed (M2.5+, past 24h)'
+const FEED_ORIGIN: EvidenceOrigin = { id: 'usgs', kind: 'earthquake', source: 'USGS earthquake feed (M2.5+, past 24h)' }
 
 const FeedSchema = z.object({
   features: z.array(
@@ -37,11 +37,10 @@ function nearbyEvents(features: readonly Feature[], lat: number, lon: number): F
 }
 
 function quakeEvidence(nearby: readonly Feature[]): Evidence {
-  const base = { id: 'usgs', kind: 'earthquake' as const, source: FEED_SOURCE }
   if (nearby.length === 0) {
     return {
-      ...base,
-      title: 'No M2.5+ earthquake within 500 km in the past 24h',
+      ...FEED_ORIGIN,
+      title: `No M2.5+ earthquake within ${EARTHQUAKE.NEARBY_KM} km in the past 24h`,
       detail: 'The report is not corroborated by the USGS feed.',
       verified: true,
       value: 0,
@@ -50,8 +49,8 @@ function quakeEvidence(nearby: readonly Feature[]): Evidence {
   }
   const strongest = Math.max(0, ...nearby.map((feature) => feature.properties.mag ?? 0))
   return {
-    ...base,
-    title: `${nearby.length} M2.5+ event(s) within 500 km, strongest M${strongest.toFixed(1)}`,
+    ...FEED_ORIGIN,
+    title: `${nearby.length} M2.5+ event(s) within ${EARTHQUAKE.NEARBY_KM} km, strongest M${strongest.toFixed(1)}`,
     detail: 'The USGS feed corroborates seismic activity near the reported location.',
     verified: true,
     value: nearby.length,
@@ -62,9 +61,8 @@ function quakeEvidence(nearby: readonly Feature[]): Evidence {
 export function evidenceFromFeed(raw: unknown, lat: number, lon: number): Evidence {
   const parsed = FeedSchema.safeParse(raw)
   if (!parsed.success) {
-    const base = { id: 'usgs', kind: 'earthquake' as const, source: FEED_SOURCE }
     return {
-      ...base,
+      ...FEED_ORIGIN,
       title: 'Earthquake feed unreadable',
       detail: 'Could not corroborate the report.',
       verified: false,

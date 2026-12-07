@@ -11,7 +11,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <p className="brand">
-        <Starburst className="brand-mark" fill="#2b3de0" />
+        <Starburst className="brand-mark" />
         VeriBridge
       </p>
       <nav aria-label="Page sections">

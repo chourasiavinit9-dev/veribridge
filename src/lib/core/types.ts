@@ -104,8 +104,8 @@ export type AdapterId = z.infer<typeof AdapterIdSchema>
 /** Parsed request (media decoded and typed). */
 export type AnalyzeRequest = z.output<typeof AnalyzeRequestSchema>
 /** What a client sends: attachments are plain base64 strings. */
-export type VerifyRequest = z.infer<typeof VerifyRequestSchema>
 export type AnalyzeInput = z.input<typeof AnalyzeRequestSchema>
+export type VerifyRequest = z.infer<typeof VerifyRequestSchema>
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>
 export type Action = z.infer<typeof ActionSchema>
 export type Evidence = z.infer<typeof EvidenceSchema>

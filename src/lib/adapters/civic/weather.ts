@@ -54,7 +54,8 @@ export function floodEvidence(weather: DailyWeather): Evidence {
       ? `Heavy rain: ${weather.maxRainMm.toFixed(1)} mm in a day`
       : `No heavy rain (${weather.maxRainMm.toFixed(1)} mm max in a day)`,
     detail: heavy
-      ? 'Rainfall meets the IMD "heavy rain" threshold of 64.5 mm, which supports the flood report.'
+      ? `Rainfall meets the IMD "heavy rain" threshold of ${WEATHER_THRESHOLDS.HEAVY_RAIN_MM} mm, which supports the ` +
+        'flood report.'
       : 'Rainfall is below the IMD heavy-rain threshold; flooding may still have other causes.',
     source: SOURCE,
     verified: true,
@@ -65,7 +66,8 @@ export function floodEvidence(weather: DailyWeather): Evidence {
 
 function heatLevel(maxTempC: number): string {
   if (maxTempC >= WEATHER_THRESHOLDS.HEAT_WAVE_C) return 'heat-wave level'
-  if (maxTempC >= WEATHER_THRESHOLDS.HOT_PLAINS_C) return 'above the 40 °C plains baseline'
+  if (maxTempC >= WEATHER_THRESHOLDS.HOT_PLAINS_C)
+    return `above the ${WEATHER_THRESHOLDS.HOT_PLAINS_C} °C plains baseline`
   return 'below heat-wave levels'
 }
 

@@ -1,3 +1,4 @@
+import { EMERGENCY_NUMBERS } from '../../constants'
 import type { Action } from '../../core/types'
 import type { CivicExtract } from './schema'
 
@@ -18,7 +19,7 @@ const ADVICE: Partial<Record<CivicExtract['incidentKind'], Omit<Action, 'id' | '
     label: 'Get out of the heat and drink water',
     detail:
       'Rest in shade, drink water often, and check on elderly neighbours, children and outdoor ' +
-      'workers. Confusion or fainting needs 108.',
+      `workers. Confusion or fainting needs ${EMERGENCY_NUMBERS.AMBULANCE}.`,
   },
   traffic: {
     kind: 'avoid',

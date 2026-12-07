@@ -22,6 +22,7 @@ export const SAFETY_NET_ACTION: Action = {
   evidenceIds: [],
 }
 
+/** Added when the circuit breaker trips: a person checks the plan before anyone acts on it or dispatches it. */
 export const REVIEW_ACTION: Action = {
   id: 'review-1',
   kind: 'verify',

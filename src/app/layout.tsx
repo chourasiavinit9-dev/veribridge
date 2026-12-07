@@ -10,6 +10,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import { SiteHeader } from '@/components/SiteHeader'
+import { BRAND_COLORS, EMERGENCY_NUMBERS } from '@/lib/constants'
 
 export const metadata: Metadata = {
   title: 'VeriBridge: messy input to verified action',
@@ -25,8 +26,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#d4f13f',
+  themeColor: BRAND_COLORS.LIME,
 }
+
+const FOOTER_NOTE =
+  `VeriBridge is a decision aid, not a doctor or emergency service. In danger, call ${EMERGENCY_NUMBERS.UNIFIED} ` +
+  'first. Inputs are not stored.'
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -40,10 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <footer id="safety" className="site-footer">
-          <p>
-            VeriBridge is a decision aid, not a doctor or emergency service. In danger, call 112 first. Inputs are not
-            stored.
-          </p>
+          <p>{FOOTER_NOTE}</p>
         </footer>
       </body>
     </html>

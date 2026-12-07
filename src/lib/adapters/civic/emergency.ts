@@ -40,7 +40,7 @@ export const CIVIC_RULES: readonly CivicRule[] = [
 ]
 
 const CALL_112: Action = {
-  id: 'floor-112',
+  id: `floor-${EMERGENCY_NUMBERS.UNIFIED}`,
   kind: 'call',
   label: `Call ${EMERGENCY_NUMBERS.UNIFIED} now`,
   detail:

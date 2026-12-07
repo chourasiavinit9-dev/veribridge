@@ -3,13 +3,15 @@
  * bytes, never from what the client claims. Audio types are the formats Gemini documents for audio understanding.
  */
 
+import type { MediaKind } from '../constants'
+
 /** At `offset`, either an ASCII string, or a byte that equals `value` after an optional bit `mask`. */
 export type BytePattern = { offset: number; ascii: string } | { offset: number; value: number; mask?: number }
 
 /** A format matches when every pattern in any one of its alternatives matches. Checked in this order. */
 export interface FileSignature {
   mimeType: string
-  kind: 'image' | 'audio'
+  kind: MediaKind
   alternatives: ReadonlyArray<readonly BytePattern[]>
 }
 

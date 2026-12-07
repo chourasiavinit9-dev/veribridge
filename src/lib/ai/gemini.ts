@@ -8,7 +8,7 @@ import { AiUnavailableError, type ExtractionRequest, type Extractor } from './pr
 import { EXTRACTION_RULES, fenceUserInput } from './sanitize'
 import { logAiCall } from './telemetry'
 
-/* Results of this call are cached by content hash (sha256) in lib/core/pipeline.ts. */
+/* Results of this call are cached by content hash (sha256) in lib/core/models.ts. */
 
 export function requireClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY

@@ -32,10 +32,7 @@ export function capTimestamp(date: Date): string {
   return date.toISOString().replace(/\.\d{3}Z$/, '+00:00')
 }
 
-/**
- * OASIS CAP 1.2 alert in Draft status. It is a prepared artifact for an authority to review and publish;
- * VeriBridge never transmits it. `corroborated` raises certainty from Possible to Likely.
- */
+/** The CAP `<info>` block: category, event, urgency, severity, certainty, headline, description and area. */
 function capInfoLines(extract: CivicExtract, corroborated: boolean): string[] {
   return [
     '<info>',

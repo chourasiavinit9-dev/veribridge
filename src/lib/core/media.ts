@@ -1,12 +1,10 @@
 import { z } from 'zod'
 
-import { LIMITS, type MEDIA_KINDS } from '../constants'
+import { LIMITS, type MediaKind } from '../constants'
 import { type BytePattern, FILE_SIGNATURES, type FileSignature } from '../data/file-signatures'
 
 /** A byte compared without a mask. */
 const ALL_BITS = 0xff
-
-type MediaKind = (typeof MEDIA_KINDS)[number]
 
 export interface Media {
   kind: MediaKind

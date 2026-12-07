@@ -35,7 +35,7 @@ describe('home page composition', () => {
     const { container } = render(
       <>
         <WaveCard />
-        <Starburst className="x" fill="#000" />
+        <Starburst className="x" />
       </>,
     )
     expect(container.querySelector('aside')).toHaveAttribute('aria-hidden', 'true')

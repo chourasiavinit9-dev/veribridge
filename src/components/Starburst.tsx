@@ -1,3 +1,5 @@
+import { BRAND_COLORS } from '@/lib/constants'
+
 const SPIKES = 12
 const OUTER = 48
 const INNER = 22
@@ -15,10 +17,10 @@ function starPoints(): string {
 const POINTS = starPoints()
 
 /** Decorative burst, like the brand mark in the design reference. Hidden from assistive technology. */
-export function Starburst({ className, fill }: { className: string; fill: string }) {
+export function Starburst({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <polygon points={POINTS} fill={fill} />
+      <polygon points={POINTS} fill={BRAND_COLORS.BLUE} />
     </svg>
   )
 }

@@ -17,7 +17,8 @@ export const INCIDENT_KINDS = [
   'rumor',
   'other',
 ] as const
-export const MEDIA_KINDS = ['image', 'audio'] as const
+/** The two attachment kinds: a photo and a voice note. */
+export type MediaKind = 'image' | 'audio'
 /** Confidence gates the adapters ask; the circuit breaker treats injection and the reliability gates specially. */
 export const GATE_NAMES = ['urgent', 'complete', 'injection', 'credible', 'actionable'] as const
 /** What a piece of evidence is about; behaviour keys off this, never off ids or titles. */
@@ -118,7 +119,11 @@ export const MODELS = {
   DECISION_API_VERSION: 'v1beta',
 } as const
 
-export const EMERGENCY_NUMBERS = { UNIFIED: '112', AMBULANCE: '108', POLICE: '100', FIRE: '101' } as const
+/** Indian helplines: 112 unified emergency, 108 ambulance, 101 fire, 14416 Tele-MANAS mental health support. */
+export const EMERGENCY_NUMBERS = { UNIFIED: '112', AMBULANCE: '108', FIRE: '101', TELE_MANAS: '14416' } as const
+
+/** Brand colours needed outside CSS (SVG fill, web manifest, browser theme); they match src/styles/tokens.css. */
+export const BRAND_COLORS = { LIME: '#d4f13f', BLUE: '#2b3de0', PAPER: '#f4f6ee' } as const
 
 export const API_ERRORS = {
   VALIDATION: 'validation_failed',
