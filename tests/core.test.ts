@@ -121,8 +121,10 @@ describe('sanitiser, cache, limiter, registry', () => {
   })
 
   it('keys clients by the address the proxy saw, so a forged X-Forwarded-For prefix cannot dodge the limit', () => {
-    expect(clientKey(new Headers({ 'x-forwarded-for': 'forged, 5.6.7.8' }))).toBe('5.6.7.8')
-    expect(clientKey(new Headers({ 'x-real-ip': '9.9.9.9', 'x-forwarded-for': 'forged, 5.6.7.8' }))).toBe('9.9.9.9')
+    expect(clientKey(new Headers({ 'x-forwarded-for': 'forged, 198.51.100.8' }))).toBe('198.51.100.8')
+    expect(clientKey(new Headers({ 'x-real-ip': '203.0.113.9', 'x-forwarded-for': 'forged, 198.51.100.8' }))).toBe(
+      '203.0.113.9',
+    )
   })
 
   it('forgets idle clients once it tracks more than the cap', () => {

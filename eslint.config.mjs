@@ -1,10 +1,19 @@
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 import reactHooks from 'eslint-plugin-react-hooks'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import sonarjs from 'eslint-plugin-sonarjs'
 import tseslint from 'typescript-eslint'
 
 /** The limits every source file is held to. Test files may use longer functions for their describe blocks. */
-const LIMITS = { functionLines: 25, testFunctionLines: 60, complexity: 10, fileLines: 300, lineLength: 120 }
+const LIMITS = {
+  functionLines: 25,
+  testFunctionLines: 60,
+  complexity: 10,
+  fileLines: 300,
+  lineLength: 120,
+  depth: 3,
+  params: 4,
+}
 
 export default tseslint.config(
   {
@@ -13,6 +22,7 @@ export default tseslint.config(
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   ...tseslint.configs.recommended,
   jsxA11y.flatConfigs.recommended,
+  sonarjs.configs.recommended,
   {
     plugins: { 'react-hooks': reactHooks, 'simple-import-sort': simpleImportSort },
     rules: {
@@ -21,6 +31,9 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': 'error',
       'max-lines-per-function': ['error', { max: LIMITS.functionLines, skipBlankLines: true, skipComments: true }],
       complexity: ['error', LIMITS.complexity],
+      'sonarjs/cognitive-complexity': ['error', LIMITS.complexity],
+      'max-depth': ['error', LIMITS.depth],
+      'max-params': ['error', LIMITS.params],
       'max-lines': ['error', { max: LIMITS.fileLines, skipBlankLines: true, skipComments: true }],
       'max-len': ['error', { code: LIMITS.lineLength }],
       'no-magic-numbers': ['error', { ignore: [-1, 0, 1, 2], ignoreArrayIndexes: true, ignoreDefaultValues: true }],

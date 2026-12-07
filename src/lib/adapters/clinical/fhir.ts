@@ -39,9 +39,10 @@ export const BundleSchema = z.object({
 export type Bundle = z.infer<typeof BundleSchema>
 
 const SUBJECT = { display: 'patient (not identified in this packet)' }
-const UNCONFIRMED = {
-  coding: [{ system: 'http://terminology.hl7.org/CodeSystem/condition-ver-status', code: 'unconfirmed' }],
-}
+/** HL7 defines this code-system identifier with http://; it is a name, never fetched. */
+// eslint-disable-next-line sonarjs/no-clear-text-protocols -- HL7 identifier, not a network address
+const CONDITION_VERIFICATION_SYSTEM = 'http://terminology.hl7.org/CodeSystem/condition-ver-status'
+const UNCONFIRMED = { coding: [{ system: CONDITION_VERIFICATION_SYSTEM, code: 'unconfirmed' }] }
 
 /** Builds a minimal FHIR R4 collection from extracted facts. No names or identifiers are included. */
 export function buildBundle(extract: ClinicalExtract): Bundle {

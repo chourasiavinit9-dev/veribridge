@@ -23,6 +23,8 @@ Inputs, photos and voice notes are processed in memory and cached by hash for on
 
 ## Known limits
 
+- `npm audit` reports two moderate advisories in `minimatch` 10.2.6, used only by the lint plugin `eslint-plugin-sonarjs` 4.2.2 (a development dependency; nothing ships to users). The fixed plugin, 4.2.3, was released on 25 November 2026 and is not used before it is two weeks old. `npm audit --audit-level=high` (the CI and gate check) reports no high or critical issue.
+
 - The CSP allows inline scripts (`script-src 'self' 'unsafe-inline'`) because the statically prerendered Next.js page uses inline bootstrap scripts; a nonce-based CSP would force every page to render dynamically. Everything else is `'self'` only, `object-src 'none'` and `frame-ancestors 'none'`.
 - The live demo holds a real Gemini key and has no login; the per-instance rate limit is the only abuse control, so the key owner should set a quota on the key.
 
