@@ -14,7 +14,7 @@
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, the export check, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
 
-## Suite map: 238 Vitest tests in 15 files, plus 43 Playwright tests in 3 files
+## Suite map: 240 Vitest tests in 15 files, plus 43 Playwright tests in 3 files
 
 | File | Tests | Covers |
 |---|---|---|
@@ -23,7 +23,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, the export check, tests, b
 | `tests/pipeline.test.ts` | 22 | Happy path, hash chain, AQI lookup and failure, circuit breaker (low confidence, injection, gate failure), degraded mode (model error, bad schema, non-JSON), emergency floor under total AI failure, floor not downgradable, caching, sanitising, civic Open311, rumour hold, fact-check false verdict, USGS corroboration, not-credible report, adapter build failure falls back to the floor |
 | `tests/clinical.test.ts` | 41 | CPCB AQI at every band boundary and interpolation, CO unit conversion, response parsing, interaction table and brand aliases, nine emergency phrases, FHIR bundle validity and rejection, signed packet round-trip, tamper, wrong key, QR size limit |
 | `tests/civic.test.ts` | 18 | CAP escaping, UTC timestamp, draft status and mappings, Open311 payload, civic floor, fact-check mapping, USGS distance and corroboration |
-| `tests/core.test.ts` | 22 | Decisions response mapping and rejection, breaker thresholds, ledger chain, request schema, sanitiser, LRU cache, rate limiter, registry, JSON-schema generation |
+| `tests/core.test.ts` | 24 | Decisions response mapping and rejection, rate-limit key ignores a forged X-Forwarded-For prefix, idle clients forgotten, breaker thresholds, ledger chain, request schema, sanitiser, LRU cache, rate limiter, registry, JSON-schema generation |
 | `tests/routes.test.ts` | 10 | `/api/bridge/analyze` success, 400, 415, 413, generic 500 with no leak, invalid service output, rate limit 429; `/api/packet/verify`; GET routes |
 | `tests/ai.test.ts` | 12 | Gemini extractor request shape (SDK mocked), photo and voice note sent as inline data and as Decisions content blocks, model override, empty and keyless failure, Decisions request and response, `fetchJson`, service wiring, configured signing key, logger |
 | `tests/fallback.test.ts` | 7 | Model order (always two different models), transient versus permanent errors, one call in the normal case, 503 then success on the fallback, all models failing leaves the 112 safety net with no upstream error text, no retry on 400 or on a schema failure |
@@ -41,13 +41,24 @@ Every test calls real code or renders a real component; model calls and network 
 
 ## Coverage (V8, `src/lib` and `src/components`)
 
-Statements 99.86%, branches 98.28%, functions 99.6%, lines 100%. No file is below 90% branch coverage (the lowest is `VoiceDictation.tsx` at 93.75%, an unreachable `?? ''` fallback). Real output: [test-results.txt](test-results.txt).
+Statements 99.86%, branches 98.3%, functions 99.6%, lines 100%. No file is below 90% branch coverage (the lowest is `VoiceDictation.tsx` at 93.75%, an unreachable `?? ''` fallback). Real output: [test-results.txt](test-results.txt).
 
 ## Live deployment checks
 
 Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node scripts/check-live.mjs https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
 
-**Fresh run, 7 December 2026 14:16 UTC, commit `6dad1c5`** (every answer came from Gemini, none from the cache):
+**Latest run, 7 December 2026 14:54 UTC, commit `de9f700`** (fresh deployment, so an empty cache; no fallback was needed). Saved: [smoke-output/live-deployment.json](smoke-output/live-deployment.json).
+
+| Case | HTTP, status | Total | Extraction (`gemini-3.5-flash-lite`) | Gates (`gemini-decision-1`) |
+|---|---|---|---|---|
+| Traffic accident example | 200, `emergency` | 6,965 ms | 5,809 ms, 277 tokens | 359 ms, 379 tokens |
+| Medicine text | 200, `act` | 2,356 ms | 1,445 ms, 269 tokens | 186 ms, 375 tokens |
+| Photo only | 200, `act` | 5,888 ms | 5,266 ms, 1,412 tokens | 409 ms, 1,445 tokens |
+| Voice only | 200, `emergency` | 5,888 ms | 4,015 ms, 422 tokens | 321 ms, 574 tokens |
+
+The first request's total includes the new deployment's cold start.
+
+**Earlier fresh run, 7 December 2026 14:16 UTC, commit `6dad1c5`** (every answer came from Gemini, none from the cache):
 
 | Case | HTTP, status | Total | Extraction (`gemini-3.5-flash-lite`) | Gates (`gemini-decision-1`) | What it showed |
 |---|---|---|---|---|---|
@@ -60,7 +71,7 @@ A packet from that deployment was then checked with `POST /api/packet/verify`: `
 
 **Overload, 14:19 to 14:31 UTC, commit `1c40c47`:** Google answered HTTP 503 ("high demand") for both extraction models on most requests (once 429, once a timeout). The traffic accident still returned `emergency` with "Call 112 now" from the deterministic rules; the other cases returned `degraded` with "If anyone is in danger, call 112". No error text reached the client. Saved: [smoke-output/live-deployment-overload.json](smoke-output/live-deployment-overload.json).
 
-**Recovery, 14:33 UTC, commit `1c40c47`:** all four cases succeeded again (`emergency`, `act`, `act`, `emergency`, three gate answers each). Only the medicine text made a new extraction call (4,028 ms, 269 tokens); the others were answered from the per-instance cache filled by the previous attempt. Saved: [smoke-output/live-deployment.json](smoke-output/live-deployment.json).
+**Recovery, 14:33 UTC, commit `1c40c47`:** all four cases succeeded again (`emergency`, `act`, `act`, `emergency`, three gate answers each). Only the medicine text made a new extraction call (4,028 ms, 269 tokens); the others were answered from the per-instance cache filled by the previous attempt.
 
 The browser buttons were not clicked on the live site; the checks used the same JSON the buttons send. `npm run smoke:live` (local, with the app's own extractor and decider) has **not** been run with the new script, because no key is stored on the development machine.
 

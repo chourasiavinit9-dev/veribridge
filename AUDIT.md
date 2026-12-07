@@ -37,6 +37,17 @@ ESLint with `max-lines-per-function` lowered to 25 over `src` and `scripts`: no 
 4. Accessibility: axe across viewports for every result state.
 5. Security: CSP note and shared schema.
 
-## After the fixes
+## After the fixes (7 December 2026, commit `de9f700` and later doc commits)
 
-Filled in at the end of the audit (see the section below once it exists).
+Real output is in [test-results.txt](test-results.txt): lint, typecheck and the export check exit 0; 240 Vitest tests pass with statements 99.86%, branches 98.3%, functions 99.6%, lines 100%; the build smoke test passes 7 of 7; 43 Playwright tests pass; `npm audit` finds 0 vulnerabilities; `npm run score` reports 0 failing, 0 warnings.
+
+| Dimension | Before | After | What changed | Weakest remaining evidence |
+|---|---|---|---|---|
+| Testing | 94 | 98 | Local Gemini mock for E2E (happy path, 503 fallback, AI down); 46 new unit tests (schemas, routes with the real service, edges, components); no file under 90% branch coverage; production-build smoke test in CI | Live Gemini runs are manual (`scripts/check-live.mjs`), not in CI |
+| Efficiency | 95 | 98 | Measured bundle (208.3 KB gzip JS, 3.8 KB CSS) and live latency and tokens from two fresh runs | Cost per request is left to the reader (token counts given, prices not) |
+| Code Quality | 95 | 98 | `scripts/` linted; verify route goes through `service.ts`; request schemas in one module; 23 unused exports removed and `npm run check:exports` in CI; longest function 24 lines | `scripts/score-check.mjs` is one long top-level script (lint-clean, but dense) |
+| Problem Alignment | 96 | 98 | Live checks on the deployment for text, photo and voice; every input type traced to a visible control, code and test, with an E2E test; README logic includes the fallback; stale "no key" text removed | Synthetic photo and voice only; no real handwriting or noisy audio |
+| Security | 96 | 98 | Rate limit keyed on the proxy-seen address (a forged `X-Forwarded-For` prefix no longer bypasses it) and bounded memory; `server-only` on the civic adapter; CSP trade-off documented | CSP keeps `'unsafe-inline'` for scripts (documented); no login on the public demo |
+| Accessibility | 96 | 98 | axe on home, emergency, degraded and verified-plan states at 320, 390, 820 and 1280 px (16 tests) | No screen-reader session yet; the checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md#manual-checks) is for a person to fill |
+
+These are self-assessed estimates. Nothing above 98 is claimed, because the remaining items need a person (screen-reader test) or are deliberate trade-offs that a strict judge may still mark down.

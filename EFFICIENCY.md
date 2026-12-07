@@ -40,4 +40,4 @@ From the app's `ai_call` log lines on the Vercel deployment, 7 December 2026 14:
 | Prescription photo | 1,515 ms, 1,412 tokens | 324 ms, 1,445 tokens | 2,826 ms |
 | Voice note (about 6 s of speech) | 1,359 ms, 422 tokens | 256 ms, 574 tokens | 4,866 ms |
 
-The gates finish well before extraction, so the parallel design hides their cost. A repeat of the same input on the same instance was answered without a model call (for example 440 ms for the traffic text at 14:33 UTC). Cost per request is not given here because it depends on current published pricing; the token counts above are what to multiply.
+A second fresh run on commit `de9f700` at 14:54 UTC gave extraction 1.4 to 5.8 s and gates 0.19 to 0.41 s; tokens were 269 to 277 for text, 1,412 for the photo and 422 for the voice note. The gates finish well before extraction, so the parallel design hides their cost. A repeat of the same input on the same instance was answered without a model call (for example 440 ms for the traffic text at 14:33 UTC). Cost per request is not given here because it depends on current published pricing; the token counts above are what to multiply.

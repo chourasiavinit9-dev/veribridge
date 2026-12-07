@@ -1,12 +1,12 @@
 {
-  "ranAt": "2026-12-07T14:33:13.210Z",
+  "ranAt": "2026-12-07T14:54:51.576Z",
   "base": "https://veribridge-five.vercel.app",
   "health": 200,
   "results": [
     {
       "name": "traffic accident example",
       "http": 200,
-      "ms": 449,
+      "ms": 6965,
       "status": "emergency",
       "headline": "Emergency signs detected. A truck overturned on NH48 near Manesar toll, injuring two bikers and causing a 3 km traffic jam. A draft CAP alert is ready for review.",
       "actions": [
@@ -69,12 +69,26 @@
       ],
       "artifacts": [
         "capXml"
+      ],
+      "aiCalls": [
+        {
+          "call": "extract",
+          "model": "gemini-3.5-flash-lite",
+          "ms": 5809,
+          "tokens": 277
+        },
+        {
+          "call": "gates",
+          "model": "gemini-decision-1",
+          "ms": 359,
+          "tokens": 379
+        }
       ]
     },
     {
       "name": "medicine text",
       "http": 200,
-      "ms": 4400,
+      "ms": 2356,
       "status": "act",
       "headline": "1 medicine interaction(s) need a professional check.",
       "actions": [
@@ -138,12 +152,26 @@
         "publicKey",
         "keyId",
         "qrSvg"
+      ],
+      "aiCalls": [
+        {
+          "call": "extract",
+          "model": "gemini-3.5-flash-lite",
+          "ms": 1445,
+          "tokens": 269
+        },
+        {
+          "call": "gates",
+          "model": "gemini-decision-1",
+          "ms": 186,
+          "tokens": 375
+        }
       ]
     },
     {
       "name": "photo only",
       "http": 200,
-      "ms": 809,
+      "ms": 5888,
       "status": "act",
       "headline": "1 medicine interaction(s) need a professional check.",
       "actions": [
@@ -212,12 +240,26 @@
         "publicKey",
         "keyId",
         "qrSvg"
+      ],
+      "aiCalls": [
+        {
+          "call": "extract",
+          "model": "gemini-3.5-flash-lite",
+          "ms": 5266,
+          "tokens": 1412
+        },
+        {
+          "call": "gates",
+          "model": "gemini-decision-1",
+          "ms": 409,
+          "tokens": 1445
+        }
       ]
     },
     {
       "name": "voice only",
       "http": 200,
-      "ms": 1364,
+      "ms": 5888,
       "status": "emergency",
       "headline": "Emergency signs detected. No known interaction found in the seed table. This is not a safety guarantee.",
       "actions": [
@@ -279,7 +321,23 @@
         "publicKey",
         "keyId",
         "qrSvg"
+      ],
+      "aiCalls": [
+        {
+          "call": "extract",
+          "model": "gemini-3.5-flash-lite",
+          "ms": 4015,
+          "tokens": 422
+        },
+        {
+          "call": "gates",
+          "model": "gemini-decision-1",
+          "ms": 321,
+          "tokens": 574
+        }
       ]
     }
-  ]
+  ],
+  "commit": "de9f700",
+  "aiCallsSource": "Vercel runtime logs (ai_call lines), matched to requests in time order; no ai_model_failed lines in this run"
 }
