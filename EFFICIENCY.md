@@ -17,16 +17,27 @@
 
 ## Client
 
-Measured from the production build (`npm run build`, Next 16.5 with Turbopack):
+Measured on 7 December 2026 from the production build (`npm run build`, Next 16.5 with Turbopack) by reading the script and stylesheet tags in `.next/server/app/index.html` and gzipping each file at level 9:
 
 | Metric | Value |
 |---|---|
 | Routes | `/` is statically prerendered; four API routes are dynamic |
-| Scripts referenced by `/` | about 208 KB gzip (includes the React and Next runtime); all built chunks together are 206 KB gzip; the redesign added no client JavaScript libraries |
-| Styles | 3.8 KB gzip of CSS in total; animations use only `transform` (compositor-friendly) and none run under `prefers-reduced-motion` |
-| Result view (QR, ledger, evidence) | Separate chunk loaded with `next/dynamic` after the first answer; it is not in the initial scripts |
+| Scripts loaded by `/` | 8 files, 681.3 KB raw, **208.3 KB gzip** (includes the React and Next runtime); no client libraries beyond React |
+| All client chunks | 9 files, 209.5 KB gzip; the extra file is the result view |
+| Styles | 1 file, 13.4 KB raw, **3.8 KB gzip**; animations use only `transform` and none run under `prefers-reduced-motion` |
+| HTML of `/` | 5.3 KB gzip |
+| Result view (QR, ledger, evidence) | Separate chunk loaded with `next/dynamic` (`src/components/ResultRegion.tsx`) after the first answer; not in the initial scripts |
 | Images | One inline SVG QR code rendered as a data-URL `<img>`; no raster assets |
 
-## Not measured
+## Live latency and tokens
 
-Cost per request and live latency need real Gemini calls. After `npm run smoke:live` the `usage` object in `smoke-output/decisions.json` gives measured token counts to compute cost from current published pricing.
+From the app's `ai_call` log lines on the Vercel deployment, 7 December 2026 14:16 UTC, with no cache hits ([TESTING.md](TESTING.md#live-deployment-checks)). Extraction ran on `gemini-3.5-flash-lite`, gates on `gemini-decision-1`, in parallel:
+
+| Input | Extraction | Gates | Whole request (client side) |
+|---|---|---|---|
+| Traffic accident text | 1,403 ms, 305 tokens | 248 ms, 379 tokens | 2,485 ms |
+| Medicine text | 5,923 ms, 269 tokens | 171 ms, 375 tokens | 6,993 ms |
+| Prescription photo | 1,515 ms, 1,412 tokens | 324 ms, 1,445 tokens | 2,826 ms |
+| Voice note (about 6 s of speech) | 1,359 ms, 422 tokens | 256 ms, 574 tokens | 4,866 ms |
+
+The gates finish well before extraction, so the parallel design hides their cost. A repeat of the same input on the same instance was answered without a model call (for example 440 ms for the traffic text at 14:33 UTC). Cost per request is not given here because it depends on current published pricing; the token counts above are what to multiply.
