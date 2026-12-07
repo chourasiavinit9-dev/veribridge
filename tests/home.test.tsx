@@ -31,7 +31,12 @@ describe('home page composition', () => {
   })
 
   it('hides purely decorative graphics from assistive technology', () => {
-    const { container } = render(<><WaveCard /><Starburst className="x" fill="#000" /></>)
+    const { container } = render(
+      <>
+        <WaveCard />
+        <Starburst className="x" fill="#000" />
+      </>,
+    )
     expect(container.querySelector('aside')).toHaveAttribute('aria-hidden', 'true')
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     expect(container.querySelector('polygon')?.getAttribute('points')?.split(' ')).toHaveLength(24)
@@ -39,14 +44,29 @@ describe('home page composition', () => {
   })
 
   it('navigation links point at sections that exist on the page', () => {
-    const { container } = render(<><SiteHeader /><HomePage /></>)
-    const targets = within(screen.getByRole('navigation', { name: 'Page sections' })).getAllByRole('link').map((link) => link.getAttribute('href') ?? '')
+    const { container } = render(
+      <>
+        <SiteHeader />
+        <HomePage />
+      </>,
+    )
+    const targets = within(screen.getByRole('navigation', { name: 'Page sections' }))
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href') ?? '')
     expect(targets).toContain('#safety')
-    for (const href of targets.filter((target) => target !== '#safety')) expect(container.querySelector(href)).not.toBeNull()
+    for (const href of targets.filter((target) => target !== '#safety'))
+      expect(container.querySelector(href)).not.toBeNull()
   })
 
   it('has no axe violations as a whole page', async () => {
-    const { container } = render(<><SiteHeader /><main><HomePage /></main></>)
+    const { container } = render(
+      <>
+        <SiteHeader />
+        <main>
+          <HomePage />
+        </main>
+      </>,
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 

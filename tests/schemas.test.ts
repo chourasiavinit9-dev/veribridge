@@ -9,7 +9,15 @@ const ok = (result: { success: boolean }) => result.success
 describe('ClinicalExtractSchema (what Gemini must return for medical input)', () => {
   it('accepts a full extraction and an empty one', () => {
     expect(ok(ClinicalExtractSchema.safeParse(CLINICAL_EXTRACT))).toBe(true)
-    const empty = { mediaText: '', ageYears: null, symptoms: [], medications: [], conditions: [], allergies: [], hasRespiratoryCondition: false }
+    const empty = {
+      mediaText: '',
+      ageYears: null,
+      symptoms: [],
+      medications: [],
+      conditions: [],
+      allergies: [],
+      hasRespiratoryCondition: false,
+    }
     expect(ok(ClinicalExtractSchema.safeParse(empty))).toBe(true)
   })
 
@@ -27,7 +35,9 @@ describe('ClinicalExtractSchema (what Gemini must return for medical input)', ()
 describe('CivicExtractSchema (what Gemini must return for civic input)', () => {
   it('accepts a rumour with claims and nulls where nothing is known', () => {
     expect(ok(CivicExtractSchema.safeParse(CIVIC_RUMOR))).toBe(true)
-    expect(ok(CivicExtractSchema.safeParse({ ...CIVIC_RUMOR, locationText: null, severity: null, claims: [] }))).toBe(true)
+    expect(ok(CivicExtractSchema.safeParse({ ...CIVIC_RUMOR, locationText: null, severity: null, claims: [] }))).toBe(
+      true,
+    )
   })
 
   it.each([
@@ -69,7 +79,17 @@ describe('VerifyRequestSchema', () => {
 })
 
 describe('PlanSchema (the only shape a route may return)', () => {
-  const plan = { adapter: 'clinical', status: 'act', headline: 'h', actions: [], evidence: [], gates: [], ledger: [], artifacts: {}, disclaimer: 'd' }
+  const plan = {
+    adapter: 'clinical',
+    status: 'act',
+    headline: 'h',
+    actions: [],
+    evidence: [],
+    gates: [],
+    ledger: [],
+    artifacts: {},
+    disclaimer: 'd',
+  }
 
   it('accepts a minimal plan', () => {
     expect(ok(PlanSchema.safeParse(plan))).toBe(true)

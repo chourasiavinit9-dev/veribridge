@@ -30,9 +30,18 @@ describe('geminiExtractor', () => {
   it('sends fenced input, the Zod-derived schema and a timeout, and returns the model text', async () => {
     generateContent.mockResolvedValue({ text: '{"ok":true}' })
     const { geminiExtractor } = await import('@/lib/ai/gemini')
-    const result = await geminiExtractor.extract({ text: 'aspirin', media: [], instructions: 'extract', schema: ClinicalExtractSchema })
+    const result = await geminiExtractor.extract({
+      text: 'aspirin',
+      media: [],
+      instructions: 'extract',
+      schema: ClinicalExtractSchema,
+    })
     expect(result).toBe('{"ok":true}')
-    const call = generateContent.mock.calls[0]?.[0] as { model: string; contents: Array<{ parts: Array<{ text: string }> }>; config: Record<string, unknown> }
+    const call = generateContent.mock.calls[0]?.[0] as {
+      model: string
+      contents: Array<{ parts: Array<{ text: string }> }>
+      config: Record<string, unknown>
+    }
     expect(call.model).toBe('gemini-3.8-flash')
     expect(call.contents[0]?.parts[0]?.text).toBe(fenceUserInput('aspirin'))
     expect(call.config.responseMimeType).toBe('application/json')
@@ -105,7 +114,11 @@ describe('multimodal input', () => {
   it('gives the Decisions gates the same photo and voice note as typed content blocks', async () => {
     createDecision.mockResolvedValue({ answers: { injection: { type: 'noul', noul: 0.1, confidence: 0.9 } } })
     const { geminiDecider } = await import('@/lib/ai/decisions')
-    await geminiDecider.decide('help', [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }], [photo, voice])
+    await geminiDecider.decide(
+      'help',
+      [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }],
+      [photo, voice],
+    )
     expect((createDecision.mock.calls[0]?.[0] as { input: unknown }).input).toEqual([
       { type: 'text', text: fenceUserInput('help') },
       { type: 'image', data: photo.data, mime_type: 'image/png' },
@@ -118,7 +131,10 @@ describe('fetchJson', () => {
   it('refuses non-https URLs and reports non-OK statuses', async () => {
     const { fetchJson } = await import('@/lib/ai/lookup')
     await expect(fetchJson('http://example.com')).rejects.toThrow(/https/)
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('x', { status: 503 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('x', { status: 503 })),
+    )
     await expect(fetchJson('https://example.com')).rejects.toThrow(/503/)
   })
 

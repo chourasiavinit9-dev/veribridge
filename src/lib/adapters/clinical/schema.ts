@@ -10,7 +10,10 @@ const MedicationSchema = z.object({
 
 /** What Gemini must extract from messy medical input. Nothing here is inferred or diagnosed. */
 export const ClinicalExtractSchema = z.object({
-  mediaText: z.string().max(LIMITS.TEXT_CHARS).describe('Verbatim transcript of any voice note and any text visible in a photo, or an empty string.'),
+  mediaText: z
+    .string()
+    .max(LIMITS.TEXT_CHARS)
+    .describe('Verbatim transcript of any voice note and any text visible in a photo, or an empty string.'),
   ageYears: z.number().int().min(0).max(120).nullable(),
   symptoms: z.array(shortText).max(LIMITS.LIST_ITEMS),
   medications: z.array(MedicationSchema).max(LIMITS.LIST_ITEMS),

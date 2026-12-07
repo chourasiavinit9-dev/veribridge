@@ -19,20 +19,44 @@ export function AttachmentField({ kind, label, help, accept, value, onChange }: 
   return (
     <div className="attachment">
       <label htmlFor={ids.input}>{label}</label>
-      <p id={ids.help} className="hint">{help}</p>
-      <input ref={inputRef} id={ids.input} type="file" accept={accept} onChange={(event) => void onFile(event)} aria-describedby={error ? `${ids.help} ${ids.error}` : ids.help} aria-invalid={error ? true : undefined} />
-      {error ? <p id={ids.error} role="alert" className="error">{error}</p> : null}
+      <p id={ids.help} className="hint">
+        {help}
+      </p>
+      <input
+        ref={inputRef}
+        id={ids.input}
+        type="file"
+        accept={accept}
+        onChange={(event) => void onFile(event)}
+        aria-describedby={error ? `${ids.help} ${ids.error}` : ids.help}
+        aria-invalid={error ? true : undefined}
+      />
+      {error ? (
+        <p id={ids.error} role="alert" className="error">
+          {error}
+        </p>
+      ) : null}
       {value ? <AttachmentPreview kind={kind} value={value} onRemove={remove} /> : null}
     </div>
   )
 }
 
-function AttachmentPreview({ kind, value, onRemove }: { kind: 'image' | 'audio'; value: Attachment; onRemove: () => void }) {
+function AttachmentPreview({
+  kind,
+  value,
+  onRemove,
+}: {
+  kind: 'image' | 'audio'
+  value: Attachment
+  onRemove: () => void
+}) {
   return (
     <div className="preview">
       {kind === 'image' ? <img src={value.dataUrl} alt={`Attached: ${value.name}`} width={160} height={120} /> : null}
       {kind === 'audio' ? <p>Attached: {value.name}</p> : null}
-      <button type="button" className="secondary" onClick={onRemove}>Remove {kind === 'image' ? 'photo' : 'voice note'}</button>
+      <button type="button" className="secondary" onClick={onRemove}>
+        Remove {kind === 'image' ? 'photo' : 'voice note'}
+      </button>
     </div>
   )
 }

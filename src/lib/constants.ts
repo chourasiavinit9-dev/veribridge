@@ -5,7 +5,18 @@ export const PLAN_STATUSES = ['emergency', 'act', 'review', 'degraded'] as const
 export const ACTION_KINDS = ['call', 'go', 'do', 'avoid', 'verify', 'share', 'report'] as const
 export const LEDGER_SOURCES = ['rule', 'ai', 'lookup', 'gate', 'system'] as const
 export const SEVERITIES = ['contraindicated', 'major', 'moderate', 'minor'] as const
-export const INCIDENT_KINDS = ['flood', 'fire', 'earthquake', 'accident', 'traffic', 'heat', 'outage', 'pothole', 'rumor', 'other'] as const
+export const INCIDENT_KINDS = [
+  'flood',
+  'fire',
+  'earthquake',
+  'accident',
+  'traffic',
+  'heat',
+  'outage',
+  'pothole',
+  'rumor',
+  'other',
+] as const
 export const MEDIA_KINDS = ['image', 'audio'] as const
 
 export const LIMITS = {

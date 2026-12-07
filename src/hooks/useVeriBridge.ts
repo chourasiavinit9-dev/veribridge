@@ -3,10 +3,7 @@ import { useCallback, useState } from 'react'
 import { PlanSchema, type AnalyzeInput, type Plan } from '@/lib/core/types'
 
 export type BridgeState =
-  | { phase: 'idle' }
-  | { phase: 'loading' }
-  | { phase: 'error'; message: string }
-  | { phase: 'done'; plan: Plan }
+  { phase: 'idle' } | { phase: 'loading' } | { phase: 'error'; message: string } | { phase: 'done'; plan: Plan }
 
 const ERROR_MESSAGES: Record<number, string> = {
   400: 'Please check the input and try again. Photos must be JPEG, PNG or WebP and voice notes OGG, MP3, WAV, AAC or FLAC.',
@@ -35,7 +32,7 @@ export function useVeriBridge(): { state: BridgeState; submit: (request: Analyze
         setState({ phase: 'error', message: ERROR_MESSAGES[response.status] ?? GENERIC_ERROR })
         return
       }
-      const parsed = PlanSchema.safeParse((await response.json() as { plan: unknown }).plan)
+      const parsed = PlanSchema.safeParse(((await response.json()) as { plan: unknown }).plan)
       setState(parsed.success ? { phase: 'done', plan: parsed.data } : { phase: 'error', message: GENERIC_ERROR })
     } catch {
       setState({ phase: 'error', message: GENERIC_ERROR })

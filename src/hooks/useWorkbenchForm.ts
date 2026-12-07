@@ -38,7 +38,23 @@ export function useWorkbenchForm(initialAdapter: AdapterId) {
     setLat(example.lat === undefined ? '' : String(example.lat))
     setLon(example.lon === undefined ? '' : String(example.lon))
   }
-  return { adapterId, setAdapterId, text, setText, lat, setLat, lon, setLon, image, setImage, audio, setAudio, request, hasInput, loadExample }
+  return {
+    adapterId,
+    setAdapterId,
+    text,
+    setText,
+    lat,
+    setLat,
+    lon,
+    setLon,
+    image,
+    setImage,
+    audio,
+    setAudio,
+    request,
+    hasInput,
+    loadExample,
+  }
 }
 
 export type WorkbenchForm = ReturnType<typeof useWorkbenchForm>

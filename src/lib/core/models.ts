@@ -26,9 +26,22 @@ export class ModelCalls {
   constructor(private readonly providers: Providers) {}
 
   async run(adapter: AdapterManifest, text: string, media: readonly Media[], ledger: Ledger): Promise<ModelOutcome> {
-    const [extract, gates] = await Promise.allSettled([this.extract(adapter, text, media), this.decide(adapter, text, media)])
-    ledger.record('extract', 'ai', extract.status === 'fulfilled', extract.status === 'fulfilled' ? 'Structured extraction validated.' : 'Extraction failed.')
-    ledger.record('gates', 'gate', gates.status === 'fulfilled', gates.status === 'fulfilled' ? `${gates.value.length} gate answers.` : 'Gate call failed.')
+    const [extract, gates] = await Promise.allSettled([
+      this.extract(adapter, text, media),
+      this.decide(adapter, text, media),
+    ])
+    ledger.record(
+      'extract',
+      'ai',
+      extract.status === 'fulfilled',
+      extract.status === 'fulfilled' ? 'Structured extraction validated.' : 'Extraction failed.',
+    )
+    ledger.record(
+      'gates',
+      'gate',
+      gates.status === 'fulfilled',
+      gates.status === 'fulfilled' ? `${gates.value.length} gate answers.` : 'Gate call failed.',
+    )
     return {
       extract: extract.status === 'fulfilled' ? extract.value : undefined,
       gates: gates.status === 'fulfilled' ? gates.value : undefined,
@@ -39,7 +52,12 @@ export class ModelCalls {
     const key = contentHash('extract', adapter.id, text, ...mediaKey(media))
     const cached = this.extraction.get(key)
     if (cached !== undefined) return cached
-    const raw = await this.providers.extractor.extract({ text, media, instructions: adapter.extractionInstructions, schema: adapter.extractionSchema })
+    const raw = await this.providers.extractor.extract({
+      text,
+      media,
+      instructions: adapter.extractionInstructions,
+      schema: adapter.extractionSchema,
+    })
     const parsed: unknown = adapter.extractionSchema.parse(JSON.parse(raw))
     this.extraction.set(key, parsed)
     return parsed

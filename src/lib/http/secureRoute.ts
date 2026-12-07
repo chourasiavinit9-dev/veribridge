@@ -18,7 +18,9 @@ function errorResponse(status: number, error: string, requestId: string): NextRe
   return NextResponse.json({ error, requestId }, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
-async function readBody(req: NextRequest): Promise<{ ok: true; body: unknown } | { ok: false; status: number; error: string }> {
+async function readBody(
+  req: NextRequest,
+): Promise<{ ok: true; body: unknown } | { ok: false; status: number; error: string }> {
   const declared = Number(req.headers.get('content-length') ?? 0)
   if (declared > LIMITS.MAX_BODY_BYTES) return { ok: false, status: 413, error: API_ERRORS.PAYLOAD_TOO_LARGE }
   const raw = await req.text()

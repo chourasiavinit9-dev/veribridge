@@ -12,9 +12,24 @@ export function ResultRegion({ state }: { state: BridgeState }) {
   return (
     <div className="result">
       <div role="status" aria-live="polite" aria-atomic="true">
-        {state.phase === 'loading' ? <span className="loading-pill">Checking and verifying… <span className="dots" aria-hidden="true"><i /><i /><i /></span></span> : ''}
+        {state.phase === 'loading' ? (
+          <span className="loading-pill">
+            Checking and verifying…{' '}
+            <span className="dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </span>
+        ) : (
+          ''
+        )}
       </div>
-      {state.phase === 'error' ? <div role="alert" className="error">{state.message}</div> : null}
+      {state.phase === 'error' ? (
+        <div role="alert" className="error">
+          {state.message}
+        </div>
+      ) : null}
       {state.phase === 'done' ? <PlanView plan={state.plan} /> : null}
     </div>
   )

@@ -13,6 +13,8 @@ export const logger = {
   },
   error(event: string, fields: Fields & { error?: unknown } = {}): void {
     const { error, ...rest } = fields
-    process.stderr.write(`${JSON.stringify({ level: 'error', event, ...rest, error: error === undefined ? undefined : describe(error) })}\n`)
+    process.stderr.write(
+      `${JSON.stringify({ level: 'error', event, ...rest, error: error === undefined ? undefined : describe(error) })}\n`,
+    )
   },
 }

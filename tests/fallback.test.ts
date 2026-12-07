@@ -17,7 +17,8 @@ vi.mock('@google/genai', () => ({
 const httpError = (status: number) => Object.assign(new Error(`upstream detail ${status}`), { status })
 const request = { text: 'x', media: [], instructions: 'i', schema: clinicalAdapter.extractionSchema }
 const modelsCalled = () => generateContent.mock.calls.map((call) => (call[0] as { model: string }).model)
-const run = (text: string) => new Pipeline({ ...fakeProviders(), extractor: geminiExtractor }).run(clinicalAdapter, { adapter: 'clinical', text })
+const run = (text: string) =>
+  new Pipeline({ ...fakeProviders(), extractor: geminiExtractor }).run(clinicalAdapter, { adapter: 'clinical', text })
 
 beforeEach(() => {
   generateContent.mockReset()
@@ -39,8 +40,19 @@ describe('model fallback', () => {
 
   it('treats overload, rate limit, timeout and network failure as transient, and nothing else', () => {
     const timeout = Object.assign(new Error('t'), { name: 'TimeoutError' })
-    expect([httpError(503), httpError(429), timeout, new TypeError('fetch failed')].map(isTransient)).toEqual([true, true, true, true])
-    expect([httpError(400), httpError(403), new Error('bad reply'), 'text', null].map(isTransient)).toEqual([false, false, false, false, false])
+    expect([httpError(503), httpError(429), timeout, new TypeError('fetch failed')].map(isTransient)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ])
+    expect([httpError(400), httpError(403), new Error('bad reply'), 'text', null].map(isTransient)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ])
   })
 
   it('makes a single call when the first model answers', async () => {
@@ -50,7 +62,10 @@ describe('model fallback', () => {
   })
 
   it('retries once on 503 and then succeeds on the fallback model', async () => {
-    generateContent.mockRejectedValueOnce(httpError(503)).mockRejectedValueOnce(httpError(503)).mockResolvedValue({ text: JSON.stringify(CLINICAL_EXTRACT) })
+    generateContent
+      .mockRejectedValueOnce(httpError(503))
+      .mockRejectedValueOnce(httpError(503))
+      .mockResolvedValue({ text: JSON.stringify(CLINICAL_EXTRACT) })
     const plan = await run('Ecosprin and Coumadin')
     expect(plan.status).toBe('act')
     expect(modelsCalled()).toEqual(['gemini-3.8-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])

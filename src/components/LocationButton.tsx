@@ -6,8 +6,12 @@ export function LocationButton({ onLocate }: { onLocate: (lat: number, lon: numb
   const { message, locate } = useDeviceLocation(onLocate)
   return (
     <div>
-      <button type="button" className="secondary" onClick={locate}>📍 Use my location</button>
-      <p role="status" aria-live="polite" className="hint">{message}</p>
+      <button type="button" className="secondary" onClick={locate}>
+        📍 Use my location
+      </button>
+      <p role="status" aria-live="polite" className="hint">
+        {message}
+      </p>
     </div>
   )
 }

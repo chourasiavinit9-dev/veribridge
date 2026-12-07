@@ -23,7 +23,10 @@ interface Options {
 }
 
 /** Deterministic providers: the model calls return canned answers, so tests never touch the network. */
-export function fakeProviders(options: Options = {}): Providers & { extractor: Extractor & { extract: ReturnType<typeof vi.fn> }; decider: Decider & { decide: ReturnType<typeof vi.fn> } } {
+export function fakeProviders(options: Options = {}): Providers & {
+  extractor: Extractor & { extract: ReturnType<typeof vi.fn> }
+  decider: Decider & { decide: ReturnType<typeof vi.fn> }
+} {
   const extraction = options.extraction ?? {}
   const gates = options.gates ?? CONFIDENT
   return {
@@ -67,7 +70,8 @@ export const CIVIC_RUMOR: CivicExtract = {
 }
 
 /** Smallest real file headers, so magic-byte detection runs on genuine signatures. */
-export const PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+export const PNG_B64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 export const OGG_B64 = Buffer.from('OggS\u0000\u0002 voice note bytes').toString('base64')
 
 export const CIVIC_POTHOLE: CivicExtract = {

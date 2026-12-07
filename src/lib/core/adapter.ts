@@ -64,10 +64,16 @@ export interface AdapterManifest {
   gateQuestions: readonly GateQuestion[]
   floor(text: string): FloorResult
   mediaText(extract: unknown): string
-  build(raw: unknown, context: VerifyContext, rest: Omit<PlanInput<unknown>, 'extract' | 'evidence'>): Promise<BuiltPlan>
+  build(
+    raw: unknown,
+    context: VerifyContext,
+    rest: Omit<PlanInput<unknown>, 'extract' | 'evidence'>,
+  ): Promise<BuiltPlan>
 }
 
-export function defineAdapter<TExtract extends { mediaText: string }>(definition: AdapterDefinition<TExtract>): AdapterManifest {
+export function defineAdapter<TExtract extends { mediaText: string }>(
+  definition: AdapterDefinition<TExtract>,
+): AdapterManifest {
   return {
     id: definition.id,
     label: definition.label,

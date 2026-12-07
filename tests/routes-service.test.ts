@@ -30,7 +30,9 @@ async function analyze(text: string): Promise<{ status: number; plan: Plan; raw:
   return { status: response.status, plan: (JSON.parse(raw) as { plan: Plan }).plan, raw }
 }
 
-const answers = Object.fromEntries(CONFIDENT.map((gate) => [gate.name, { type: 'noul', noul: gate.probability, confidence: gate.confidence }]))
+const answers = Object.fromEntries(
+  CONFIDENT.map((gate) => [gate.name, { type: 'noul', noul: gate.probability, confidence: gate.confidence }]),
+)
 
 beforeEach(() => {
   vi.stubEnv('GEMINI_API_KEY', 'test-key')

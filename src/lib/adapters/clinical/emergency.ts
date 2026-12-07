@@ -13,15 +13,45 @@ interface EmergencyRule {
 /** Deterministic red-flag rules (English). They run before any AI and cannot be overridden by one. */
 export const EMERGENCY_RULES: readonly EmergencyRule[] = [
   { id: 'chest', reason: 'Chest pain or pressure', pattern: /\bchest (pain|pressure|tightness)\b/i },
-  { id: 'stroke', reason: 'Possible stroke signs', pattern: /\b(face (is )?droop(ing|y)|slurred speech|sudden (weakness|numbness) (on|in) (one|my) (side|arm|leg))\b/i },
-  { id: 'breathing', reason: 'Severe breathing difficulty', pattern: /\b(can'?t breathe|cannot breathe|struggling to breathe|gasping for (air|breath)|severe(ly)? short(ness)? of breath)\b/i },
-  { id: 'unresponsive', reason: 'Unresponsive or collapsed person', pattern: /\b(unconscious|unresponsive|not responding|collapsed|passed out)\b/i },
-  { id: 'bleeding', reason: 'Severe bleeding', pattern: /\b(heavy bleeding|bleeding (heavily|profusely|won'?t stop)|blood (is )?spurting)\b/i },
-  { id: 'anaphylaxis', reason: 'Possible anaphylaxis', pattern: /\b(anaphyla\w*|throat (is )?(closing|swelling)|tongue (is )?swelling)\b/i },
+  {
+    id: 'stroke',
+    reason: 'Possible stroke signs',
+    pattern: /\b(face (is )?droop(ing|y)|slurred speech|sudden (weakness|numbness) (on|in) (one|my) (side|arm|leg))\b/i,
+  },
+  {
+    id: 'breathing',
+    reason: 'Severe breathing difficulty',
+    pattern:
+      /\b(can'?t breathe|cannot breathe|struggling to breathe|gasping for (air|breath)|severe(ly)? short(ness)? of breath)\b/i,
+  },
+  {
+    id: 'unresponsive',
+    reason: 'Unresponsive or collapsed person',
+    pattern: /\b(unconscious|unresponsive|not responding|collapsed|passed out)\b/i,
+  },
+  {
+    id: 'bleeding',
+    reason: 'Severe bleeding',
+    pattern: /\b(heavy bleeding|bleeding (heavily|profusely|won'?t stop)|blood (is )?spurting)\b/i,
+  },
+  {
+    id: 'anaphylaxis',
+    reason: 'Possible anaphylaxis',
+    pattern: /\b(anaphyla\w*|throat (is )?(closing|swelling)|tongue (is )?swelling)\b/i,
+  },
   { id: 'overdose', reason: 'Possible overdose', pattern: /\b(overdos\w*|took too many (pills|tablets))\b/i },
-  { id: 'heatstroke', reason: 'Possible heatstroke', pattern: /\b(heat ?stroke|stopped sweating and (is )?confused)\b/i },
+  {
+    id: 'heatstroke',
+    reason: 'Possible heatstroke',
+    pattern: /\b(heat ?stroke|stopped sweating and (is )?confused)\b/i,
+  },
   { id: 'seizure', reason: 'Seizure', pattern: /\b(seizure|convulsing|convulsions)\b/i },
-  { id: 'self-harm', reason: 'Thoughts of suicide or self-harm', pattern: /\b(want to (die|kill myself)|suicid\w*|end my life)\b/i, mentalHealth: true },
+  {
+    id: 'self-harm',
+    reason: 'Thoughts of suicide or self-harm',
+    pattern: /\b(want to (die|kill myself)|suicid\w*|end my life)\b/i,
+    mentalHealth: true,
+  },
 ]
 
 function callAction(id: string, label: string, detail: string): Action {
@@ -30,10 +60,20 @@ function callAction(id: string, label: string, detail: string): Action {
 
 function actionsFor(matched: readonly EmergencyRule[]): Action[] {
   const actions = [
-    callAction('floor-112', `Call ${EMERGENCY_NUMBERS.UNIFIED} now`, `India's unified emergency number. Ambulance: ${EMERGENCY_NUMBERS.AMBULANCE}.`),
+    callAction(
+      'floor-112',
+      `Call ${EMERGENCY_NUMBERS.UNIFIED} now`,
+      `India's unified emergency number. Ambulance: ${EMERGENCY_NUMBERS.AMBULANCE}.`,
+    ),
   ]
   if (matched.some((rule) => rule.mentalHealth)) {
-    actions.push(callAction('floor-14416', 'Call Tele-MANAS 14416', 'Free 24x7 mental health support line in India. Stay with the person if you can.'))
+    actions.push(
+      callAction(
+        'floor-14416',
+        'Call Tele-MANAS 14416',
+        'Free 24x7 mental health support line in India. Stay with the person if you can.',
+      ),
+    )
   }
   return actions
 }

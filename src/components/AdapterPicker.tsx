@@ -23,7 +23,13 @@ export function AdapterPicker({ adapters, selected, onSelect }: AdapterPickerPro
         <legend>What are you sending?</legend>
         {adapters.map((option) => (
           <label key={option.id} className="choice">
-            <input type="radio" name="adapter" value={option.id} checked={option.id === selected} onChange={() => onSelect(option.id)} />
+            <input
+              type="radio"
+              name="adapter"
+              value={option.id}
+              checked={option.id === selected}
+              onChange={() => onSelect(option.id)}
+            />
             {option.label}
           </label>
         ))}

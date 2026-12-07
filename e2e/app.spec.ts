@@ -53,7 +53,10 @@ test('a non-emergency input degrades honestly when the AI service is unavailable
   await expectNoAxeViolations(page)
 })
 
-test('happy path: the first model is overloaded, the fallback answers, and a verified plan is shown', async ({ page, request }) => {
+test('happy path: the first model is overloaded, the fallback answers, and a verified plan is shown', async ({
+  page,
+  request,
+}) => {
   const run = String(Date.now())
   await page.goto('/')
   await submit(page, `Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma. (run ${run})`)
@@ -77,7 +80,9 @@ test('every input named in the problem statement has a visible control', async (
   }
   await expect(page.getByLabel('Photo')).toBeVisible()
   await expect(page.getByLabel('Voice note')).toBeVisible()
-  await expect(page.getByRole('button', { name: /start dictation/i }).or(page.getByText(/live dictation is not available/i))).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /start dictation/i }).or(page.getByText(/live dictation is not available/i)),
+  ).toBeVisible()
   await expect(page.getByRole('radio', { name: /medical history/i })).toBeVisible()
   await expect(page.getByRole('radio', { name: /disaster, traffic, weather or news/i })).toBeVisible()
   await page.getByRole('button', { name: 'Weather emergency' }).click()
@@ -93,7 +98,10 @@ test('the civic adapter can be selected by keyboard', async ({ page }) => {
   await expect(page.getByPlaceholder(/NH48/i)).toBeVisible()
 })
 
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+)
 
 test('a photo alone can be submitted and the 112 safety net shows when AI is unavailable', async ({ page }) => {
   await page.goto('/')
@@ -140,7 +148,9 @@ test('security headers include a CSP and no framing', async ({ request }) => {
 test('reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
   expect(overflow).toBeLessThanOrEqual(0)
   await expectNoAxeViolations(page)
 })

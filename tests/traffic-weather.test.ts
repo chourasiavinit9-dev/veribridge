@@ -33,7 +33,10 @@ describe('IMD weather thresholds', () => {
   })
 
   it('parses yesterday and today, ignoring nulls, and rejects bad shapes', () => {
-    expect(parseDailyWeather({ daily: { precipitation_sum: [null, 12], temperature_2m_max: [41, 43] } })).toEqual({ maxRainMm: 12, maxTempC: 43 })
+    expect(parseDailyWeather({ daily: { precipitation_sum: [null, 12], temperature_2m_max: [41, 43] } })).toEqual({
+      maxRainMm: 12,
+      maxTempC: 43,
+    })
     expect(parseDailyWeather({ daily: { precipitation_sum: [null], temperature_2m_max: [null] } })).toBeUndefined()
     expect(parseDailyWeather({ nope: 1 })).toBeUndefined()
   })
@@ -78,15 +81,27 @@ describe('road and heat emergency rules', () => {
 
 describe('traffic, heat and flood plans', () => {
   it('gives route advice and an Open311 road report for a traffic jam', async () => {
-    const plan = await new Pipeline(fakeProviders({ extraction: report({}), gates: CIVIC_CONFIDENT })).run(civic, { adapter: 'civic', text: 'jam on NH48' })
+    const plan = await new Pipeline(fakeProviders({ extraction: report({}), gates: CIVIC_CONFIDENT })).run(civic, {
+      adapter: 'civic',
+      text: 'jam on NH48',
+    })
     expect(plan.actions.map((action) => action.id)).toEqual(['advice-traffic', 'act-report'])
     expect(JSON.parse(plan.artifacts.open311 ?? '{}')).toMatchObject({ service_code: 'traffic' })
   })
 
   it('treats extreme heat as a hazard with a CAP draft corroborated by temperature', async () => {
     const fetchJson = vi.fn(async () => ({ daily: { precipitation_sum: [0, 0], temperature_2m_max: [45.6, 46.1] } }))
-    const extraction = report({ incidentKind: 'heat', summary: 'Extreme heat in Banda, workers fainting.', severity: 'high' })
-    const plan = await new Pipeline(fakeProviders({ extraction, gates: CIVIC_CONFIDENT, fetchJson })).run(civic, { adapter: 'civic', text: 'very hot', lat: 25.48, lon: 80.33 })
+    const extraction = report({
+      incidentKind: 'heat',
+      summary: 'Extreme heat in Banda, workers fainting.',
+      severity: 'high',
+    })
+    const plan = await new Pipeline(fakeProviders({ extraction, gates: CIVIC_CONFIDENT, fetchJson })).run(civic, {
+      adapter: 'civic',
+      text: 'very hot',
+      lat: 25.48,
+      lon: 80.33,
+    })
     expect(plan.actions[0]?.id).toBe('advice-heat')
     expect(plan.artifacts.capXml).toContain('<category>Met</category>')
     expect(plan.artifacts.capXml).toContain('<certainty>Likely</certainty>')
@@ -95,13 +110,19 @@ describe('traffic, heat and flood plans', () => {
   it('keeps CAP certainty at Possible when the weather does not support a flood report', async () => {
     const fetchJson = vi.fn(async () => ({ daily: { precipitation_sum: [2, 0], temperature_2m_max: [30, 31] } }))
     const extraction = report({ incidentKind: 'flood', summary: 'Flooding in Sector 9.' })
-    const plan = await new Pipeline(fakeProviders({ extraction, gates: CIVIC_CONFIDENT, fetchJson })).run(civic, { adapter: 'civic', text: 'flood', lat: 28.5, lon: 77.3 })
+    const plan = await new Pipeline(fakeProviders({ extraction, gates: CIVIC_CONFIDENT, fetchJson })).run(civic, {
+      adapter: 'civic',
+      text: 'flood',
+      lat: 28.5,
+      lon: 77.3,
+    })
     expect(plan.artifacts.capXml).toContain('<certainty>Possible</certainty>')
     expect(plan.evidence.find((item) => item.id === 'weather')?.title).toMatch(/no heavy rain/i)
   })
 
   it('has fixed advice for each hazard type and none for a pothole', () => {
-    for (const kind of ['flood', 'heat', 'traffic', 'accident', 'fire', 'earthquake'] as const) expect(adviceFor(kind)).toHaveLength(1)
+    for (const kind of ['flood', 'heat', 'traffic', 'accident', 'fire', 'earthquake'] as const)
+      expect(adviceFor(kind)).toHaveLength(1)
     expect(adviceFor('pothole')).toEqual([])
   })
 })

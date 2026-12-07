@@ -1,5 +1,13 @@
 import 'server-only'
-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto'
+import {
+  createHash,
+  createPrivateKey,
+  createPublicKey,
+  generateKeyPairSync,
+  sign,
+  verify,
+  type KeyObject,
+} from 'node:crypto'
 import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate'
 import QRCode from 'qrcode'
 import { z } from 'zod'
@@ -48,7 +56,10 @@ export function createPacket(data: unknown, issuedAt: Date): string {
   const { privateKey, publicKey } = signingKeys()
   const payload: PacketPayload = { v: 1, iat: issuedAt.toISOString(), kid: keyId(publicKey), data }
   const body = Buffer.from(deflateSync(strToU8(JSON.stringify(payload)))).toString('base64url')
-  const signature = sign('sha256', Buffer.from(`${PREFIX}.${body}`), { key: privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url')
+  const signature = sign('sha256', Buffer.from(`${PREFIX}.${body}`), {
+    key: privateKey,
+    dsaEncoding: 'ieee-p1363',
+  }).toString('base64url')
   return `${PREFIX}.${body}.${signature}`
 }
 
@@ -58,7 +69,12 @@ export function verifyPacket(packet: string, publicKeyDerB64: string): PacketPay
   if (prefix !== PREFIX || !body || !signature || extra !== undefined) return undefined
   try {
     const key = createPublicKey({ key: Buffer.from(publicKeyDerB64, 'base64'), format: 'der', type: 'spki' })
-    const valid = verify('sha256', Buffer.from(`${PREFIX}.${body}`), { key, dsaEncoding: 'ieee-p1363' }, Buffer.from(signature, 'base64url'))
+    const valid = verify(
+      'sha256',
+      Buffer.from(`${PREFIX}.${body}`),
+      { key, dsaEncoding: 'ieee-p1363' },
+      Buffer.from(signature, 'base64url'),
+    )
     if (!valid) return undefined
     const parsed = PayloadSchema.safeParse(JSON.parse(strFromU8(inflateSync(Buffer.from(body, 'base64url')))))
     return parsed.success ? parsed.data : undefined

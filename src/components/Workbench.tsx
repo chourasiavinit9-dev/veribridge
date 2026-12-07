@@ -16,9 +16,25 @@ function InputSources({ form }: { form: WorkbenchForm }) {
   return (
     <fieldset>
       <legend>Add a photo or voice (optional)</legend>
-      <AttachmentField kind="image" label="Photo" help="A prescription, medicine strip, injury, flood, road or news screenshot. JPEG, PNG or WebP, up to 4 MB." accept="image/jpeg,image/png,image/webp" value={form.image} onChange={form.setImage} />
-      <AttachmentField kind="audio" label="Voice note" help="A recorded voice message, for example a WhatsApp voice note. OGG, MP3, WAV, AAC or FLAC, up to 4 MB." accept="audio/ogg,audio/opus,audio/mpeg,audio/mp3,audio/wav,audio/aac,audio/flac,.opus,.ogg" value={form.audio} onChange={form.setAudio} />
-      <VoiceDictation onTranscript={(phrase) => form.setText((current) => (current ? `${current} ${phrase}` : phrase))} />
+      <AttachmentField
+        kind="image"
+        label="Photo"
+        help="A prescription, medicine strip, injury, flood, road or news screenshot. JPEG, PNG or WebP, up to 4 MB."
+        accept="image/jpeg,image/png,image/webp"
+        value={form.image}
+        onChange={form.setImage}
+      />
+      <AttachmentField
+        kind="audio"
+        label="Voice note"
+        help="A recorded voice message, for example a WhatsApp voice note. OGG, MP3, WAV, AAC or FLAC, up to 4 MB."
+        accept="audio/ogg,audio/opus,audio/mpeg,audio/mp3,audio/wav,audio/aac,audio/flac,.opus,.ogg"
+        value={form.audio}
+        onChange={form.setAudio}
+      />
+      <VoiceDictation
+        onTranscript={(phrase) => form.setText((current) => (current ? `${current} ${phrase}` : phrase))}
+      />
     </fieldset>
   )
 }
@@ -28,7 +44,14 @@ function MessyTextBox({ form, placeholder }: { form: WorkbenchForm; placeholder:
   return (
     <>
       <label htmlFor={textId}>Type, paste or dictate the messy input</label>
-      <textarea id={textId} value={form.text} onChange={(event) => form.setText(event.target.value)} placeholder={placeholder} rows={7} maxLength={6000} />
+      <textarea
+        id={textId}
+        value={form.text}
+        onChange={(event) => form.setText(event.target.value)}
+        placeholder={placeholder}
+        rows={7}
+        maxLength={6000}
+      />
     </>
   )
 }
@@ -37,7 +60,12 @@ function LocationInputs({ form }: { form: WorkbenchForm }) {
   return (
     <>
       <CoordinateFields lat={form.lat} lon={form.lon} onLat={form.setLat} onLon={form.setLon} />
-      <LocationButton onLocate={(lat, lon) => { form.setLat(String(lat)); form.setLon(String(lon)) }} />
+      <LocationButton
+        onLocate={(lat, lon) => {
+          form.setLat(String(lat))
+          form.setLon(String(lon))
+        }}
+      />
     </>
   )
 }
@@ -54,13 +82,21 @@ export function Workbench({ adapters }: { adapters: readonly AdapterOption[] }) 
   return (
     <>
       <ExampleButtons onPick={form.loadExample} />
-      <form id="bridge" className="card card-blue workbench" onSubmit={onSubmit} aria-busy={state.phase === 'loading'} aria-labelledby={headingId}>
+      <form
+        id="bridge"
+        className="card card-blue workbench"
+        onSubmit={onSubmit}
+        aria-busy={state.phase === 'loading'}
+        aria-labelledby={headingId}
+      >
         <h2 id={headingId}>Bridge a messy input</h2>
         <AdapterPicker adapters={adapters} selected={form.adapterId} onSelect={form.setAdapterId} />
         <MessyTextBox form={form} placeholder={adapter?.placeholder} />
         <InputSources form={form} />
         <LocationInputs form={form} />
-        <button type="submit" className="submit" disabled={state.phase === 'loading' || !form.hasInput}>Bridge to verified actions</button>
+        <button type="submit" className="submit" disabled={state.phase === 'loading' || !form.hasInput}>
+          Bridge to verified actions
+        </button>
       </form>
       <ResultRegion state={state} />
     </>

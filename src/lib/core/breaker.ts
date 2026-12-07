@@ -19,7 +19,9 @@ export function evaluateBreaker(gates: readonly GateResult[], gatesAvailable: bo
   if (!gatesAvailable) reasons.push('Confidence gates were unavailable, so nothing is released without human review.')
   for (const gate of gates) {
     if (gate.confidence < GATE_CONFIDENCE_THRESHOLD) {
-      reasons.push(`Gate "${gate.name}" confidence ${gate.confidence.toFixed(2)} is below ${GATE_CONFIDENCE_THRESHOLD}.`)
+      reasons.push(
+        `Gate "${gate.name}" confidence ${gate.confidence.toFixed(2)} is below ${GATE_CONFIDENCE_THRESHOLD}.`,
+      )
     }
     if (gate.name === 'injection' && gate.probability >= INJECTION_PROBABILITY_THRESHOLD) {
       reasons.push('The input looks like it contains instructions aimed at an AI; it was treated as data only.')

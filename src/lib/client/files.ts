@@ -12,8 +12,10 @@ type AttachmentResult = { ok: true; attachment: Attachment } | { ok: false; mess
 
 /** Client-side checks give fast, readable errors; the server re-checks the real file type from its bytes. */
 export async function readAttachment(file: File, kind: 'image' | 'audio'): Promise<AttachmentResult> {
-  if (!file.type.startsWith(`${kind}/`)) return { ok: false, message: `That file is not ${kind === 'image' ? 'a photo' : 'an audio file'}.` }
-  if (file.size > LIMITS.MEDIA_BYTES) return { ok: false, message: 'That file is larger than 4 MB. Please choose a smaller one.' }
+  if (!file.type.startsWith(`${kind}/`))
+    return { ok: false, message: `That file is not ${kind === 'image' ? 'a photo' : 'an audio file'}.` }
+  if (file.size > LIMITS.MEDIA_BYTES)
+    return { ok: false, message: 'That file is larger than 4 MB. Please choose a smaller one.' }
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
@@ -21,5 +23,7 @@ export async function readAttachment(file: File, kind: 'image' | 'audio'): Promi
     reader.readAsDataURL(file)
   }).catch(() => '')
   const data = dataUrl.split(',')[1] ?? ''
-  return data ? { ok: true, attachment: { name: file.name, data, dataUrl } } : { ok: false, message: 'The file could not be read. Please try another one.' }
+  return data
+    ? { ok: true, attachment: { name: file.name, data, dataUrl } }
+    : { ok: false, message: 'The file could not be read. Please try another one.' }
 }

@@ -14,5 +14,10 @@ export function getAdapter(id: AdapterId): AdapterManifest {
 }
 
 export function listAdapters(): Array<Pick<AdapterManifest, 'id' | 'label' | 'description' | 'placeholder'>> {
-  return Object.values(ADAPTERS).map(({ id, label, description, placeholder }) => ({ id, label, description, placeholder }))
+  return Object.values(ADAPTERS).map(({ id, label, description, placeholder }) => ({
+    id,
+    label,
+    description,
+    placeholder,
+  }))
 }

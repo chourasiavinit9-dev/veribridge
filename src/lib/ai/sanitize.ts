@@ -3,7 +3,12 @@ const FENCE = /<\/?\s*user_input\s*>/gi
 
 /** Strips control characters, neutralises our delimiter and caps length before text reaches a model. */
 export function sanitizePromptInput(text: string, maxChars: number): string {
-  return text.replace(CONTROL_CHARS, ' ').replace(FENCE, ' ').replace(/[ \t]{3,}/g, '  ').slice(0, maxChars).trim()
+  return text
+    .replace(CONTROL_CHARS, ' ')
+    .replace(FENCE, ' ')
+    .replace(/[ \t]{3,}/g, '  ')
+    .slice(0, maxChars)
+    .trim()
 }
 
 export function fenceUserInput(text: string): string {

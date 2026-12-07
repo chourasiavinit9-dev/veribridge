@@ -13,7 +13,16 @@ const DEGRADED: Plan = {
   adapter: 'clinical',
   status: 'degraded',
   headline: 'The AI service is unavailable. Showing safety rules only.',
-  actions: [{ id: 'safety-net', kind: 'call', label: 'If anyone is in danger, call 112', detail: 'Fixed safety net.', verified: false, evidenceIds: [] }],
+  actions: [
+    {
+      id: 'safety-net',
+      kind: 'call',
+      label: 'If anyone is in danger, call 112',
+      detail: 'Fixed safety net.',
+      verified: false,
+      evidenceIds: [],
+    },
+  ],
   evidence: [],
   gates: [],
   ledger: [{ index: 0, stage: 'extract', source: 'ai', ok: false, detail: 'Extraction failed.', hash: 'h' }],
@@ -35,7 +44,9 @@ describe('PlanView for an honest degraded result', () => {
   })
 
   it('labels unverified evidence as unverified', () => {
-    const evidence = [{ id: 'aqi', title: 'Air quality unavailable', detail: 'Lookup failed.', source: 'Open-Meteo', verified: false }]
+    const evidence = [
+      { id: 'aqi', title: 'Air quality unavailable', detail: 'Lookup failed.', source: 'Open-Meteo', verified: false },
+    ]
     render(<PlanView plan={{ ...DEGRADED, status: 'act', evidence }} />)
     expect(screen.getByText(/Source: Open-Meteo \(unverified\)/)).toBeInTheDocument()
   })
@@ -53,7 +64,16 @@ describe('AttachmentField for a voice note', () => {
   it('shows the file name instead of an image and offers to remove the voice note', async () => {
     const onChange = vi.fn()
     const value = { name: 'note.ogg', data: OGG_B64, dataUrl: `data:audio/ogg;base64,${OGG_B64}` }
-    render(<AttachmentField kind="audio" label="Voice note" help="OGG up to 4 MB" accept="audio/ogg" value={value} onChange={onChange} />)
+    render(
+      <AttachmentField
+        kind="audio"
+        label="Voice note"
+        help="OGG up to 4 MB"
+        accept="audio/ogg"
+        value={value}
+        onChange={onChange}
+      />,
+    )
     expect(screen.getByText('Attached: note.ogg')).toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Remove voice note' }))

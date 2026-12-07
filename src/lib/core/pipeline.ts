@@ -51,7 +51,11 @@ export class Pipeline {
     const outcome = await this.models.run(adapter, text, media, ledger)
     if (outcome.extract === undefined) return this.degradedPlan(adapter, floor, ledger)
     try {
-      return await this.buildPlan(adapter, { request, text, floor: this.mediaFloor(adapter, floor, outcome.extract, ledger), outcome }, ledger)
+      return await this.buildPlan(
+        adapter,
+        { request, text, floor: this.mediaFloor(adapter, floor, outcome.extract, ledger), outcome },
+        ledger,
+      )
     } catch (error) {
       logger.error('plan_build_failed', { adapter: adapter.id, error })
       return this.degradedPlan(adapter, floor, ledger)
@@ -73,10 +77,19 @@ export class Pipeline {
     const breaker = evaluateBreaker(gates, outcome.gates !== undefined)
     for (const reason of breaker.reasons) ledger.record('breaker', 'gate', false, reason)
     const place = { lat: request.lat, lon: request.lon }
-    const built = await adapter.build(outcome.extract, { providers: this.providers, ...place }, { text, gates, now: this.providers.now(), ...place })
+    const built = await adapter.build(
+      outcome.extract,
+      { providers: this.providers, ...place },
+      { text, gates, now: this.providers.now(), ...place },
+    )
     for (const item of built.evidence) ledger.record('verify', 'lookup', item.verified, `${item.title}: ${item.source}`)
     const actions = orderActions(floor, built.draft.actions, breaker.tripped)
-    ledger.record('plan', 'system', true, `${actions.length} actions, artifacts ${breaker.tripped ? 'withheld' : 'released'}.`)
+    ledger.record(
+      'plan',
+      'system',
+      true,
+      `${actions.length} actions, artifacts ${breaker.tripped ? 'withheld' : 'released'}.`,
+    )
     return {
       adapter: adapter.id,
       status: floor.emergency ? 'emergency' : breaker.tripped ? 'review' : 'act',
@@ -96,7 +109,9 @@ export class Pipeline {
     return {
       adapter: adapter.id,
       status: floor.emergency ? 'emergency' : 'degraded',
-      headline: floor.emergency ? 'Emergency signs detected. Act now.' : 'The AI service is unavailable. Showing safety rules only.',
+      headline: floor.emergency
+        ? 'Emergency signs detected. Act now.'
+        : 'The AI service is unavailable. Showing safety rules only.',
       actions: floor.emergency ? floor.actions : [SAFETY_NET_ACTION],
       evidence: [],
       gates: [],

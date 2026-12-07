@@ -18,7 +18,12 @@ const CAP_CATEGORY: Record<IncidentKind, string> = {
 const CAP_SEVERITY = { high: 'Severe', medium: 'Moderate', low: 'Minor' } as const
 
 export function escapeXml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
 }
 
 /** CAP 1.2 requires an explicit UTC offset and no milliseconds. */

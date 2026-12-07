@@ -21,7 +21,11 @@ const NoulAnswerSchema = z.object({
 
 const DecisionResponseSchema = z.object({ answers: z.record(z.string(), NoulAnswerSchema) })
 
-type QuestionBody = { type: 'noul'; instructions: string; criteria: { true_description: string; false_description: string } }
+type QuestionBody = {
+  type: 'noul'
+  instructions: string
+  criteria: { true_description: string; false_description: string }
+}
 
 function buildQuestions(questions: readonly GateQuestion[]): Record<string, QuestionBody> {
   return Object.fromEntries(
@@ -51,7 +55,10 @@ type InputBlock = { type: 'text'; text: string } | { type: 'image' | 'audio'; da
 
 /** The gates see exactly what the extractor sees: fenced text plus any photo or voice note. */
 function buildInput(text: string, media: readonly Media[]): InputBlock[] {
-  return [{ type: 'text', text: fenceUserInput(text) }, ...media.map((item) => ({ type: item.kind, data: item.data, mime_type: item.mimeType }))]
+  return [
+    { type: 'text', text: fenceUserInput(text) },
+    ...media.map((item) => ({ type: item.kind, data: item.data, mime_type: item.mimeType })),
+  ]
 }
 
 export const geminiDecider: Decider = {
@@ -59,7 +66,12 @@ export const geminiDecider: Decider = {
     const model = process.env.GEMINI_DECISION_MODEL?.trim() || MODELS.DECISION_DEFAULT
     const started = Date.now()
     const response = await requireClient().decisions.create(
-      { model, input: buildInput(text, media), questions: buildQuestions(questions), api_version: MODELS.DECISION_API_VERSION },
+      {
+        model,
+        input: buildInput(text, media),
+        questions: buildQuestions(questions),
+        api_version: MODELS.DECISION_API_VERSION,
+      },
       { timeout: LIMITS.AI_TIMEOUT_MS, maxRetries: 1 },
     )
     logger.info('ai_call', { call: 'gates', model, ms: Date.now() - started, tokens: response.usage?.total_tokens })

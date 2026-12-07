@@ -31,7 +31,11 @@ let counter = 0
 function post(body: unknown, headers: Record<string, string> = { 'content-type': 'application/json' }): NextRequest {
   counter += 1
   const raw = typeof body === 'string' ? body : JSON.stringify(body)
-  return new NextRequest('http://localhost/api/x', { method: 'POST', body: raw, headers: { ...headers, 'x-forwarded-for': `10.0.0.${counter}` } })
+  return new NextRequest('http://localhost/api/x', {
+    method: 'POST',
+    body: raw,
+    headers: { ...headers, 'x-forwarded-for': `10.0.0.${counter}` },
+  })
 }
 
 beforeEach(() => {
@@ -103,9 +107,14 @@ describe('POST /api/bridge/analyze', () => {
 describe('POST /api/packet/verify', () => {
   it('confirms a genuine packet and rejects a tampered one', async () => {
     const packet = createPacket({ a: 1 }, NOW)
-    const good = (await (await verifyPost(post({ packet, publicKey: publicKeyB64() }))).json()) as { valid: boolean; issuedAt: string }
+    const good = (await (await verifyPost(post({ packet, publicKey: publicKeyB64() }))).json()) as {
+      valid: boolean
+      issuedAt: string
+    }
     expect(good).toMatchObject({ valid: true, issuedAt: NOW.toISOString() })
-    const bad = (await (await verifyPost(post({ packet: `${packet}x`, publicKey: publicKeyB64() }))).json()) as { valid: boolean }
+    const bad = (await (await verifyPost(post({ packet: `${packet}x`, publicKey: publicKeyB64() }))).json()) as {
+      valid: boolean
+    }
     expect(bad.valid).toBe(false)
   })
 

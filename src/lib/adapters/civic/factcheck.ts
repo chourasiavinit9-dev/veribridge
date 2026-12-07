@@ -10,7 +10,14 @@ const ResponseSchema = z.object({
     .array(
       z.object({
         text: z.string().optional(),
-        claimReview: z.array(z.object({ publisher: z.object({ name: z.string().optional() }).optional(), textualRating: z.string().optional() })).optional(),
+        claimReview: z
+          .array(
+            z.object({
+              publisher: z.object({ name: z.string().optional() }).optional(),
+              textualRating: z.string().optional(),
+            }),
+          )
+          .optional(),
       }),
     )
     .optional(),
@@ -24,9 +31,17 @@ export function factCheckUrl(claim: string, apiKey: string): string {
 export function evidenceFromFactCheck(raw: unknown, index: number, claim: string): Evidence {
   const id = `claim-${index + 1}`
   const parsed = ResponseSchema.safeParse(raw)
-  const review = parsed.success ? parsed.data.claims?.flatMap((item) => item.claimReview ?? []).find((entry) => entry.textualRating) : undefined
+  const review = parsed.success
+    ? parsed.data.claims?.flatMap((item) => item.claimReview ?? []).find((entry) => entry.textualRating)
+    : undefined
   if (!review?.textualRating) {
-    return { id, title: `No published fact-check found for: ${claim}`, detail: 'Absence of a fact-check does not make a claim true.', source: 'Google Fact Check Tools (text search)', verified: false }
+    return {
+      id,
+      title: `No published fact-check found for: ${claim}`,
+      detail: 'Absence of a fact-check does not make a claim true.',
+      source: 'Google Fact Check Tools (text search)',
+      verified: false,
+    }
   }
   const publisher = review.publisher?.name ?? 'a fact-checker'
   const falseClaim = FALSE_RATING.test(review.textualRating)
@@ -39,21 +54,41 @@ export function evidenceFromFactCheck(raw: unknown, index: number, claim: string
   }
 }
 
-export async function checkClaims(fetchJson: JsonFetcher, claims: readonly string[], apiKey: string | undefined): Promise<Evidence[]> {
+export async function checkClaims(
+  fetchJson: JsonFetcher,
+  claims: readonly string[],
+  apiKey: string | undefined,
+): Promise<Evidence[]> {
   if (!apiKey) {
-    return [{ id: 'claim-0', title: 'Fact check not configured', detail: 'Set FACT_CHECK_API_KEY to look claims up.', source: 'Google Fact Check Tools', verified: false }]
+    return [
+      {
+        id: 'claim-0',
+        title: 'Fact check not configured',
+        detail: 'Set FACT_CHECK_API_KEY to look claims up.',
+        source: 'Google Fact Check Tools',
+        verified: false,
+      },
+    ]
   }
   return Promise.all(
     claims.slice(0, 3).map(async (claim, index) => {
       try {
         return evidenceFromFactCheck(await fetchJson(factCheckUrl(claim, apiKey)), index, claim)
       } catch {
-        return { id: `claim-${index + 1}`, title: `Fact-check lookup failed for: ${claim}`, detail: 'Treat the claim as unverified.', source: 'Google Fact Check Tools', verified: false }
+        return {
+          id: `claim-${index + 1}`,
+          title: `Fact-check lookup failed for: ${claim}`,
+          detail: 'Treat the claim as unverified.',
+          source: 'Google Fact Check Tools',
+          verified: false,
+        }
       }
     }),
   )
 }
 
 export function hasFalseVerdict(evidence: readonly Evidence[]): boolean {
-  return evidence.some((item) => item.id.startsWith('claim-') && item.verified && item.title.startsWith('Fact-checked as false'))
+  return evidence.some(
+    (item) => item.id.startsWith('claim-') && item.verified && item.title.startsWith('Fact-checked as false'),
+  )
 }

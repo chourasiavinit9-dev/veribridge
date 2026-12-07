@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { airQualityUrl, categoryFor, computeAqi, fetchAqi, parseAirQuality, subIndex } from '@/lib/adapters/clinical/aqi'
+import {
+  airQualityUrl,
+  categoryFor,
+  computeAqi,
+  fetchAqi,
+  parseAirQuality,
+  subIndex,
+} from '@/lib/adapters/clinical/aqi'
 import { findInteractions, normaliseDrug } from '@/lib/adapters/clinical/drugs'
 import { clinicalFloor, EMERGENCY_RULES } from '@/lib/adapters/clinical/emergency'
 import { buildBundle, BundleSchema } from '@/lib/adapters/clinical/fhir'
@@ -39,18 +46,33 @@ describe('CPCB AQI', () => {
   })
 
   it('uses the worst sub-index and reports the dominant pollutant', () => {
-    expect(computeAqi({ pm25: 45, pm10: 60, no2: 10 })).toEqual({ index: 75, category: 'Satisfactory', dominant: 'pm25' })
+    expect(computeAqi({ pm25: 45, pm10: 60, no2: 10 })).toEqual({
+      index: 75,
+      category: 'Satisfactory',
+      dominant: 'pm25',
+    })
     expect(computeAqi({})).toBeUndefined()
   })
 
   it('converts carbon monoxide from ug/m3 to mg/m3 and tolerates nulls', () => {
-    const raw = { hourly: { pm10: [null], pm2_5: [null], nitrogen_dioxide: [null], sulphur_dioxide: [null], ozone: [null], carbon_monoxide: [2000] } }
+    const raw = {
+      hourly: {
+        pm10: [null],
+        pm2_5: [null],
+        nitrogen_dioxide: [null],
+        sulphur_dioxide: [null],
+        ozone: [null],
+        carbon_monoxide: [2000],
+      },
+    }
     expect(parseAirQuality(raw)).toEqual({ co: 2 })
   })
 
   it('rejects malformed or empty air-quality responses', () => {
     expect(parseAirQuality({ nope: true })).toBeUndefined()
-    const empty = { hourly: { pm10: [], pm2_5: [], nitrogen_dioxide: [], sulphur_dioxide: [], ozone: [], carbon_monoxide: [] } }
+    const empty = {
+      hourly: { pm10: [], pm2_5: [], nitrogen_dioxide: [], sulphur_dioxide: [], ozone: [], carbon_monoxide: [] },
+    }
     expect(parseAirQuality(empty)).toBeUndefined()
   })
 
@@ -125,17 +147,34 @@ describe('FHIR bundle', () => {
     const bundle = buildBundle({ ...CLINICAL_EXTRACT, allergies: ['penicillin'], symptoms: ['cough'] })
     expect(BundleSchema.safeParse(bundle).success).toBe(true)
     const types = bundle.entry.map((entry) => entry.resource.resourceType)
-    expect(types).toEqual(['Condition', 'Condition', 'MedicationStatement', 'MedicationStatement', 'AllergyIntolerance'])
+    expect(types).toEqual([
+      'Condition',
+      'Condition',
+      'MedicationStatement',
+      'MedicationStatement',
+      'AllergyIntolerance',
+    ])
     expect(JSON.stringify(bundle)).not.toMatch(/"name"|identifier/)
   })
 
   it('omits dosage when none was stated', () => {
-    const med = buildBundle(CLINICAL_EXTRACT).entry.map((entry) => entry.resource).find((resource) => resource.resourceType === 'MedicationStatement' && resource.medicationCodeableConcept.text === 'Coumadin')
+    const med = buildBundle(CLINICAL_EXTRACT)
+      .entry.map((entry) => entry.resource)
+      .find(
+        (resource) =>
+          resource.resourceType === 'MedicationStatement' && resource.medicationCodeableConcept.text === 'Coumadin',
+      )
     expect(med && 'dosage' in med).toBe(false)
   })
 
   it('rejects a structurally invalid bundle', () => {
-    expect(BundleSchema.safeParse({ resourceType: 'Bundle', type: 'collection', entry: [{ resource: { resourceType: 'Condition' } }] }).success).toBe(false)
+    expect(
+      BundleSchema.safeParse({
+        resourceType: 'Bundle',
+        type: 'collection',
+        entry: [{ resource: { resourceType: 'Condition' } }],
+      }).success,
+    ).toBe(false)
   })
 })
 

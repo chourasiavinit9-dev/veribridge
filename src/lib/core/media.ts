@@ -39,7 +39,11 @@ const SIGNATURES: readonly Signature[] = [
   { mimeType: 'audio/wav', kind: 'audio', matches: (b) => ascii(b, 0, 'RIFF') && ascii(b, 8, 'WAVE') },
   { mimeType: 'audio/ogg', kind: 'audio', matches: (b) => ascii(b, 0, 'OggS') },
   { mimeType: 'audio/flac', kind: 'audio', matches: (b) => ascii(b, 0, 'fLaC') },
-  { mimeType: 'audio/mp3', kind: 'audio', matches: (b) => ascii(b, 0, 'ID3') || (b[0] === 0xff && ((b[1] ?? 0) & 0xe6) === 0xe2) },
+  {
+    mimeType: 'audio/mp3',
+    kind: 'audio',
+    matches: (b) => ascii(b, 0, 'ID3') || (b[0] === 0xff && ((b[1] ?? 0) & 0xe6) === 0xe2),
+  },
   { mimeType: 'audio/aac', kind: 'audio', matches: (b) => b[0] === 0xff && ((b[1] ?? 0) & 0xf6) === 0xf0 },
 ]
 

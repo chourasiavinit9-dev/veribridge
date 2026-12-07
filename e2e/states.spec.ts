@@ -14,9 +14,18 @@ async function submit(page: Page, text: string, expected: RegExp): Promise<void>
 
 const STATES: ReadonlyArray<{ name: string; reach: (page: Page) => Promise<void> }> = [
   { name: 'home', reach: async () => undefined },
-  { name: 'emergency result', reach: (page) => submit(page, 'My father has chest pain and is sweating', /emergency signs detected/i) },
-  { name: 'degraded result', reach: (page) => submit(page, 'I have had a mild headache since yesterday', /AI service is unavailable/i) },
-  { name: 'verified plan (act)', reach: (page) => submit(page, 'Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma.', /interaction/i) },
+  {
+    name: 'emergency result',
+    reach: (page) => submit(page, 'My father has chest pain and is sweating', /emergency signs detected/i),
+  },
+  {
+    name: 'degraded result',
+    reach: (page) => submit(page, 'I have had a mild headache since yesterday', /AI service is unavailable/i),
+  },
+  {
+    name: 'verified plan (act)',
+    reach: (page) => submit(page, 'Mom, 72, takes Ecosprin 75 mg and Coumadin daily. She has asthma.', /interaction/i),
+  },
 ]
 
 let client = 0
@@ -31,7 +40,9 @@ for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       await state.reach(page)
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
       expect(overflow).toBeLessThanOrEqual(0)
       const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
       expect(violations).toEqual([])

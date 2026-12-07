@@ -13,15 +13,28 @@ export const EXAMPLES: ReadonlyArray<{ label: string; input: ExampleInput }> = [
   },
   {
     label: 'Viral news forward',
-    input: { adapter: 'civic', text: 'FORWARDED MANY TIMES: Dam gates will open tonight at 2am!! Whole Sector 9 will flood, evacuate NOW, share with everyone' },
+    input: {
+      adapter: 'civic',
+      text: 'FORWARDED MANY TIMES: Dam gates will open tonight at 2am!! Whole Sector 9 will flood, evacuate NOW, share with everyone',
+    },
   },
   {
     label: 'Traffic accident',
-    input: { adapter: 'civic', text: 'Truck overturned on NH48 near Manesar toll, two bikers injured and bleeding, traffic stuck for 3 km', lat: 28.354, lon: 76.937 },
+    input: {
+      adapter: 'civic',
+      text: 'Truck overturned on NH48 near Manesar toll, two bikers injured and bleeding, traffic stuck for 3 km',
+      lat: 28.354,
+      lon: 76.937,
+    },
   },
   {
     label: 'Weather emergency',
-    input: { adapter: 'civic', text: 'Heavy rain since morning in Velachery, water entering ground floor homes, road under 2 feet of water', lat: 12.979, lon: 80.22 },
+    input: {
+      adapter: 'civic',
+      text: 'Heavy rain since morning in Velachery, water entering ground floor homes, road under 2 feet of water',
+      lat: 12.979,
+      lon: 80.22,
+    },
   },
 ]
 
@@ -32,7 +45,9 @@ export function ExampleButtons({ onPick }: { onPick: (input: ExampleInput) => vo
       <ul>
         {EXAMPLES.map((example) => (
           <li key={example.label}>
-            <button type="button" className="secondary" onClick={() => onPick(example.input)}>{example.label}</button>
+            <button type="button" className="secondary" onClick={() => onPick(example.input)}>
+              {example.label}
+            </button>
           </li>
         ))}
       </ul>

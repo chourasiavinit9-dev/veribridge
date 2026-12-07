@@ -17,7 +17,9 @@ export function SiteHeader() {
       <nav aria-label="Page sections">
         <ul className="nav-list">
           {LINKS.map((link) => (
-            <li key={link.href}><a href={link.href}>{link.label}</a></li>
+            <li key={link.href}>
+              <a href={link.href}>{link.label}</a>
+            </li>
           ))}
         </ul>
       </nav>

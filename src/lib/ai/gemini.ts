@@ -23,10 +23,18 @@ type Part = { text: string } | { inlineData: { mimeType: string; data: string } 
 
 /** Fenced text first, then each photo or voice note as inline data (one multimodal call). */
 function buildParts(request: ExtractionRequest): Part[] {
-  return [{ text: fenceUserInput(request.text) }, ...request.media.map((item) => ({ inlineData: { mimeType: item.mimeType, data: item.data } }))]
+  return [
+    { text: fenceUserInput(request.text) },
+    ...request.media.map((item) => ({ inlineData: { mimeType: item.mimeType, data: item.data } })),
+  ]
 }
 
-async function generate(client: GoogleGenAI, request: ExtractionRequest, model: string, signal: AbortSignal): Promise<string> {
+async function generate(
+  client: GoogleGenAI,
+  request: ExtractionRequest,
+  model: string,
+  signal: AbortSignal,
+): Promise<string> {
   const started = Date.now()
   const response = await client.models.generateContent({
     model,
@@ -38,7 +46,12 @@ async function generate(client: GoogleGenAI, request: ExtractionRequest, model: 
       abortSignal: signal,
     },
   })
-  logger.info('ai_call', { call: 'extract', model, ms: Date.now() - started, tokens: response.usageMetadata?.totalTokenCount })
+  logger.info('ai_call', {
+    call: 'extract',
+    model,
+    ms: Date.now() - started,
+    tokens: response.usageMetadata?.totalTokenCount,
+  })
   if (!response.text) throw new AiUnavailableError('empty model response')
   return response.text
 }

@@ -6,7 +6,8 @@ import { getAdapter } from '@/lib/core/registry'
 import { AnalyzeRequestSchema } from '@/lib/core/types'
 import { CIVIC_CONFIDENT, CLINICAL_EXTRACT, fakeProviders, OGG_B64, PNG_B64 } from './helpers'
 
-const b64 = (bytes: number[] | string): string => Buffer.from(typeof bytes === 'string' ? bytes : Uint8Array.from(bytes)).toString('base64')
+const b64 = (bytes: number[] | string): string =>
+  Buffer.from(typeof bytes === 'string' ? bytes : Uint8Array.from(bytes)).toString('base64')
 
 describe('media detection from real file signatures', () => {
   it.each([
@@ -79,7 +80,11 @@ describe('pipeline with photos and voice notes', () => {
   it('runs the emergency rules on a transcribed voice note, so speech alone can trigger 112', async () => {
     const extraction = { ...CLINICAL_EXTRACT, mediaText: 'Please help, my husband has chest pain and is sweating' }
     const voice = { kind: 'audio' as const, mimeType: 'audio/ogg', data: OGG_B64 }
-    const plan = await new Pipeline(fakeProviders({ extraction })).run(clinical, { adapter: 'clinical', text: '', audio: voice })
+    const plan = await new Pipeline(fakeProviders({ extraction })).run(clinical, {
+      adapter: 'clinical',
+      text: '',
+      audio: voice,
+    })
     expect(plan.status).toBe('emergency')
     expect(plan.actions[0]?.label).toContain('112')
     expect(plan.headline).toMatch(/^Emergency signs detected/)
@@ -87,15 +92,29 @@ describe('pipeline with photos and voice notes', () => {
   })
 
   it('shows the fixed 112 safety net when a photo-only input cannot be analysed', async () => {
-    const plan = await new Pipeline(fakeProviders({ extraction: new Error('down') })).run(clinical, { adapter: 'clinical', text: '', image: photo })
+    const plan = await new Pipeline(fakeProviders({ extraction: new Error('down') })).run(clinical, {
+      adapter: 'clinical',
+      text: '',
+      image: photo,
+    })
     expect(plan.status).toBe('degraded')
     expect(plan.actions[0]?.id).toBe('safety-net')
   })
 
   it('reads a civic photo of a flooded road and attaches weather evidence', async () => {
-    const extraction = { mediaText: '', incidentKind: 'flood', summary: 'Road under water in Velachery.', locationText: 'Velachery', severity: 'high', claims: [] }
+    const extraction = {
+      mediaText: '',
+      incidentKind: 'flood',
+      summary: 'Road under water in Velachery.',
+      locationText: 'Velachery',
+      severity: 'high',
+      claims: [],
+    }
     const fetchJson = vi.fn(async () => ({ daily: { precipitation_sum: [120.4, 30], temperature_2m_max: [29, 30] } }))
-    const plan = await new Pipeline(fakeProviders({ extraction, gates: CIVIC_CONFIDENT, fetchJson })).run(getAdapter('civic'), { adapter: 'civic', text: '', image: photo, lat: 12.98, lon: 80.22 })
+    const plan = await new Pipeline(fakeProviders({ extraction, gates: CIVIC_CONFIDENT, fetchJson })).run(
+      getAdapter('civic'),
+      { adapter: 'civic', text: '', image: photo, lat: 12.98, lon: 80.22 },
+    )
     expect(plan.evidence.find((item) => item.id === 'weather')?.corroborates).toBe(true)
     expect(plan.artifacts.capXml).toContain('<certainty>Likely</certainty>')
   })
@@ -103,8 +122,18 @@ describe('pipeline with photos and voice notes', () => {
 
 describe('mergeFloors', () => {
   it('combines reasons and removes duplicate actions', () => {
-    const call = { id: 'floor-112', kind: 'call' as const, label: 'Call 112', detail: '', verified: true, evidenceIds: [] }
-    const merged = mergeFloors({ emergency: false, reasons: [], actions: [] }, { emergency: true, reasons: ['a', 'a'], actions: [call] })
+    const call = {
+      id: 'floor-112',
+      kind: 'call' as const,
+      label: 'Call 112',
+      detail: '',
+      verified: true,
+      evidenceIds: [],
+    }
+    const merged = mergeFloors(
+      { emergency: false, reasons: [], actions: [] },
+      { emergency: true, reasons: ['a', 'a'], actions: [call] },
+    )
     expect(merged).toEqual({ emergency: true, reasons: ['a'], actions: [call] })
     expect(mergeFloors(merged, merged).actions).toHaveLength(1)
   })

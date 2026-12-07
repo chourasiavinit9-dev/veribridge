@@ -6,7 +6,8 @@ registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === 'server-only') return { url: 'data:text/javascript,', shortCircuit: true }
     const fromDependency = context.parentURL?.includes('/node_modules/')
-    if (fromDependency || !specifier.startsWith('.') || /\.(m?[jt]s|json)$/.test(specifier)) return nextResolve(specifier, context)
+    if (fromDependency || !specifier.startsWith('.') || /\.(m?[jt]s|json)$/.test(specifier))
+      return nextResolve(specifier, context)
     try {
       return nextResolve(`${specifier}.ts`, context)
     } catch {

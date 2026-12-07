@@ -19,7 +19,10 @@ interface Recognition {
 type RecognitionConstructor = new () => Recognition
 
 function recognitionConstructor(): RecognitionConstructor | undefined {
-  const scope = globalThis as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor }
+  const scope = globalThis as {
+    SpeechRecognition?: RecognitionConstructor
+    webkitSpeechRecognition?: RecognitionConstructor
+  }
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition
 }
 
@@ -32,7 +35,11 @@ const LANGUAGES = [
 
 function useDictation(onTranscript: (phrase: string) => void) {
   // Server render says unsupported; the browser snapshot decides after hydration, without setState in an effect.
-  const supported = useSyncExternalStore(noSubscription, () => recognitionConstructor() !== undefined, () => false)
+  const supported = useSyncExternalStore(
+    noSubscription,
+    () => recognitionConstructor() !== undefined,
+    () => false,
+  )
   const [listening, setListening] = useState(false)
   const [language, setLanguage] = useState<string>(LANGUAGES[0].code)
   const recognition = useRef<Recognition | null>(null)
@@ -51,20 +58,43 @@ function useDictation(onTranscript: (phrase: string) => void) {
 export function VoiceDictation({ onTranscript }: { onTranscript: (phrase: string) => void }) {
   const { supported, listening, language, setLanguage, toggle } = useDictation(onTranscript)
   const languageId = useId()
-  if (!supported) return <p className="hint">Live dictation is not available in this browser. You can attach a recorded voice note instead.</p>
+  if (!supported)
+    return (
+      <p className="hint">
+        Live dictation is not available in this browser. You can attach a recorded voice note instead.
+      </p>
+    )
   return (
     <div className="dictation">
       <label htmlFor={languageId}>Dictation language</label>
-      <select id={languageId} value={language} onChange={(event) => setLanguage(event.target.value)} disabled={listening}>
-        {LANGUAGES.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+      <select
+        id={languageId}
+        value={language}
+        onChange={(event) => setLanguage(event.target.value)}
+        disabled={listening}
+      >
+        {LANGUAGES.map((option) => (
+          <option key={option.code} value={option.code}>
+            {option.label}
+          </option>
+        ))}
       </select>
-      <button type="button" className="secondary" aria-pressed={listening} onClick={toggle}>{listening ? '⏹ Stop dictation' : '🎤 Start dictation'}</button>
-      <p role="status" aria-live="polite" className="hint">{listening ? 'Listening… speak now.' : ''}</p>
+      <button type="button" className="secondary" aria-pressed={listening} onClick={toggle}>
+        {listening ? '⏹ Stop dictation' : '🎤 Start dictation'}
+      </button>
+      <p role="status" aria-live="polite" className="hint">
+        {listening ? 'Listening… speak now.' : ''}
+      </p>
     </div>
   )
 }
 
-function startRecognition(instance: Recognition, language: string, onTranscript: (phrase: string) => void, onStop: () => void): Recognition {
+function startRecognition(
+  instance: Recognition,
+  language: string,
+  onTranscript: (phrase: string) => void,
+  onStop: () => void,
+): Recognition {
   instance.lang = language
   instance.interimResults = false
   instance.continuous = true

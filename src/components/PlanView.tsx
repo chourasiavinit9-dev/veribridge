@@ -17,7 +17,8 @@ function ActionList({ actions }: { actions: Plan['actions'] }) {
       <ol>
         {actions.map((action) => (
           <li key={action.id}>
-            <strong>{action.label}</strong> <span>({action.verified ? 'verified by rule or source' : 'not verified'})</span>
+            <strong>{action.label}</strong>{' '}
+            <span>({action.verified ? 'verified by rule or source' : 'not verified'})</span>
             <p>{action.detail}</p>
           </li>
         ))}
@@ -34,7 +35,10 @@ function EvidenceList({ evidence }: { evidence: Plan['evidence'] }) {
       <ul>
         {evidence.map((item) => (
           <li key={item.id}>
-            <strong>{item.title}</strong>: {item.detail} <em>Source: {item.source} ({item.verified ? 'verified' : 'unverified'})</em>
+            <strong>{item.title}</strong>: {item.detail}{' '}
+            <em>
+              Source: {item.source} ({item.verified ? 'verified' : 'unverified'})
+            </em>
           </li>
         ))}
       </ul>
@@ -43,7 +47,9 @@ function EvidenceList({ evidence }: { evidence: Plan['evidence'] }) {
 }
 
 function Ledger({ plan }: { plan: Plan }) {
-  const gates = plan.gates.map((gate) => `${gate.name} p=${gate.probability.toFixed(2)} confidence=${gate.confidence.toFixed(2)}`)
+  const gates = plan.gates.map(
+    (gate) => `${gate.name} p=${gate.probability.toFixed(2)} confidence=${gate.confidence.toFixed(2)}`,
+  )
   return (
     <details>
       <summary>Glass-box ledger ({plan.ledger.length} steps)</summary>
@@ -66,7 +72,9 @@ export function PlanView({ plan }: { plan: Plan }) {
   return (
     <section aria-labelledby="plan-heading" className={`plan plan-${plan.status}`}>
       <p className="status">{STATUS_LABELS[plan.status]}</p>
-      <h2 id="plan-heading" ref={heading} tabIndex={-1}>{plan.headline}</h2>
+      <h2 id="plan-heading" ref={heading} tabIndex={-1}>
+        {plan.headline}
+      </h2>
       <ActionList actions={plan.actions} />
       <EvidenceList evidence={plan.evidence} />
       <ArtifactView artifacts={plan.artifacts} />

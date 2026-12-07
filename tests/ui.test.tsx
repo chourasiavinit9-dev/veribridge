@@ -14,8 +14,19 @@ const PLAN: Plan = {
   adapter: 'clinical',
   status: 'review',
   headline: '1 medicine interaction(s) need a professional check.',
-  actions: [{ id: 'a1', kind: 'avoid', label: 'Do not combine aspirin + warfarin', detail: 'Bleeding risk.', verified: true, evidenceIds: ['ddi-1'] }],
-  evidence: [{ id: 'ddi-1', title: 'aspirin + warfarin: major', detail: 'Bleeding.', source: 'Seed table', verified: true }],
+  actions: [
+    {
+      id: 'a1',
+      kind: 'avoid',
+      label: 'Do not combine aspirin + warfarin',
+      detail: 'Bleeding risk.',
+      verified: true,
+      evidenceIds: ['ddi-1'],
+    },
+  ],
+  evidence: [
+    { id: 'ddi-1', title: 'aspirin + warfarin: major', detail: 'Bleeding.', source: 'Seed table', verified: true },
+  ],
   gates: [{ name: 'complete', probability: 0.9, confidence: 0.4 }],
   ledger: [{ index: 0, stage: 'floor', source: 'rule', ok: true, detail: 'No emergency rule fired.', hash: 'h' }],
   artifacts: { packet: 'VB1.a.b', qrSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' },
@@ -32,12 +43,18 @@ function stubFetch(status: number, body: unknown): ReturnType<typeof vi.fn> {
 
 const textBox = () => screen.getByLabelText(/type, paste or dictate/i)
 const submitButton = () => screen.getByRole('button', { name: /bridge to verified actions/i })
-const sentBody = (fetchMock: ReturnType<typeof vi.fn>) => JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string) as Record<string, unknown>
-const pngFile = () => new File([Uint8Array.from(atob(PNG_B64), (char) => char.charCodeAt(0))], 'prescription.png', { type: 'image/png' })
+const sentBody = (fetchMock: ReturnType<typeof vi.fn>) =>
+  JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string) as Record<string, unknown>
+const pngFile = () =>
+  new File([Uint8Array.from(atob(PNG_B64), (char) => char.charCodeAt(0))], 'prescription.png', { type: 'image/png' })
 
 describe('Workbench: form and accessibility', () => {
   it('has no axe violations', async () => {
-    const { container } = render(<main><Workbench adapters={listAdapters()} /></main>)
+    const { container } = render(
+      <main>
+        <Workbench adapters={listAdapters()} />
+      </main>,
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -80,7 +97,10 @@ describe('Workbench: form and accessibility', () => {
 
   it('shows a safe alert when the network fails or the response is malformed', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('offline'))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new Error('offline'))),
+    )
     render(<Workbench adapters={listAdapters()} />)
     await user.type(textBox(), 'hello')
     await user.click(submitButton())
@@ -135,7 +155,8 @@ describe('Workbench: photo, voice, location and examples', () => {
 
   it('fills coordinates from the device location and reports a refusal politely', async () => {
     const getCurrentPosition = vi.fn((ok: PositionCallback, fail: PositionErrorCallback) => {
-      if (getCurrentPosition.mock.calls.length === 1) ok({ coords: { latitude: 19.07601, longitude: 72.87766 } } as GeolocationPosition)
+      if (getCurrentPosition.mock.calls.length === 1)
+        ok({ coords: { latitude: 19.07601, longitude: 72.87766 } } as GeolocationPosition)
       else fail({} as GeolocationPositionError)
     })
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } })
@@ -165,7 +186,13 @@ describe('Workbench: photo, voice, location and examples', () => {
 
 describe('VoiceDictation with speech recognition', () => {
   it('toggles with aria-pressed, announces listening, and appends final phrases to the text', async () => {
-    const instances: Array<{ onresult: ((event: unknown) => void) | null; onend: (() => void) | null; lang: string; start: () => void; stop: () => void }> = []
+    const instances: Array<{
+      onresult: ((event: unknown) => void) | null
+      onend: (() => void) | null
+      lang: string
+      start: () => void
+      stop: () => void
+    }> = []
     class FakeRecognition {
       lang = ''
       interimResults = true
@@ -197,7 +224,11 @@ describe('VoiceDictation with speech recognition', () => {
 
 describe('PlanView and ArtifactView', () => {
   it('has no axe violations and shows status as text, not colour alone', async () => {
-    const { container } = render(<main><PlanView plan={PLAN} /></main>)
+    const { container } = render(
+      <main>
+        <PlanView plan={PLAN} />
+      </main>,
+    )
     expect(screen.getByText(/needs human review/i)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })

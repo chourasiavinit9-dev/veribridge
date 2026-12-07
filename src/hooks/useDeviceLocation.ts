@@ -2,7 +2,10 @@
 import { useState } from 'react'
 
 /** Asks the device for its position only when called; the result message is meant for a polite live region. */
-export function useDeviceLocation(onLocate: (lat: number, lon: number) => void): { message: string; locate: () => void } {
+export function useDeviceLocation(onLocate: (lat: number, lon: number) => void): {
+  message: string
+  locate: () => void
+} {
   const [message, setMessage] = useState('')
   function locate(): void {
     if (!('geolocation' in navigator)) {

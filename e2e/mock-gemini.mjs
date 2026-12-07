@@ -39,14 +39,20 @@ function generate(res, model, body) {
   const healthy = JSON.stringify(body).includes('Coumadin') && model === FALLBACK_MODEL
   calls.push({ model, status: healthy ? 200 : 503, run: runTag(body) })
   if (!healthy) return overloaded(res)
-  send(res, 200, { candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(EXTRACT) }] } }], usageMetadata: { totalTokenCount: 100 } })
+  send(res, 200, {
+    candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(EXTRACT) }] } }],
+    usageMetadata: { totalTokenCount: 100 },
+  })
 }
 
 function decide(res, body) {
   const healthy = JSON.stringify(body.input ?? '').includes('Coumadin')
   calls.push({ model: body.model, status: healthy ? 200 : 503, run: runTag(body) })
   if (!healthy) return overloaded(res)
-  send(res, 200, { answers: Object.fromEntries(Object.keys(body.questions ?? {}).map((name) => [name, answer(name)])), usage: { total_tokens: 100 } })
+  send(res, 200, {
+    answers: Object.fromEntries(Object.keys(body.questions ?? {}).map((name) => [name, answer(name)])),
+    usage: { total_tokens: 100 },
+  })
 }
 
 createServer((req, res) => {

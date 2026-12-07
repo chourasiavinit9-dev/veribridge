@@ -36,19 +36,40 @@ const BRAND_ALIASES: Readonly<Record<string, string>> = {
 const INTERACTIONS: readonly Interaction[] = [
   { drugs: ['warfarin', 'aspirin'], severity: 'major', note: 'Higher risk of serious bleeding.' },
   { drugs: ['warfarin', 'ibuprofen'], severity: 'major', note: 'Higher risk of serious bleeding.' },
-  { drugs: ['sildenafil', 'nitroglycerin'], severity: 'contraindicated', note: 'Can cause a dangerous drop in blood pressure.' },
+  {
+    drugs: ['sildenafil', 'nitroglycerin'],
+    severity: 'contraindicated',
+    note: 'Can cause a dangerous drop in blood pressure.',
+  },
   { drugs: ['tramadol', 'sertraline'], severity: 'major', note: 'Risk of serotonin syndrome and seizures.' },
-  { drugs: ['simvastatin', 'clarithromycin'], severity: 'contraindicated', note: 'Raises statin levels; risk of severe muscle damage.' },
+  {
+    drugs: ['simvastatin', 'clarithromycin'],
+    severity: 'contraindicated',
+    note: 'Raises statin levels; risk of severe muscle damage.',
+  },
   { drugs: ['lisinopril', 'spironolactone'], severity: 'major', note: 'Risk of dangerously high potassium.' },
   { drugs: ['methotrexate', 'ibuprofen'], severity: 'major', note: 'May raise methotrexate toxicity.' },
-  { drugs: ['aspirin', 'ibuprofen'], severity: 'moderate', note: 'Ibuprofen can blunt aspirin heart protection and add stomach bleeding risk.' },
+  {
+    drugs: ['aspirin', 'ibuprofen'],
+    severity: 'moderate',
+    note: 'Ibuprofen can blunt aspirin heart protection and add stomach bleeding risk.',
+  },
   { drugs: ['clopidogrel', 'omeprazole'], severity: 'moderate', note: 'Omeprazole can reduce clopidogrel activation.' },
-  { drugs: ['amlodipine', 'simvastatin'], severity: 'moderate', note: 'Simvastatin dose should be limited with amlodipine.' },
+  {
+    drugs: ['amlodipine', 'simvastatin'],
+    severity: 'moderate',
+    note: 'Simvastatin dose should be limited with amlodipine.',
+  },
   { drugs: ['sertraline', 'ibuprofen'], severity: 'moderate', note: 'Higher risk of stomach bleeding.' },
 ]
 
 export function normaliseDrug(name: string): string {
-  const key = name.toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/)[0] ?? ''
+  const key =
+    name
+      .toLowerCase()
+      .replace(/[^a-z\s]/g, ' ')
+      .trim()
+      .split(/\s+/)[0] ?? ''
   return BRAND_ALIASES[key] ?? key
 }
 

@@ -4,9 +4,17 @@ const BARS = Array.from({ length: 32 }, (_, index) => index)
 export function WaveCard() {
   return (
     <aside className="card card-lime wave" aria-hidden="true">
-      <p className="wave-caption">speak<br />snap<br />type</p>
+      <p className="wave-caption">
+        speak
+        <br />
+        snap
+        <br />
+        type
+      </p>
       <div className="wave-bars">
-        {BARS.map((bar) => <span key={bar} />)}
+        {BARS.map((bar) => (
+          <span key={bar} />
+        ))}
       </div>
     </aside>
   )

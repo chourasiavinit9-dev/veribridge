@@ -56,5 +56,9 @@ export function buildBundle(extract: ClinicalExtract): Bundle {
   const allergies = extract.allergies.map((text) => ({
     resource: { resourceType: 'AllergyIntolerance' as const, code: { text }, patient: SUBJECT },
   }))
-  return BundleSchema.parse({ resourceType: 'Bundle', type: 'collection', entry: [...conditions, ...medications, ...allergies] })
+  return BundleSchema.parse({
+    resourceType: 'Bundle',
+    type: 'collection',
+    entry: [...conditions, ...medications, ...allergies],
+  })
 }

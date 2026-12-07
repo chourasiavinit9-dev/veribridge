@@ -11,11 +11,13 @@ interface CivicRule {
 export const CIVIC_RULES: readonly CivicRule[] = [
   {
     reason: 'Report describes imminent danger to people',
-    pattern: /\b(people (are )?trapped|building (has )?collaps\w*|gas leak|(house|building|factory|shop) (is )?on fire|fire (has )?broke out|drowning|flood ?water (is )?rising)\b/i,
+    pattern:
+      /\b(people (are )?trapped|building (has )?collaps\w*|gas leak|(house|building|factory|shop) (is )?on fire|fire (has )?broke out|drowning|flood ?water (is )?rising)\b/i,
   },
   {
     reason: 'Road accident with injured people',
-    pattern: /\b(accident|crash\w*|collision|collided|overturned|skidded|hit by|run over)\b[^.]{0,80}\b(injured|bleeding|unconscious|not moving|trapped|hurt)\b|\b(injured|bleeding|unconscious)\b[^.]{0,80}\b(accident|crash\w*|collision|collided|overturned)\b/i,
+    pattern:
+      /\b(accident|crash\w*|collision|collided|overturned|skidded|hit by|run over)\b[^.]{0,80}\b(injured|bleeding|unconscious|not moving|trapped|hurt)\b|\b(injured|bleeding|unconscious)\b[^.]{0,80}\b(accident|crash\w*|collision|collided|overturned)\b/i,
   },
   {
     reason: 'Possible heatstroke',
@@ -36,7 +38,8 @@ const GOOD_SAMARITAN: Action = {
   id: 'floor-good-samaritan',
   kind: 'do',
   label: 'You can help the injured without fear of legal trouble',
-  detail: "India's Good Samaritan protection (Motor Vehicles Act, section 134A) protects people who help road-accident victims in good faith. Do not move someone with a possible neck or back injury unless they are in danger.",
+  detail:
+    "India's Good Samaritan protection (Motor Vehicles Act, section 134A) protects people who help road-accident victims in good faith. Do not move someone with a possible neck or back injury unless they are in danger.",
   verified: true,
   evidenceIds: [],
 }
@@ -45,5 +48,9 @@ export function civicFloor(text: string): FloorResult {
   const matched = CIVIC_RULES.filter((rule) => rule.pattern.test(text))
   if (matched.length === 0) return { emergency: false, reasons: [], actions: [] }
   const roadInjury = matched.some((rule) => rule.reason.startsWith('Road accident'))
-  return { emergency: true, reasons: matched.map((rule) => rule.reason), actions: roadInjury ? [CALL_112, GOOD_SAMARITAN] : [CALL_112] }
+  return {
+    emergency: true,
+    reasons: matched.map((rule) => rule.reason),
+    actions: roadInjury ? [CALL_112, GOOD_SAMARITAN] : [CALL_112],
+  }
 }

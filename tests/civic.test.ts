@@ -6,7 +6,14 @@ import { corroborateEarthquake, distanceKm, evidenceFromFeed } from '@/lib/adapt
 import type { CivicExtract } from '@/lib/adapters/civic/schema'
 import { CIVIC_POTHOLE, NOW } from './helpers'
 
-const extract: CivicExtract = { mediaText: '', incidentKind: 'flood', summary: 'Water <rising> & "fast"', locationText: 'Sector 9', severity: 'high', claims: [] }
+const extract: CivicExtract = {
+  mediaText: '',
+  incidentKind: 'flood',
+  summary: 'Water <rising> & "fast"',
+  locationText: 'Sector 9',
+  severity: 'high',
+  claims: [],
+}
 
 describe('CAP 1.2 draft', () => {
   it('escapes XML special characters', () => {
@@ -65,7 +72,9 @@ describe('civic emergency floor', () => {
 })
 
 describe('fact-check mapping', () => {
-  const rated = (rating: string) => ({ claims: [{ claimReview: [{ publisher: { name: 'PIB' }, textualRating: rating }] }] })
+  const rated = (rating: string) => ({
+    claims: [{ claimReview: [{ publisher: { name: 'PIB' }, textualRating: rating }] }],
+  })
 
   it('marks a false rating as a verified false verdict', () => {
     const evidence = evidenceFromFactCheck(rated('Misleading'), 0, 'claim')
@@ -103,7 +112,10 @@ describe('fact-check mapping', () => {
 })
 
 describe('USGS corroboration', () => {
-  const feature = (lon: number, lat: number, mag: number | null) => ({ properties: { mag }, geometry: { coordinates: [lon, lat, 10] } })
+  const feature = (lon: number, lat: number, mag: number | null) => ({
+    properties: { mag },
+    geometry: { coordinates: [lon, lat, 10] },
+  })
 
   it('computes great-circle distance', () => {
     expect(distanceKm(28.6, 77.2, 28.6, 77.2)).toBeCloseTo(0, 5)
@@ -111,7 +123,11 @@ describe('USGS corroboration', () => {
   })
 
   it('counts nearby events and reports the strongest', () => {
-    const evidence = evidenceFromFeed({ features: [feature(77.3, 28.7, 4.2), feature(77.1, 28.5, 5.6), feature(-120, 35, 6)] }, 28.6, 77.2)
+    const evidence = evidenceFromFeed(
+      { features: [feature(77.3, 28.7, 4.2), feature(77.1, 28.5, 5.6), feature(-120, 35, 6)] },
+      28.6,
+      77.2,
+    )
     expect(evidence.value).toBe(2)
     expect(evidence.title).toContain('M5.6')
   })

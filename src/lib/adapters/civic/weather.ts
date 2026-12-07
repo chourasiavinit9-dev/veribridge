@@ -47,8 +47,12 @@ export function floodEvidence(weather: DailyWeather): Evidence {
   const heavy = weather.maxRainMm >= WEATHER_THRESHOLDS.HEAVY_RAIN_MM
   return {
     id: 'weather',
-    title: heavy ? `Heavy rain: ${weather.maxRainMm.toFixed(1)} mm in a day` : `No heavy rain (${weather.maxRainMm.toFixed(1)} mm max in a day)`,
-    detail: heavy ? 'Rainfall meets the IMD "heavy rain" threshold of 64.5 mm, which supports the flood report.' : 'Rainfall is below the IMD heavy-rain threshold; flooding may still have other causes.',
+    title: heavy
+      ? `Heavy rain: ${weather.maxRainMm.toFixed(1)} mm in a day`
+      : `No heavy rain (${weather.maxRainMm.toFixed(1)} mm max in a day)`,
+    detail: heavy
+      ? 'Rainfall meets the IMD "heavy rain" threshold of 64.5 mm, which supports the flood report.'
+      : 'Rainfall is below the IMD heavy-rain threshold; flooding may still have other causes.',
     source: SOURCE,
     verified: true,
     value: weather.maxRainMm,
@@ -59,11 +63,17 @@ export function floodEvidence(weather: DailyWeather): Evidence {
 /** Heat reports: IMD considers 40 °C on the plains as the heat-wave baseline and 45 °C as a heat wave by actual temperature. */
 export function heatEvidence(weather: DailyWeather): Evidence {
   const { maxTempC } = weather
-  const level = maxTempC >= WEATHER_THRESHOLDS.HEAT_WAVE_C ? 'heat-wave level' : maxTempC >= WEATHER_THRESHOLDS.HOT_PLAINS_C ? 'above the 40 °C plains baseline' : 'below heat-wave levels'
+  const level =
+    maxTempC >= WEATHER_THRESHOLDS.HEAT_WAVE_C
+      ? 'heat-wave level'
+      : maxTempC >= WEATHER_THRESHOLDS.HOT_PLAINS_C
+        ? 'above the 40 °C plains baseline'
+        : 'below heat-wave levels'
   return {
     id: 'weather',
     title: `Maximum temperature ${maxTempC.toFixed(1)} °C (${level})`,
-    detail: 'IMD declares heat waves per region over two days; this is a single-location model value, not an IMD declaration.',
+    detail:
+      'IMD declares heat waves per region over two days; this is a single-location model value, not an IMD declaration.',
     source: SOURCE,
     verified: true,
     value: maxTempC,
@@ -71,12 +81,30 @@ export function heatEvidence(weather: DailyWeather): Evidence {
   }
 }
 
-export async function checkWeather(fetchJson: JsonFetcher, kind: 'flood' | 'heat', lat: number, lon: number): Promise<Evidence> {
+export async function checkWeather(
+  fetchJson: JsonFetcher,
+  kind: 'flood' | 'heat',
+  lat: number,
+  lon: number,
+): Promise<Evidence> {
   try {
     const weather = parseDailyWeather(await fetchJson(weatherUrl(lat, lon)))
-    if (!weather) return { id: 'weather', title: 'Weather data unreadable', detail: 'Could not corroborate the report.', source: SOURCE, verified: false }
+    if (!weather)
+      return {
+        id: 'weather',
+        title: 'Weather data unreadable',
+        detail: 'Could not corroborate the report.',
+        source: SOURCE,
+        verified: false,
+      }
     return kind === 'flood' ? floodEvidence(weather) : heatEvidence(weather)
   } catch {
-    return { id: 'weather', title: 'Weather lookup failed', detail: 'Could not corroborate the report.', source: SOURCE, verified: false }
+    return {
+      id: 'weather',
+      title: 'Weather lookup failed',
+      detail: 'Could not corroborate the report.',
+      source: SOURCE,
+      verified: false,
+    }
   }
 }

@@ -21,7 +21,10 @@ describe('decisions response mapping', () => {
   it.each([
     ['wrong shape', { nope: 1 }],
     ['missing answer', { answers: {} }],
-    ['wrong answer type', { answers: { injection: { type: 'choice', choice: 'a', confidence: 1, probabilities: {} } } }],
+    [
+      'wrong answer type',
+      { answers: { injection: { type: 'choice', choice: 'a', confidence: 1, probabilities: {} } } },
+    ],
     ['out-of-range probability', { answers: { injection: { type: 'noul', noul: 1.5, confidence: 0.9 } } }],
   ])('throws on %s instead of guessing', (_name, raw) => {
     expect(() => parseDecisionResponse(raw, questions)).toThrow()
@@ -105,7 +108,12 @@ describe('sanitiser, cache, limiter, registry', () => {
   it('limits requests per window and per client', () => {
     let now = 0
     const limiter = new RateLimiter(2, 1000, () => now)
-    expect([limiter.allow('x'), limiter.allow('x'), limiter.allow('x'), limiter.allow('y')]).toEqual([true, true, false, true])
+    expect([limiter.allow('x'), limiter.allow('x'), limiter.allow('x'), limiter.allow('y')]).toEqual([
+      true,
+      true,
+      false,
+      true,
+    ])
     now = 1001
     expect(limiter.allow('x')).toBe(true)
     expect(clientKey(new Headers())).toBe('local')
