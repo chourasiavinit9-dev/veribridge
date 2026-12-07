@@ -1,6 +1,6 @@
 import { defineAdapter, type PlanDraft, type PlanInput, type VerifyContext } from '../../core/adapter'
 import { unverifiedEvidence } from '../../core/evidence'
-import type { Action, Evidence } from '../../core/types'
+import type { Action, Artifacts, Evidence } from '../../core/types'
 import { type AqiResult, fetchAqi } from './aqi'
 import { findInteractions, type Interaction } from './drugs'
 import { clinicalFloor } from './emergency'
@@ -64,6 +64,9 @@ async function aqiEvidence(context: VerifyContext): Promise<Evidence[]> {
   }
 }
 
+/** The signed handoff: always the packet and its key, plus a QR code when the packet is small enough to scan. */
+type ClinicalArtifacts = Required<Pick<Artifacts, 'packet' | 'publicKey' | 'keyId'>> & Pick<Artifacts, 'qrSvg'>
+
 const INTERACTION_SOURCE = 'Curated interaction seed table (not exhaustive)'
 
 /** Each interaction found in the extracted medicines, with the evidence id its action points back to. */
@@ -115,11 +118,7 @@ function airActions(extract: ClinicalExtract, evidence: readonly Evidence[]): Ac
   ]
 }
 
-async function handoffArtifacts(
-  extract: ClinicalExtract,
-  evidence: Evidence[],
-  now: Date,
-): Promise<Record<string, string>> {
+async function handoffArtifacts(extract: ClinicalExtract, evidence: Evidence[], now: Date): Promise<ClinicalArtifacts> {
   const packet = createPacket(
     {
       bundle: buildBundle(extract),

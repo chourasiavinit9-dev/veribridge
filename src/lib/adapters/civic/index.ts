@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { JsonFetcher } from '../../ai/providers'
 import { defineAdapter, type PlanDraft, type PlanInput, type VerifyContext } from '../../core/adapter'
-import type { Action, Evidence } from '../../core/types'
+import type { Action, Artifacts, Evidence } from '../../core/types'
 import { adviceFor } from './advice'
 import { buildCapXml, buildOpen311 } from './dispatch'
 import { civicFloor } from './emergency'
@@ -88,7 +88,7 @@ function incidentPlan(input: PlanInput<CivicExtract>): PlanDraft {
   const { extract, evidence } = input
   const hazard = HAZARD_KINDS.has(extract.incidentKind)
   const corroborated = evidence.some((item) => item.verified && item.corroborates === true)
-  const artifacts: Record<string, string> = hazard
+  const artifacts: Pick<Artifacts, 'capXml'> | Pick<Artifacts, 'open311'> = hazard
     ? { capXml: buildCapXml(extract, input.now, corroborated) }
     : { open311: buildOpen311(extract, input.lat, input.lon) }
   const action: Action = {

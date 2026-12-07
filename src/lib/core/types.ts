@@ -74,6 +74,16 @@ const GateResultSchema = z.object({
   confidence: z.number().min(0).max(1),
 })
 
+/** Ready-to-use outputs. Each is present only when an adapter produced it and the circuit breaker released it. */
+const ArtifactsSchema = z.object({
+  packet: z.string().optional(),
+  publicKey: z.string().optional(),
+  keyId: z.string().optional(),
+  qrSvg: z.string().optional(),
+  capXml: z.string().optional(),
+  open311: z.string().optional(),
+})
+
 export const PlanSchema = z.object({
   adapter: AdapterIdSchema,
   status: z.enum(PLAN_STATUSES),
@@ -82,7 +92,7 @@ export const PlanSchema = z.object({
   evidence: z.array(EvidenceSchema),
   gates: z.array(GateResultSchema),
   ledger: z.array(LedgerEntrySchema),
-  artifacts: z.record(z.string(), z.string()),
+  artifacts: ArtifactsSchema,
   disclaimer: z.string(),
 })
 
@@ -98,6 +108,7 @@ export type AnalyzeInput = z.input<typeof AnalyzeRequestSchema>
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>
 export type Action = z.infer<typeof ActionSchema>
 export type Evidence = z.infer<typeof EvidenceSchema>
+export type Artifacts = z.infer<typeof ArtifactsSchema>
 export type EvidenceKind = Evidence['kind']
 export type GateResult = z.infer<typeof GateResultSchema>
 export type Plan = z.infer<typeof PlanSchema>

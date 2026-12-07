@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import type { JsonFetcher } from '@/lib/ai/providers'
+import { defineAdapter } from '@/lib/core/adapter'
 import { verifyLedger } from '@/lib/core/ledger'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
@@ -131,7 +132,10 @@ describe('pipeline: degraded mode and emergency floor', () => {
 })
 
 describe('pipeline: adapter build failure', () => {
-  const broken = { ...clinical, build: async () => Promise.reject(new Error('signing key invalid')) }
+  /** The clinical adapter whose planning step throws, as an invalid signing key would. */
+  const broken = clinical.withDefinition((definition) =>
+    defineAdapter({ ...definition, plan: () => Promise.reject(new Error('signing key invalid')) }),
+  )
 
   it('falls back to the deterministic floor instead of failing the request', async () => {
     const plan = await new Pipeline(fakeProviders({ extraction: CLINICAL_EXTRACT })).run(broken, {

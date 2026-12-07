@@ -1,13 +1,18 @@
 import type { z } from 'zod'
 
 import type { GateQuestion, Providers } from '../ai/providers'
-import type { Action, AdapterId, Evidence, GateResult } from './types'
+import type { Action, AdapterId, Artifacts, Evidence, GateResult } from './types'
 
 /** Deterministic, rule-based emergency check. It runs before any AI and can never be downgraded by one. */
 export interface FloorResult {
   emergency: boolean
   reasons: string[]
   actions: Action[]
+}
+
+/** Every extraction carries `mediaText`: the voice-note transcript or text read from a photo. */
+export interface Extraction {
+  mediaText: string
 }
 
 interface Place {
@@ -19,7 +24,7 @@ export interface VerifyContext extends Place {
   providers: Providers
 }
 
-export interface PlanInput<TExtract> extends Place {
+export interface PlanInput<TExtract extends Extraction> extends Place {
   text: string
   extract: TExtract
   evidence: Evidence[]
@@ -31,12 +36,11 @@ export interface PlanDraft {
   headline: string
   actions: Action[]
   /** Dispatchable outputs (signed QR packet, CAP XML, ...). Withheld by the circuit breaker when confidence is low. */
-  artifacts: Record<string, string>
+  artifacts: Artifacts
 }
 
 /** What an adapter author writes. Everything domain-specific lives here; the pipeline stays generic. */
-/** Every extraction schema carries `mediaText`: the voice-note transcript or text read from a photo. */
-interface AdapterDefinition<TExtract extends { mediaText: string }> {
+export interface AdapterDefinition<TExtract extends Extraction> {
   id: AdapterId
   label: string
   description: string
@@ -49,32 +53,24 @@ interface AdapterDefinition<TExtract extends { mediaText: string }> {
   plan(input: PlanInput<TExtract>): Promise<PlanDraft> | PlanDraft
 }
 
-export interface BuiltPlan {
-  evidence: Evidence[]
-  draft: PlanDraft
-}
-
-/** The type-erased form stored in the registry, so no `any` is needed to hold adapters of different shapes. */
+/**
+ * What the registry stores. The descriptive fields are public; the typed definition is handed out only through
+ * `withDefinition`, so adapters with different extraction types share one list without `any` or casts.
+ */
 export interface AdapterManifest {
   id: AdapterId
   label: string
   description: string
   placeholder: string
-  extractionSchema: z.ZodType
+  extractionSchema: z.ZodType<Extraction>
   extractionInstructions: string
   gateQuestions: readonly GateQuestion[]
-  floor(text: string): FloorResult
-  mediaText(extract: unknown): string
-  build(
-    raw: unknown,
-    context: VerifyContext,
-    rest: Omit<PlanInput<unknown>, 'extract' | 'evidence'>,
-  ): Promise<BuiltPlan>
+  withDefinition<TResult>(
+    use: <TExtract extends Extraction>(definition: AdapterDefinition<TExtract>) => TResult,
+  ): TResult
 }
 
-export function defineAdapter<TExtract extends { mediaText: string }>(
-  definition: AdapterDefinition<TExtract>,
-): AdapterManifest {
+export function defineAdapter<TExtract extends Extraction>(definition: AdapterDefinition<TExtract>): AdapterManifest {
   return {
     id: definition.id,
     label: definition.label,
@@ -83,13 +79,6 @@ export function defineAdapter<TExtract extends { mediaText: string }>(
     extractionSchema: definition.extractionSchema,
     extractionInstructions: definition.extractionInstructions,
     gateQuestions: definition.gateQuestions,
-    floor: (text) => definition.floor(text),
-    mediaText: (extract) => definition.extractionSchema.parse(extract).mediaText,
-    async build(raw, context, rest) {
-      const extract = definition.extractionSchema.parse(raw)
-      const evidence = await definition.verify(extract, context)
-      const draft = await definition.plan({ ...rest, extract, evidence })
-      return { evidence, draft }
-    },
+    withDefinition: (consume) => consume(definition),
   }
 }

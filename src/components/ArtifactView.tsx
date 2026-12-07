@@ -1,4 +1,6 @@
-const TEXT_ARTIFACTS: ReadonlyArray<{ key: string; title: string }> = [
+import type { Artifacts } from '@/lib/core/types'
+
+const TEXT_ARTIFACTS: ReadonlyArray<{ key: 'capXml' | 'open311' | 'packet'; title: string }> = [
   { key: 'capXml', title: 'Draft CAP 1.2 alert (not sent)' },
   { key: 'open311', title: 'Draft Open311 request (not sent)' },
   { key: 'packet', title: 'Signed handoff packet' },
@@ -34,7 +36,7 @@ function TextArtifact({ title, content }: { title: string; content: string }) {
   )
 }
 
-export function ArtifactView({ artifacts }: { artifacts: Record<string, string> }) {
+export function ArtifactView({ artifacts }: { artifacts: Artifacts }) {
   const qr = artifacts.qrSvg
   const present = TEXT_ARTIFACTS.flatMap((artifact) => {
     const content = artifacts[artifact.key]
