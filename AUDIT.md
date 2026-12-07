@@ -4,7 +4,7 @@ A strict self-review against the six Hack2Skill dimensions, written for a reader
 
 ## Baseline (7 December 2026, commit `1c40c47`, before this audit's fixes)
 
-Real output from this machine (`NO_COLOR=1 PW_CHANNEL=chrome`, Node v25.2.1):
+Real output from this machine (`NO_COLOR=1 PW_CHANNEL=chrome`, local runtime 25.2.1):
 
 ```
 npm run lint            exit 0
