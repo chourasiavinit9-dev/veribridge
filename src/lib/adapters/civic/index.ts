@@ -1,5 +1,6 @@
 import 'server-only'
 
+import type { JsonFetcher } from '../../ai/providers'
 import { defineAdapter, type PlanDraft, type PlanInput, type VerifyContext } from '../../core/adapter'
 import type { Action, Evidence } from '../../core/types'
 import { adviceFor } from './advice'
@@ -44,24 +45,24 @@ const GATE_QUESTIONS = [
   },
 ] as const
 
+/** Forwards and reports with checkable claims are looked up with Google Fact Check Tools. */
+async function claimEvidence(extract: CivicExtract, fetchJson: JsonFetcher): Promise<Evidence[]> {
+  if (extract.incidentKind !== 'rumor' && extract.claims.length === 0) return []
+  return checkClaims(fetchJson, extract.claims, process.env.FACT_CHECK_API_KEY?.trim() || undefined)
+}
+
+/** Earthquakes are checked against USGS; floods and heat against Open-Meteo with IMD thresholds. */
+async function hazardEvidence(kind: CivicExtract['incidentKind'], fetchJson: JsonFetcher, lat: number, lon: number) {
+  if (kind === 'earthquake') return [await corroborateEarthquake(fetchJson, lat, lon)]
+  if (kind === 'flood' || kind === 'heat') return [await checkWeather(fetchJson, kind, lat, lon)]
+  return []
+}
+
 async function verify(extract: CivicExtract, context: VerifyContext): Promise<Evidence[]> {
-  const evidence: Evidence[] = []
-  if (extract.incidentKind === 'rumor' || extract.claims.length > 0) {
-    evidence.push(
-      ...(await checkClaims(
-        context.providers.fetchJson,
-        extract.claims,
-        process.env.FACT_CHECK_API_KEY?.trim() || undefined,
-      )),
-    )
-  }
-  if (context.lat === undefined || context.lon === undefined) return evidence
   const { fetchJson } = context.providers
-  if (extract.incidentKind === 'earthquake')
-    evidence.push(await corroborateEarthquake(fetchJson, context.lat, context.lon))
-  if (extract.incidentKind === 'flood' || extract.incidentKind === 'heat')
-    evidence.push(await checkWeather(fetchJson, extract.incidentKind, context.lat, context.lon))
-  return evidence
+  const claims = await claimEvidence(extract, fetchJson)
+  if (context.lat === undefined || context.lon === undefined) return claims
+  return [...claims, ...(await hazardEvidence(extract.incidentKind, fetchJson, context.lat, context.lon))]
 }
 
 function rumorPlan(evidence: readonly Evidence[]): PlanDraft {

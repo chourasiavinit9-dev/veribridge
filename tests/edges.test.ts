@@ -16,7 +16,7 @@ import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
 import { secureRoute } from '@/lib/http/secureRoute'
 
-import { CLINICAL_EXTRACT, fakeProviders, SMOGGY_AIR } from './helpers'
+import { CIVIC_CONFIDENT, CIVIC_POTHOLE, CLINICAL_EXTRACT, fakeProviders, SMOGGY_AIR } from './helpers'
 
 const clinical = getAdapter('clinical')
 const request = { adapter: 'clinical' as const, text: 'meds list' }
@@ -62,6 +62,22 @@ describe('public-data parsing edges', () => {
         },
       }),
     ).toEqual({ co: 1.5 })
+  })
+})
+
+describe('civic adapter edges', () => {
+  it('makes no weather or earthquake lookup for a traffic report, even with a location', async () => {
+    const fetchJson = vi.fn(async () => ({}))
+    const extraction = { ...CIVIC_POTHOLE, incidentKind: 'traffic' as const }
+    const providers = fakeProviders({ extraction, gates: CIVIC_CONFIDENT, fetchJson })
+    const plan = await new Pipeline(providers).run(getAdapter('civic'), {
+      adapter: 'civic',
+      text: 'jam',
+      lat: 28.6,
+      lon: 77.2,
+    })
+    expect(fetchJson).not.toHaveBeenCalled()
+    expect(plan.evidence).toEqual([])
   })
 })
 
