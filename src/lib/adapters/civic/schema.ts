@@ -10,7 +10,7 @@ export const CivicExtractSchema = z.object({
   summary: shortText.describe('One neutral sentence describing what is reported.'),
   locationText: shortText.nullable(),
   severity: z.enum(['low', 'medium', 'high']).nullable(),
-  claims: z.array(shortText).max(5).describe('Distinct factual claims that could be fact-checked.'),
+  claims: z.array(shortText).max(LIMITS.CLAIMS).describe('Distinct factual claims that could be fact-checked.'),
 })
 
 export type CivicExtract = z.infer<typeof CivicExtractSchema>

@@ -88,13 +88,14 @@ export function parseAirQuality(raw: unknown): Concentrations | undefined {
   if (!parsed.success) return undefined
   const { hourly } = parsed.data
   const pick = (series: Array<number | null>): number | undefined => series[0] ?? undefined
+  const carbonMonoxide = pick(hourly.carbon_monoxide)
   const entries: Array<[Pollutant, number | undefined]> = [
     ['pm25', pick(hourly.pm2_5)],
     ['pm10', pick(hourly.pm10)],
     ['no2', pick(hourly.nitrogen_dioxide)],
     ['so2', pick(hourly.sulphur_dioxide)],
     ['o3', pick(hourly.ozone)],
-    ['co', pick(hourly.carbon_monoxide) === undefined ? undefined : (pick(hourly.carbon_monoxide) ?? 0) / 1000],
+    ['co', carbonMonoxide === undefined ? undefined : carbonMonoxide / 1000],
   ]
   const present = entries.filter((entry): entry is [Pollutant, number] => entry[1] !== undefined)
   return present.length > 0 ? Object.fromEntries(present) : undefined

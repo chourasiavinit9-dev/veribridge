@@ -38,10 +38,10 @@ export class LruCache<T> {
   }
 
   private evict(): void {
-    while (this.store.size > this.maxEntries) {
-      const oldest = this.store.keys().next().value
-      if (oldest === undefined) return
-      this.store.delete(oldest)
+    // Map keys iterate in insertion order, and get() re-inserts on use, so the first keys are the least recently used.
+    for (const key of this.store.keys()) {
+      if (this.store.size <= this.maxEntries) return
+      this.store.delete(key)
     }
   }
 }

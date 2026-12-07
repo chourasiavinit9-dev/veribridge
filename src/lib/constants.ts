@@ -11,6 +11,8 @@ export const MEDIA_KINDS = ['image', 'audio'] as const
 export const LIMITS = {
   TEXT_CHARS: 6000,
   LIST_ITEMS: 20,
+  /** Claims Gemini may extract from one forward. */
+  CLAIMS: 5,
   SHORT_TEXT_CHARS: 200,
   /** Two attachments of up to 4 MB each, base64-encoded, plus text: well under Gemini's 20 MB inline request limit. */
   MAX_BODY_BYTES: 12 * 1024 * 1024,
