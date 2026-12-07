@@ -37,7 +37,7 @@ Statements 98.72%, branches 90.6%, functions 98.32%, lines 99.66%. Real output: 
 
 ## What is NOT covered
 
-- **Live Gemini behaviour.** The build sandbox could not reach the Gemini host, so extraction quality, transcription and photo reading, the real Decisions response with image/audio blocks, and model behaviour under prompt injection are untested here. `npm run smoke:live` is the check to run on a networked machine; until then the Decisions mapping rests on SDK typings and unit tests.
+- **Most live Gemini behaviour.** On 7 December 2026 the Decisions smoke test passed (including its one prompt-injection sample), the app's block-list input was accepted with text and with a 1x1 placeholder image, and simplified text extraction passed once on `gemini-3.5-flash-lite` (other Flash models tried, including the default, returned HTTP 503). Still untested live: the app's full extraction request, extraction quality, transcription and photo reading, audio input to the Decisions API, and behaviour under prompt injection beyond that one sample. None of this runs in CI; use `npm run smoke:live`.
 - Real microphone dictation (the Web Speech API is replaced by a fake in tests) and real device location.
 - Live Open-Meteo (air and weather), Fact Check and USGS responses are tested through fixtures shaped from their documentation, not through live calls.
 - Docker image build (no Docker daemon in the sandbox).
