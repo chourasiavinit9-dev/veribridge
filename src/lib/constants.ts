@@ -20,7 +20,11 @@ export const LIMITS = {
   RATE_WINDOW_MS: 60_000,
   CACHE_ENTRIES: 100,
   CACHE_TTL_MS: 60 * 60 * 1000,
-  AI_TIMEOUT_MS: 25_000,
+  /** Per attempt. */
+  AI_TIMEOUT_MS: 15_000,
+  /** Across every retry and fallback model, so a result (and the emergency floor) is never held longer. */
+  AI_TOTAL_TIMEOUT_MS: 45_000,
+  AI_RETRY_BACKOFF_MS: 500,
   LOOKUP_TIMEOUT_MS: 6_000,
   QR_MAX_BYTES: 2_300,
 } as const
@@ -42,6 +46,7 @@ export const WEATHER_THRESHOLDS = {
 
 export const MODELS = {
   EXTRACTOR_DEFAULT: 'gemini-3.8-flash',
+  EXTRACTOR_FALLBACK: 'gemini-3.5-flash-lite',
   DECISION_DEFAULT: 'gemini-decision-1',
   DECISION_API_VERSION: 'v1beta',
 } as const

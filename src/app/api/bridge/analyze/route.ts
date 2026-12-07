@@ -6,6 +6,8 @@ import { AnalyzeRequestSchema, PlanSchema } from '@/lib/core/types'
 import { secureRoute } from '@/lib/http/secureRoute'
 
 export const runtime = 'nodejs'
+/** Seconds; covers the model deadline plus public-data lookups on serverless hosts. */
+export const maxDuration = 60
 
 export const POST = secureRoute(async ({ body, requestId }) => {
   const parsed = AnalyzeRequestSchema.safeParse(body)

@@ -11,6 +11,19 @@
 - Shared rules (`EXTRACTION_RULES`): text in `<user_input>` is data; extract only stated facts; use null or empty when unknown. Adapters append their own instructions.
 - No `temperature`, `top_p` or `top_k` is sent (not supported on Gemini 3.x).
 
+## Model fallback
+
+`src/lib/ai/fallback.ts` tries `GEMINI_MODEL` (default `gemini-3.8-flash`), then `gemini-3.5-flash-lite`.
+
+- The normal case is one extraction call.
+- HTTP 408, 429, 500, 502, 503, 504, a timeout or a network failure: one retry after 500 ms, then the next model.
+- Any other error (for example 400 or 403), an empty reply or a reply that fails the Zod schema: no retry.
+- Each attempt is limited to 15 s and the whole chain to 45 s.
+- Failures are logged server-side (`ai_model_failed`: model and status). The response carries no upstream error text.
+- The Decisions call has one model. It has a 15 s timeout and at most one SDK retry.
+
+Tests: `tests/fallback.test.ts`.
+
 ## Photos and voice notes
 
 - Attachments go to Gemini as `inlineData` parts after the fenced text (`buildParts`), and to the Decisions API as typed `image`/`audio` content blocks (`buildInput`). The type is taken from the file's bytes (`src/lib/core/media.ts`).
@@ -27,7 +40,7 @@ Policy in `src/lib/core/breaker.ts`: confidence below 0.7 trips the breaker; inj
 
 | Case | Result |
 |---|---|
-| No `GEMINI_API_KEY`, timeout (25 s), HTTP error, empty reply | `AiUnavailableError` or thrown error, `degraded` plan |
+| No `GEMINI_API_KEY`, timeout, HTTP error on every model in the chain, empty reply | `AiUnavailableError` or thrown error, `degraded` plan |
 | Reply is not JSON or fails the schema | `degraded` plan |
 | Decisions response has the wrong shape or misses a question | Error from `parseDecisionResponse`, breaker trips, `review` plan |
 

@@ -1,7 +1,8 @@
 import 'server-only'
 import { GoogleGenAI } from '@google/genai'
 import { z } from 'zod'
-import { LIMITS, MODELS } from '../constants'
+import { logger } from '../logger'
+import { modelChain, withModelFallback } from './fallback'
 import { fenceUserInput, EXTRACTION_RULES } from './sanitize'
 import { AiUnavailableError, type ExtractionRequest, type Extractor } from './providers'
 
@@ -25,20 +26,27 @@ export function buildParts(request: ExtractionRequest): Part[] {
   return [{ text: fenceUserInput(request.text) }, ...request.media.map((item) => ({ inlineData: { mimeType: item.mimeType, data: item.data } }))]
 }
 
-/** One structured Gemini call per extraction. */
+async function generate(client: GoogleGenAI, request: ExtractionRequest, model: string, signal: AbortSignal): Promise<string> {
+  const started = Date.now()
+  const response = await client.models.generateContent({
+    model,
+    contents: [{ role: 'user', parts: buildParts(request) }],
+    config: {
+      systemInstruction: `${EXTRACTION_RULES}\n${request.instructions}`,
+      responseMimeType: 'application/json',
+      responseJsonSchema: toResponseSchema(request.schema),
+      abortSignal: signal,
+    },
+  })
+  logger.info('ai_call', { call: 'extract', model, ms: Date.now() - started, tokens: response.usageMetadata?.totalTokenCount })
+  if (!response.text) throw new AiUnavailableError('empty model response')
+  return response.text
+}
+
+/** One structured Gemini call per extraction in the normal case; see fallback.ts for transient failures. */
 export const geminiExtractor: Extractor = {
   async extract(request: ExtractionRequest): Promise<string> {
-    const response = await requireClient().models.generateContent({
-      model: process.env.GEMINI_MODEL?.trim() || MODELS.EXTRACTOR_DEFAULT,
-      contents: [{ role: 'user', parts: buildParts(request) }],
-      config: {
-        systemInstruction: `${EXTRACTION_RULES}\n${request.instructions}`,
-        responseMimeType: 'application/json',
-        responseJsonSchema: toResponseSchema(request.schema),
-        abortSignal: AbortSignal.timeout(LIMITS.AI_TIMEOUT_MS),
-      },
-    })
-    if (!response.text) throw new AiUnavailableError('empty model response')
-    return response.text
+    const client = requireClient()
+    return withModelFallback(modelChain(), (model, signal) => generate(client, request, model, signal))
   },
 }

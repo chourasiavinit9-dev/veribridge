@@ -1,6 +1,7 @@
 import 'server-only'
 import { z } from 'zod'
-import { MODELS } from '../constants'
+import { LIMITS, MODELS } from '../constants'
+import { logger } from '../logger'
 import type { Media } from '../core/media'
 import { requireClient } from './gemini'
 import { AiUnavailableError, type Decider, type GateAnswer, type GateQuestion } from './providers'
@@ -55,12 +56,13 @@ export function buildInput(text: string, media: readonly Media[]): InputBlock[] 
 
 export const geminiDecider: Decider = {
   async decide(text, questions, media) {
-    const response = await requireClient().decisions.create({
-      model: process.env.GEMINI_DECISION_MODEL?.trim() || MODELS.DECISION_DEFAULT,
-      input: buildInput(text, media),
-      questions: buildQuestions(questions),
-      api_version: MODELS.DECISION_API_VERSION,
-    })
+    const model = process.env.GEMINI_DECISION_MODEL?.trim() || MODELS.DECISION_DEFAULT
+    const started = Date.now()
+    const response = await requireClient().decisions.create(
+      { model, input: buildInput(text, media), questions: buildQuestions(questions), api_version: MODELS.DECISION_API_VERSION },
+      { timeout: LIMITS.AI_TIMEOUT_MS, maxRetries: 1 },
+    )
+    logger.info('ai_call', { call: 'gates', model, ms: Date.now() - started, tokens: response.usage?.total_tokens })
     return parseDecisionResponse(response, questions)
   },
 }
