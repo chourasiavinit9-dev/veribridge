@@ -3,7 +3,7 @@
 ## AI calls
 
 - **Two model calls per new input, in parallel** (`Promise.allSettled`): one multimodal Gemini extraction (text, photo and voice note together, never one call per attachment) and one Decisions request that answers all gate questions together. Latency is the slower of the two, not the sum.
-- **Fallback costs calls only on failure** (`src/lib/ai/fallback.ts`): a transient extraction error adds one retry, then `gemini-3.5-flash-lite` with its own retry, so at most four extraction attempts inside a 45 s deadline. Non-transient errors are not retried.
+- **Fallback costs calls only on failure** (`src/lib/ai/fallback.ts`): a transient extraction error adds one retry, then a second model (`gemini-3.5-flash-lite`, or the default if that was first) with its own retry, so at most four extraction attempts inside a 45 s deadline. Non-transient errors are not retried.
 - Attachments are capped at 4 MB each; Gemini counts audio at 25 tokens per second, so a one-minute voice note is about 1,500 input tokens.
 - **Cached by content hash.** `contentHash('extract' | 'gates', adapter, text, sha256 of each attachment)` keys two LRU caches (100 entries, 1 hour) in `src/lib/core/models.ts`. An identical repeat costs zero model calls (`tests/pipeline.test.ts`, "calls each model once"). The cache is per server instance by design.
 - **Failed calls are not cached**; successful gate answers and validated extractions are.

@@ -31,10 +31,10 @@ afterEach(() => {
 })
 
 describe('model fallback', () => {
-  it('orders GEMINI_MODEL first, then the fallback, without duplicates', () => {
+  it('orders GEMINI_MODEL first and always keeps a second, different model', () => {
     expect(modelChain('custom')).toEqual(['custom', 'gemini-3.5-flash-lite'])
     expect(modelChain('')).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash-lite'])
-    expect(modelChain('gemini-3.5-flash-lite')).toEqual(['gemini-3.5-flash-lite'])
+    expect(modelChain('gemini-3.5-flash-lite')).toEqual(['gemini-3.5-flash-lite', 'gemini-3.8-flash'])
   })
 
   it('treats overload, rate limit, timeout and network failure as transient, and nothing else', () => {

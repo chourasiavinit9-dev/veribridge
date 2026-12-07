@@ -13,7 +13,7 @@
 
 ## Model fallback
 
-`src/lib/ai/fallback.ts` tries `GEMINI_MODEL` (default `gemini-3.8-flash`), then `gemini-3.5-flash-lite`.
+`src/lib/ai/fallback.ts` tries `GEMINI_MODEL` (default `gemini-3.8-flash`), then `gemini-3.5-flash-lite`. If `GEMINI_MODEL` is already `gemini-3.5-flash-lite`, the default is tried second, so there are always two different models.
 
 - The normal case is one extraction call.
 - HTTP 408, 429, 500, 502, 503, 504, a timeout or a network failure: one retry after 500 ms, then the next model.

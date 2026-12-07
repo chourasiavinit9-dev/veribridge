@@ -12,10 +12,14 @@ const TRANSIENT_NAMES: readonly string[] = ['AbortError', 'TimeoutError']
 
 export type ModelCall<T> = (model: string, signal: AbortSignal) => Promise<T>
 
-/** GEMINI_MODEL (or the default) first, then the fallback model, without duplicates. */
+/**
+ * GEMINI_MODEL (or the default) first, then the fallback model. If GEMINI_MODEL already is the fallback model,
+ * the default is second, so there are always two different models to try.
+ */
 export function modelChain(configured: string | undefined = process.env.GEMINI_MODEL): string[] {
   const primary = configured?.trim() || MODELS.EXTRACTOR_DEFAULT
-  return [...new Set([primary, MODELS.EXTRACTOR_FALLBACK])]
+  const second = primary === MODELS.EXTRACTOR_FALLBACK ? MODELS.EXTRACTOR_DEFAULT : MODELS.EXTRACTOR_FALLBACK
+  return [primary, second]
 }
 
 function statusOf(error: unknown): number | undefined {
