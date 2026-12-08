@@ -1,5 +1,7 @@
 # VeriBridge
 
+> **Messy input in, verified life-saving actions out.** A Gemini-powered bridge for health and public safety in India: voice, traffic, weather, news, photos and medical history become checked, ranked actions and ready-to-file drafts.
+
 In an emergency the information people hold is messy (a pile of prescriptions, a panicked voice note, a blurry photo, a viral forward) while hospitals, disaster authorities and city services need structured, trustworthy input, and that gap costs time when time saves lives. VeriBridge is a Gemini-powered universal bridge that turns **voice, traffic and weather reports, news forwards, photos and messy medical history** into structured data, verifies every claim against deterministic rules and public data, and returns ranked, life-saving actions plus ready-to-file drafts (FHIR, CAP 1.2, Open311), stopping for a human whenever confidence is low.
 
 **Live demo:** https://veribridge-five.vercel.app (no login, Gemini key set on the host). When Google's models are overloaded the AI results show as unavailable and the emergency rules still work ([TESTING.md](TESTING.md#live-deployment-checks)).
