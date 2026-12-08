@@ -162,17 +162,18 @@ test('pages get a fresh nonce policy with no unsafe source; API routes allow not
 })
 
 test('the whole flow runs under the nonce policy without a single CSP violation', async ({ page }) => {
-  const violations: string[] = []
-  page.on('console', (message) => {
-    if (message.text().includes('Content Security Policy')) violations.push(message.text())
-  })
+  // Chrome reports every blocked script, style or eval as a DevTools issue, even when the page catches the error.
+  const devtools = await page.context().newCDPSession(page)
+  const issues: string[] = []
+  devtools.on('Audits.issueAdded', ({ issue }) => issues.push(issue.code))
+  await devtools.send('Audits.enable')
   await page.goto('/')
   await page.getByRole('button', { name: 'Traffic accident' }).click()
   await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
   const heading = page.getByRole('heading', { level: 2, name: /emergency signs detected/i })
   await expect(heading).toBeFocused({ timeout: RESULT_TIMEOUT_MS })
   await page.getByText(/Glass-box ledger/).click()
-  expect(violations).toEqual([])
+  expect(issues.filter((code) => code === 'ContentSecurityPolicyIssue')).toEqual([])
 })
 
 test('reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10)', async ({ page }) => {

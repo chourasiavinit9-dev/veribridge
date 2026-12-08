@@ -51,5 +51,7 @@ export function runCommands(ctx: Context, add: Add): void {
   if (scripts.test) run('Testing', 'unit/API tests pass', 'npm test --silent')
   if (scripts['test:e2e']) run('Testing', 'E2E tests pass', 'npm run test:e2e --silent')
   if (scripts.build) run('Code Quality', 'production build passes', 'npm run build --silent')
+  if (scripts.build && scripts['smoke:build'])
+    run('Efficiency', 'build smoke test and first-load budget pass', 'npm run smoke:build --silent')
   run('Security', 'npm audit (high+)', 'npm audit --audit-level=high', 'warn')
 }

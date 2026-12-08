@@ -1,0 +1,53 @@
+{
+  "tool": "Lighthouse 12.6.1 (npx lighthouse@12.6.1)",
+  "ranAt": "2026-12-08T03:55:37.712Z",
+  "target": "production build (next build, next start) on this machine, http://127.0.0.1:3741/",
+  "command": "npx lighthouse@12.6.1 <url> --only-categories=performance,accessibility,best-practices,seo [--preset=desktop]",
+  "runs": {
+    "mobile": {
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "firstContentfulPaint": "0.8 s",
+        "largestContentfulPaint": "2.2 s",
+        "totalBlockingTime": "10 ms",
+        "cumulativeLayoutShift": "0",
+        "speedIndex": "0.8 s"
+      },
+      "auditsBelow90": [
+        "render-blocking-resources",
+        "unused-javascript",
+        "legacy-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    "desktop": {
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "firstContentfulPaint": "0.2 s",
+        "largestContentfulPaint": "0.5 s",
+        "totalBlockingTime": "0 ms",
+        "cumulativeLayoutShift": "0",
+        "speedIndex": "0.2 s"
+      },
+      "auditsBelow90": [
+        "unused-javascript",
+        "legacy-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    }
+  }
+}

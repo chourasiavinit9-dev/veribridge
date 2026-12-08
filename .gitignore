@@ -14,6 +14,7 @@ test-results
 smoke-output/*
 !smoke-output/results.json
 !smoke-output/live-deployment*.json
+!smoke-output/lighthouse-summary.json
 .claude/
 AGENTS.md
 .vitest/
