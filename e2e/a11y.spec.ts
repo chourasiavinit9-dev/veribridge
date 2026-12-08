@@ -53,6 +53,24 @@ const clippedText = (page: Page): Promise<string[]> =>
     })
   })
 
+/** Stops a browser may add on its own; and the position reported once focus has left the page. */
+const EXTRA_BROWSER_STOPS = 5
+const LEFT_PAGE = -1
+
+/** Where the focused element sits in document order, or LEFT_PAGE once focus has moved past the last control. */
+const focusedPosition = (page: Page): Promise<number> =>
+  page.evaluate((leftPage) => {
+    const element = document.activeElement
+    return element && element !== document.body ? [...document.querySelectorAll('*')].indexOf(element) : leftPage
+  }, LEFT_PAGE)
+
+/** Document-order positions of the controls `markFocusable` marked. */
+const controlPositions = (page: Page): Promise<number[]> =>
+  page.evaluate(() => {
+    const all = [...document.querySelectorAll('*')]
+    return [...document.querySelectorAll('[data-order]')].map((element) => all.indexOf(element))
+  })
+
 /**
  * One trip into the page: the focused element's order mark, outline and the first opaque background behind it,
  * and, when asked, the rendered colour and background of every element that holds visible text.
@@ -99,12 +117,19 @@ test.describe('keyboard and focus', () => {
     await page.goto('/')
     const count = await markFocusable(page)
     await expect(page.locator('[tabindex]:not([tabindex="0"]):not([tabindex="-1"])')).toHaveCount(0)
-    const visited: string[] = []
-    for (let step = 0; step < count; step += 1) {
+    const stops: number[] = []
+    // Browsers may add their own stops (newer Chromium makes a scrolling box focusable), so allow a few more.
+    for (let step = 0; step < count + EXTRA_BROWSER_STOPS; step += 1) {
       await page.keyboard.press('Tab')
-      visited.push((await focusedRing(page)).order)
+      const position = await focusedPosition(page)
+      if (position === LEFT_PAGE) break
+      stops.push(position)
     }
-    expect(visited).toEqual(Array.from({ length: count }, (_, index) => String(index)))
+    const controls = await controlPositions(page)
+    expect(stops[0]).toBe(controls[0])
+    expect(stops).toEqual([...stops].sort((a, b) => a - b))
+    expect(new Set(stops).size).toBe(stops.length)
+    expect(controls.filter((position) => !stops.includes(position))).toEqual([])
     expect(await page.locator('[data-order="0"]').textContent()).toBe('Skip to main content')
   })
 
@@ -112,8 +137,9 @@ test.describe('keyboard and focus', () => {
     await page.goto('/')
     const count = await markFocusable(page)
     const weak: string[] = []
-    for (let step = 0; step < count; step += 1) {
+    for (let step = 0; step < count + EXTRA_BROWSER_STOPS; step += 1) {
       await page.keyboard.press('Tab')
+      if ((await focusedPosition(page)) === LEFT_PAGE) break
       const ring = await focusedRing(page)
       const contrast = contrastRatio(ring.colors.ring, ring.colors.behind)
       const visible = ring.outline.style !== 'none' && ring.outline.width >= FOCUS.MIN_WIDTH_PX
