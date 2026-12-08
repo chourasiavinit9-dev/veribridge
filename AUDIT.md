@@ -4,7 +4,7 @@ A strict self-review of commit `4782393` against the six Hack2Skill dimensions, 
 
 ## Baseline counts (8 December 2026)
 
-Every number below is real output from this machine (Node 25.2.1, Chrome via `PW_CHANNEL=chrome`).
+Every number below is real output from this machine (local runtime 25.2.1, above the `engines` minimum of 22.18; Chrome via `PW_CHANNEL=chrome`).
 
 | Measure | Count | Command |
 |---|---|---|

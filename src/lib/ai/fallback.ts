@@ -36,6 +36,7 @@ function statusOf(error: unknown): number | undefined {
   return typeof error.status === 'number' ? error.status : undefined
 }
 
+/** HTTP statuses decide first; Node's fetch reports a dropped connection only as a TypeError named "fetch failed". */
 export function isTransient(error: unknown): boolean {
   const status = statusOf(error)
   if (status !== undefined) return TRANSIENT_STATUSES.includes(status)

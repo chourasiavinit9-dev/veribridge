@@ -11,6 +11,8 @@ Every standard below is enforced by a tool that runs in CI (`.github/workflows/c
 | Functions at most 25 lines (60 in test files), cyclomatic and cognitive complexity at most 10, nesting depth at most 3, at most 4 parameters, files at most 300 lines, lines at most 120 characters | `max-lines-per-function`, `complexity`, `sonarjs/cognitive-complexity`, `max-depth`, `max-params`, `max-lines`, `max-len`; the numbers are in one `LIMITS` object in `eslint.config.mjs` |
 | No unnamed numbers: only 0, 1, -1 and 2 may appear bare; everything else is a named constant | `no-magic-numbers`; reference tables live in `src/lib/data/` (exempt, every table named and sourced); unit-test fixtures are exempt |
 | No nested ternaries, `===` only | `no-nested-ternary`, `eqeqeq` |
+| No type assertions (`as const` allowed) and no non-null `!` | `@typescript-eslint/consistent-type-assertions` (`assertionStyle: 'never'`), `@typescript-eslint/no-non-null-assertion` |
+| No unreachable code, empty blocks, useless `catch` or `return`, constant conditions, self-comparisons or unsafe `finally` | `no-unreachable`, `no-empty`, `no-useless-catch`, `no-useless-return`, `no-constant-condition`, `no-self-compare`, `no-unsafe-finally` |
 | No `any`, no duplicate imports, sorted imports, no `console` outside `tools/` | `@typescript-eslint/no-explicit-any`, `no-duplicate-imports`, `simple-import-sort`, `no-console` |
 | No regexes that can backtrack badly or are hard to read; no commands resolved from `PATH` | `sonarjs/super-linear-regex`, `sonarjs/regex-complexity`, `sonarjs/no-os-command-from-path` |
 | Every `eslint-disable` carries its reason; stale ones fail | `reportUnusedDisableDirectives: 'error'` |
