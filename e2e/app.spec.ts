@@ -146,12 +146,33 @@ test('API: health, adapters and validation errors', async ({ request }) => {
   expect(wrongType.status()).toBe(HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE)
 })
 
-test('security headers include a CSP and no framing', async ({ request }) => {
-  const response = await request.get('/')
-  expect(response.headers()['content-security-policy']).toContain("default-src 'self'")
-  expect(response.headers()['x-frame-options']).toBe('DENY')
-  expect(response.headers()['x-content-type-options']).toBe('nosniff')
-  expect(response.headers()['permissions-policy']).toBe('camera=(), microphone=(self), geolocation=(self)')
+test('pages get a fresh nonce policy with no unsafe source; API routes allow nothing', async ({ request }) => {
+  const page = (await request.get('/')).headers()
+  const policy = page['content-security-policy'] ?? ''
+  expect(policy).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/)
+  expect(policy).not.toContain('unsafe')
+  expect((await request.get('/')).headers()['content-security-policy']).not.toBe(policy)
+  expect(page['x-frame-options']).toBe('DENY')
+  expect(page['x-content-type-options']).toBe('nosniff')
+  expect(page['permissions-policy']).toBe('camera=(), microphone=(self), geolocation=(self)')
+  expect(page['cross-origin-opener-policy']).toBe('same-origin')
+  expect(page['cross-origin-resource-policy']).toBe('same-origin')
+  const api = (await request.get('/api/health')).headers()
+  expect(api['content-security-policy']).toBe("default-src 'none'; frame-ancestors 'none'")
+})
+
+test('the whole flow runs under the nonce policy without a single CSP violation', async ({ page }) => {
+  const violations: string[] = []
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) violations.push(message.text())
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Traffic accident' }).click()
+  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
+  const heading = page.getByRole('heading', { level: 2, name: /emergency signs detected/i })
+  await expect(heading).toBeFocused({ timeout: RESULT_TIMEOUT_MS })
+  await page.getByText(/Glass-box ledger/).click()
+  expect(violations).toEqual([])
 })
 
 test('reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10)', async ({ page }) => {

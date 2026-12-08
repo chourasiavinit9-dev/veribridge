@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import manifest from '@/app/manifest'
@@ -10,6 +10,12 @@ import { HowItWorks } from '@/components/HowItWorks'
 import { SiteHeader } from '@/components/SiteHeader'
 import { Starburst } from '@/components/Starburst'
 import { WaveCard } from '@/components/WaveCard'
+
+// The page waits for a request before rendering (per-request CSP nonce); a unit test has no request to wait for.
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  connection: async () => undefined,
+}))
 
 describe('home page composition', () => {
   it('has one h1 and a one-tap emergency call link for phones', () => {
@@ -44,11 +50,11 @@ describe('home page composition', () => {
     expect(container.querySelectorAll('.wave-bars span').length).toBeGreaterThan(8)
   })
 
-  it('navigation links point at sections that exist on the page', () => {
+  it('navigation links point at sections that exist on the page', async () => {
     const { container } = render(
       <>
         <SiteHeader />
-        <HomePage />
+        {await HomePage()}
       </>,
     )
     const targets = within(screen.getByRole('navigation', { name: 'Page sections' }))
@@ -63,9 +69,7 @@ describe('home page composition', () => {
     const { container } = render(
       <>
         <SiteHeader />
-        <main>
-          <HomePage />
-        </main>
+        <main>{await HomePage()}</main>
       </>,
     )
     expect(await axe(container)).toHaveNoViolations()

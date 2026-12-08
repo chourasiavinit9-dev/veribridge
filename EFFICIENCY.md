@@ -21,7 +21,7 @@ Measured on 8 December 2026, after the second code quality pass, from the produc
 
 | Metric | Value |
 |---|---|
-| Routes | `/` is statically prerendered; four API routes are dynamic |
+| Routes | `/` renders per request so each view gets its own CSP nonce ([SECURITY.md](SECURITY.md#threat-model)); four API routes are dynamic. Measured cost on this machine with `next start`, 200 requests each: time to first byte median 0.60 ms when prerendered (commit `b9dc33b`) and 1.90 ms per request (p90 0.72 and 2.35 ms); HTML 5,451 and 5,538 bytes gzip |
 | Scripts loaded by `/` | 8 files, 681.3 KB raw, **208.3 KB gzip** (includes the React and Next runtime); no client libraries beyond React |
 | All client chunks | 9 files, 209.5 KB gzip; the extra file is the result view |
 | Styles | 1 file, 13.4 KB raw, **3.8 KB gzip**; animations use only `transform` and none run under `prefers-reduced-motion` |

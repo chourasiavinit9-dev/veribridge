@@ -136,21 +136,30 @@ describe('multimodal input', () => {
 })
 
 describe('fetchJson', () => {
-  it('refuses non-https URLs and reports non-OK statuses', async () => {
+  it('refuses non-https URLs and hosts outside the allow-list before sending anything', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
     const { fetchJson } = await import('@/lib/ai/lookup')
     await expect(fetchJson('http://example.com')).rejects.toThrow(/https/)
+    await expect(fetchJson('https://example.com/data')).rejects.toThrow(/example\.com is not allowed/)
+    await expect(fetchJson('https://api.open-meteo.com.evil.test/v1')).rejects.toThrow(/not allowed/)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('reports a non-OK status from an allowed host', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('x', { status: 503 })),
     )
-    await expect(fetchJson('https://example.com')).rejects.toThrow(/503/)
+    const { fetchJson } = await import('@/lib/ai/lookup')
+    await expect(fetchJson('https://earthquake.usgs.gov/feed')).rejects.toThrow(/503/)
   })
 
   it('returns parsed JSON and sends a timeout signal', async () => {
     const fetchMock = vi.fn(async () => new Response('{"a":1}', { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
     const { fetchJson } = await import('@/lib/ai/lookup')
-    expect(await fetchJson('https://example.com/x')).toEqual({ a: 1 })
+    expect(await fetchJson('https://api.open-meteo.com/v1/forecast')).toEqual({ a: 1 })
     const init = callArg(fetchMock, z.object({ signal: z.instanceof(AbortSignal) }), 0, 1)
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
