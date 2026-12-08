@@ -1,9 +1,8 @@
 # VeriBridge
 
-**Live demo:** https://veribridge-five.vercel.app (no login, Gemini key set on the host). When Google's models are overloaded the AI results show as unavailable and the emergency rules still work ([TESTING.md](TESTING.md#live-deployment-checks)).
+In an emergency the information people hold is messy (a pile of prescriptions, a panicked voice note, a blurry photo, a viral forward) while hospitals, disaster authorities and city services need structured, trustworthy input, and that gap costs time when time saves lives. VeriBridge is a Gemini-powered universal bridge that turns **voice, traffic and weather reports, news forwards, photos and messy medical history** into structured data, verifies every claim against deterministic rules and public data, and returns ranked, life-saving actions plus ready-to-file drafts (FHIR, CAP 1.2, Open311), stopping for a human whenever confidence is low.
 
-**Problem:** in a medical emergency, a road accident, a flood or a heat wave, the information people have is messy (a pile of prescriptions, a panicked voice note, a blurry photo, a viral forward) and the systems that can help (hospitals, disaster authorities, city services) need structured, trustworthy input. That gap costs time when time saves lives.
-**Solution:** VeriBridge is a Gemini-powered universal bridge. It takes **text, voice, photos, traffic and weather reports, news forwards and messy medical history**, turns them into structured data, verifies every claim against deterministic rules and public data sources, and returns ranked, life-saving actions plus ready-to-file outputs in the formats those systems use (FHIR, CAP 1.2, Open311). When confidence is low it stops and asks for a human instead of guessing.
+**Live demo:** https://veribridge-five.vercel.app (no login, Gemini key set on the host). When Google's models are overloaded the AI results show as unavailable and the emergency rules still work ([TESTING.md](TESTING.md#live-deployment-checks)).
 
 [![CI](https://github.com/chourasiavinit9-dev/veribridge/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
@@ -14,24 +13,13 @@
 1. **Clinical adapter**: messy medical history, a photo of a prescription or a voice note about symptoms → emergency check, medicine-interaction warnings, air-quality advisory, and a signed FHIR handoff (QR) for the next clinician.
 2. **Civic adapter**: a road accident or traffic report, a flood or heat emergency, or a viral news forward → emergency check, safety advice, weather/quake corroboration or fact-check evidence, and a draft CAP 1.2 alert or Open311 request for the authority to review.
 
-## Every input named in the problem statement
-
-| Input from the problem statement | How VeriBridge accepts it | What turns it into a verified action |
-|---|---|---|
-| **Voice** | Live dictation (Web Speech API, English or Hindi) into the text box, or an attached voice note (OGG/WhatsApp, MP3, WAV, AAC, FLAC) sent to Gemini | Gemini transcribes into `mediaText`; the deterministic emergency rules then run on the transcript, so "my husband has chest pain" spoken aloud triggers 112 |
-| **Traffic** | Road accident or jam reports by text, voice or photo | Accident-with-injury rule → 112 + Good Samaritan guidance (MV Act s.134A); jams → avoid-route advice + Open311 road report |
-| **Weather** | Flood or heat reports, plus the person's location | Open-Meteo daily rain and temperature checked against IMD thresholds (heavy rain ≥ 64.5 mm; heat ≥ 40 °C plains baseline, ≥ 45 °C heat-wave level); corroboration raises CAP certainty |
-| **News** | A pasted or photographed forward | Google Fact Check Tools lookup; a false rating → "do not forward"; no rating → "hold until confirmed" (never treated as true) |
-| **Photos** | JPEG, PNG or WebP up to 4 MB, file type checked from its bytes | Gemini reads prescriptions, strips, screenshots and scenes; visible text goes through the same rules |
-| **Messy medical history** | Free text, prescription photo or voice note | Medicine-interaction table (brand → generic), emergency rules, air quality, signed FHIR bundle |
-
 ## Societal benefit
 
 - **Faster, safer first action**: the emergency number comes first whenever a red flag is present, even if every AI call fails.
 - **Fewer medication harms**: dangerous combinations such as warfarin with aspirin or ibuprofen are flagged for a pharmacist or doctor to confirm.
 - **Less misinformation**: forwards are checked before they spread; "no fact-check found" is never presented as true.
 - **Authorities get usable data**: reports become draft CAP 1.2 alerts and Open311 requests instead of unstructured messages.
-- **Inclusive**: voice and photo input for people who cannot type easily, Hindi dictation, no login, works at 320 px, full keyboard and screen-reader support (WCAG 2.2 AA).
+- **Inclusive**: voice and photo input for people who cannot type easily, Hindi dictation, no login, works at 320 px, full keyboard operation and screen-reader semantics (WCAG 2.2 AA, checked with axe; no manual screen-reader session yet).
 - **Honest under uncertainty**: low confidence routes to a human; nothing is invented when the AI is unavailable.
 
 ## Approach and logic
@@ -82,6 +70,32 @@ Every step is written to a hash-chained **ledger** that the UI shows and the API
 
 Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ARCHITECTURE.md](ARCHITECTURE.md#adding-an-adapter)). The pipeline does not change.
 
+## Every input named in the problem statement
+
+| Input from the problem statement | How VeriBridge accepts it | What turns it into a verified action |
+|---|---|---|
+| **Voice** | Live dictation (Web Speech API, English or Hindi) into the text box, or an attached voice note (OGG/WhatsApp, MP3, WAV, AAC, FLAC) sent to Gemini | Gemini transcribes into `mediaText`; the deterministic emergency rules then run on the transcript, so "my husband has chest pain" spoken aloud triggers 112 |
+| **Traffic** | Road accident or jam reports by text, voice or photo | Accident-with-injury rule → 112 + Good Samaritan guidance (MV Act s.134A); jams → avoid-route advice + Open311 road report |
+| **Weather** | Flood or heat reports, plus the person's location | Open-Meteo daily rain and temperature checked against IMD thresholds (heavy rain ≥ 64.5 mm; heat ≥ 40 °C plains baseline, ≥ 45 °C heat-wave level); corroboration raises CAP certainty |
+| **News** | A pasted or photographed forward | Google Fact Check Tools lookup; a false rating → "do not forward"; no rating → "hold until confirmed" (never treated as true) |
+| **Photos** | JPEG, PNG or WebP up to 4 MB, file type checked from its bytes | Gemini reads prescriptions, strips, screenshots and scenes; visible text goes through the same rules |
+| **Messy medical history** | Free text, prescription photo or voice note | Medicine-interaction table (brand → generic), emergency rules, air quality, signed FHIR bundle |
+
+## Real example for each input type
+
+Real replies from the live site on 8 December 2026 (commit `9cfe4d3`), sent by `node tools/check-live.mts https://veribridge-five.vercel.app smoke-output/live-deployment-final.json`; the full replies, ledger included, are in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json). The text inputs are the app's own example buttons; the photo and voice note are the synthetic files in `samples/`. Signed outputs are listed by name only.
+
+| Input type | What was sent | Status | Actions, in order | Evidence (`kind`, verified?) | Drafts released |
+|---|---|---|---|---|---|
+| Voice | `samples/voice-note.wav`, synthetic speech: "This is a test recording. My father has chest pain and is sweating. He takes Coumadin." | `emergency` (ledger: "On transcribed or photographed text: Emergency rules fired: Chest pain or pressure") | Call 112 now · Show the signed summary to your clinician | none | signed packet, QR |
+| Traffic | "Truck overturned on NH48 near Manesar toll, two bikers injured and bleeding, traffic stuck for 3 km" (with location) | `emergency` | Call 112 now · You can help the injured without fear of legal trouble · Avoid the affected road and use another route · File the prepared Open311 request with your city | Fact check not configured (`fact-check`, no) | Open311 |
+| Weather | "Heavy rain since morning in Velachery, water entering ground floor homes, road under 2 feet of water" (with location) | `act` | Do not walk or drive through flood water · Pass the prepared CAP alert to your district disaster management authority | No heavy rain (0.0 mm max in a day) (`weather`, yes): the real rainfall that day did not corroborate the report, so the CAP certainty stays `Possible` | CAP 1.2 |
+| News | "FORWARDED MANY TIMES: Dam gates will open tonight at 2am!! Whole Sector 9 will flood, evacuate NOW, share with everyone" | `review` (the `credible` gate answered no) | Have a qualified person confirm this before acting on it · Do not forward until an official source confirms it | Fact check not configured (`fact-check`, no) | none (withheld) |
+| Photo | `samples/prescription.png`, a synthetic prescription listing Ecosprin 75 mg and Coumadin 5 mg | `act` | Do not combine warfarin + aspirin until a pharmacist or doctor confirms · Show the signed summary to your clinician | warfarin + aspirin: major (`interaction`, yes) | signed packet, QR |
+| Messy medical history | "papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand Vihar" (with location) | `review` (the `urgent` gate's confidence was 0.65, below 0.7) | Have a qualified person confirm this before acting on it · Do not combine aspirin + ibuprofen until a pharmacist or doctor confirms · Show the signed summary to your clinician | aspirin + ibuprofen: moderate (`interaction`, yes) · Air quality index 154 (Moderate) (`air-quality`, yes) | none (withheld) |
+
+The Fact Check key is not set on the live site, so news claims show as unverified and are held, never treated as true.
+
 ## Assumptions
 
 - India focus: 112, 108, 101, Tele-MANAS 14416; CPCB air-quality and IMD weather thresholds. Emergency rules match English text (Hindi speech is handled through Gemini's transcript only when it is transcribed into words the rules recognise).
@@ -92,9 +106,21 @@ Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ARCHITE
 - CAP and Open311 outputs are drafts. Nothing is transmitted.
 - Inputs, photos and voice notes are not stored; caches are in memory per server instance.
 
+## Evidence by criterion
+
+| Criterion | Evidence | Command |
+|---|---|---|
+| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md): every phrase of the statement → feature → UI control → code → test → live evidence | `node tools/check-live.mts <url>` |
+| Code quality | [CODE_QUALITY.md](CODE_QUALITY.md): every standard with the rule that enforces it and measured numbers | `npm run lint`, `npm run check:unused` |
+| Testing | [TESTING.md](TESTING.md): 253 unit and 44 E2E tests, 100% coverage of `src` (enforced), mutation check; real output in [test-results.txt](test-results.txt) | `npm run test:coverage`, `npm run test:e2e`, `npm run check:mutations` |
+| Security | [SECURITY.md](SECURITY.md): threat model with code and test per attack; nonce CSP | `npm audit --audit-level=high` |
+| Efficiency | [EFFICIENCY.md](EFFICIENCY.md): model calls, caching, bundle, live latency and tokens | `npm run build` |
+| Accessibility | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA work and axe coverage | `npm run test:e2e` |
+| Everything at once | [SCORECARD.md](SCORECARD.md) | `npm run score` |
+
 ## Not verified here (read before judging)
 
-Live checks on the deployed app, 7 and 8 December 2026, most recently on commit `9cfe4d3` ([TESTING.md](TESTING.md#live-deployment-checks)): the traffic accident example, a medicine list, a synthetic prescription photo and a synthetic voice note all produced verified plans through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). During one 12-minute window on 7 December, Google answered HTTP 503 for both extraction models; the app then returned the emergency floor or the "call 112" safety net, as designed.
+Live checks on the deployed app, 7 and 8 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): one input of each of the six types produced a plan through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). During one 12-minute window on 7 December, Google answered HTTP 503 for both extraction models; the app then returned the emergency floor or the "call 112" safety net, as designed.
 
 **Not verified:** real handwriting, noisy or non-English voice notes, a manual screen-reader session, and the browser buttons on the live site (the live checks sent the same JSON through the API).
 Not implemented: live video, live translation of the output, Google Maps routing, a full offline PWA, GRAP restrictions, openFDA label lookups.
@@ -120,7 +146,7 @@ npm run dev                    # http://localhost:3000
 | `npm run check:mutations` | Breaks 12 safety rules one at a time; every break must fail a test |
 | `npm run format` / `npm run format:check` | Prettier: format the code, or fail if it is not formatted |
 | `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |
-| `node tools/check-live.mts <url>` | Sends the four sample inputs to a deployment and saves the replies |
+| `node tools/check-live.mts <url> [file]` | Sends one input of each of the six types to a deployment and saves the replies |
 | `npm run score` | Hack2Skill pre-submit gate |
 
 **No-login demo path:** open the app and press one of the four example buttons (messy medical history, viral news forward, traffic accident, weather emergency), or attach a photo or voice note.

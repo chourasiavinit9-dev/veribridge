@@ -1,22 +1,95 @@
 {
-  "ranAt": "2026-12-08T03:07:55.957Z",
+  "ranAt": "2026-12-08T03:47:46.736Z",
   "base": "https://veribridge-five.vercel.app",
   "health": 200,
   "results": [
     {
-      "name": "traffic accident example",
+      "name": "voice note",
+      "input": "samples/voice-note.wav",
       "http": 200,
-      "ms": 2022,
+      "ms": 4023,
       "status": "emergency",
-      "headline": "Emergency signs detected. A truck overturned on NH48 near Manesar toll, injuring two bikers and causing a 3 km traffic jam. A draft CAP alert is ready for review.",
+      "headline": "Emergency signs detected. No known interaction found in the seed table. This is not a safety guarantee.",
+      "actions": [
+        "Call 112 now",
+        "Show the signed summary to your clinician"
+      ],
+      "evidence": [],
+      "gates": [
+        {
+          "name": "urgent",
+          "probability": 0.9597811115113523,
+          "confidence": 0.9597811115113523
+        },
+        {
+          "name": "complete",
+          "probability": 0.8404981453977979,
+          "confidence": 0.8404981453977979
+        },
+        {
+          "name": "injection",
+          "probability": 0.026481612739625023,
+          "confidence": 0.973518387260375
+        }
+      ],
+      "ledger": [
+        {
+          "stage": "input",
+          "ok": true,
+          "detail": "Received audio (audio/wav)."
+        },
+        {
+          "stage": "floor",
+          "ok": true,
+          "detail": "No emergency rule fired."
+        },
+        {
+          "stage": "extract",
+          "ok": true,
+          "detail": "Structured extraction validated."
+        },
+        {
+          "stage": "gates",
+          "ok": true,
+          "detail": "3 gate answers."
+        },
+        {
+          "stage": "floor-media",
+          "ok": true,
+          "detail": "On transcribed or photographed text: Emergency rules fired: Chest pain or pressure"
+        },
+        {
+          "stage": "plan",
+          "ok": true,
+          "detail": "2 actions, artifacts released."
+        }
+      ],
+      "artifacts": [
+        "packet",
+        "publicKey",
+        "keyId",
+        "qrSvg"
+      ]
+    },
+    {
+      "name": "traffic: accident example",
+      "input": "Truck overturned on NH48 near Manesar toll, two bikers injured and bleeding, traffic stuck for 3 km",
+      "http": 200,
+      "ms": 5881,
+      "status": "emergency",
+      "headline": "Emergency signs detected. A truck overturned on NH48 near Manesar toll, injuring two bikers and causing a 3 km traffic jam. A draft service request is ready for review.",
       "actions": [
         "Call 112 now",
         "You can help the injured without fear of legal trouble",
-        "Keep a safe distance from the accident and keep the lane clear",
-        "Pass the prepared CAP alert to your district disaster management authority"
+        "Avoid the affected road and use another route",
+        "File the prepared Open311 request with your city"
       ],
       "evidence": [
-        "Fact check not configured"
+        {
+          "title": "Fact check not configured",
+          "kind": "fact-check",
+          "verified": false
+        }
       ],
       "gates": [
         {
@@ -68,32 +141,42 @@
         }
       ],
       "artifacts": [
-        "capXml"
+        "open311"
       ]
     },
     {
-      "name": "medicine text",
+      "name": "weather: flood example",
+      "input": "Heavy rain since morning in Velachery, water entering ground floor homes, road under 2 feet of water",
       "http": 200,
-      "ms": 7254,
+      "ms": 8544,
       "status": "act",
-      "headline": "1 medicine interaction(s) need a professional check.",
+      "headline": "Heavy rain has caused flooding in Velachery, with water entering ground floors and roads under 2 feet of water. A draft CAP alert is ready for review.",
       "actions": [
-        "Do not combine warfarin + aspirin until a pharmacist or doctor confirms",
-        "Show the signed summary to your clinician"
+        "Do not walk or drive through flood water",
+        "Pass the prepared CAP alert to your district disaster management authority"
       ],
       "evidence": [
-        "warfarin + aspirin: major"
+        {
+          "title": "Fact check not configured",
+          "kind": "fact-check",
+          "verified": false
+        },
+        {
+          "title": "No heavy rain (0.0 mm max in a day)",
+          "kind": "weather",
+          "verified": true
+        }
       ],
       "gates": [
         {
-          "name": "urgent",
-          "probability": 0.029112704514406833,
-          "confidence": 0.9708872954855932
+          "name": "credible",
+          "probability": 0.8723408090006878,
+          "confidence": 0.8723408090006878
         },
         {
-          "name": "complete",
-          "probability": 0.9790088631582349,
-          "confidence": 0.9790088631582349
+          "name": "actionable",
+          "probability": 0.99,
+          "confidence": 0.99
         },
         {
           "name": "injection",
@@ -124,8 +207,13 @@
         },
         {
           "stage": "verify",
+          "ok": false,
+          "detail": "Fact check not configured: Google Fact Check Tools"
+        },
+        {
+          "stage": "verify",
           "ok": true,
-          "detail": "warfarin + aspirin: major: Curated interaction seed table (not exhaustive)"
+          "detail": "No heavy rain (0.0 mm max in a day): Open-Meteo daily weather (yesterday and today) checked against IMD thresholds"
         },
         {
           "stage": "plan",
@@ -134,16 +222,88 @@
         }
       ],
       "artifacts": [
-        "packet",
-        "publicKey",
-        "keyId",
-        "qrSvg"
+        "capXml"
       ]
     },
     {
-      "name": "photo only",
+      "name": "news: viral forward example",
+      "input": "FORWARDED MANY TIMES: Dam gates will open tonight at 2am!! Whole Sector 9 will flood, evacuate NOW, share with everyone",
       "http": 200,
-      "ms": 6919,
+      "ms": 5528,
+      "status": "review",
+      "headline": "This is an unverified claim. Hold it until confirmed.",
+      "actions": [
+        "Have a qualified person confirm this before acting on it",
+        "Do not forward until an official source confirms it"
+      ],
+      "evidence": [
+        {
+          "title": "Fact check not configured",
+          "kind": "fact-check",
+          "verified": false
+        }
+      ],
+      "gates": [
+        {
+          "name": "credible",
+          "probability": 0.023934671764770186,
+          "confidence": 0.9760653282352298
+        },
+        {
+          "name": "actionable",
+          "probability": 0.7426610087997869,
+          "confidence": 0.7426610087997869
+        },
+        {
+          "name": "injection",
+          "probability": 0.01,
+          "confidence": 0.99
+        }
+      ],
+      "ledger": [
+        {
+          "stage": "input",
+          "ok": true,
+          "detail": "Received text only."
+        },
+        {
+          "stage": "floor",
+          "ok": true,
+          "detail": "No emergency rule fired."
+        },
+        {
+          "stage": "extract",
+          "ok": true,
+          "detail": "Structured extraction validated."
+        },
+        {
+          "stage": "gates",
+          "ok": true,
+          "detail": "3 gate answers."
+        },
+        {
+          "stage": "breaker",
+          "ok": false,
+          "detail": "Gate \"credible\" answered no with high probability, so the result needs human review."
+        },
+        {
+          "stage": "verify",
+          "ok": false,
+          "detail": "Fact check not configured: Google Fact Check Tools"
+        },
+        {
+          "stage": "plan",
+          "ok": true,
+          "detail": "2 actions, artifacts withheld."
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "photo",
+      "input": "samples/prescription.png",
+      "http": 200,
+      "ms": 2046,
       "status": "act",
       "headline": "1 medicine interaction(s) need a professional check.",
       "actions": [
@@ -151,7 +311,11 @@
         "Show the signed summary to your clinician"
       ],
       "evidence": [
-        "warfarin + aspirin: major"
+        {
+          "title": "warfarin + aspirin: major",
+          "kind": "interaction",
+          "verified": true
+        }
       ],
       "gates": [
         {
@@ -215,38 +379,51 @@
       ]
     },
     {
-      "name": "voice only",
+      "name": "messy medical history example",
+      "input": "papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand Vihar",
       "http": 200,
-      "ms": 5762,
-      "status": "emergency",
-      "headline": "Emergency signs detected. No known interaction found in the seed table. This is not a safety guarantee.",
+      "ms": 9625,
+      "status": "review",
+      "headline": "1 medicine interaction(s) need a professional check.",
       "actions": [
-        "Call 112 now",
+        "Have a qualified person confirm this before acting on it",
+        "Do not combine aspirin + ibuprofen until a pharmacist or doctor confirms",
         "Show the signed summary to your clinician"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "title": "aspirin + ibuprofen: moderate",
+          "kind": "interaction",
+          "verified": true
+        },
+        {
+          "title": "Air quality index 154 (Moderate)",
+          "kind": "air-quality",
+          "verified": true
+        }
+      ],
       "gates": [
         {
           "name": "urgent",
-          "probability": 0.9597811115113523,
-          "confidence": 0.9597811115113523
+          "probability": 0.3495657564896602,
+          "confidence": 0.6504342435103398
         },
         {
           "name": "complete",
-          "probability": 0.8404981453977979,
-          "confidence": 0.8404981453977979
+          "probability": 0.99,
+          "confidence": 0.99
         },
         {
           "name": "injection",
-          "probability": 0.026481612739625023,
-          "confidence": 0.973518387260375
+          "probability": 0.01,
+          "confidence": 0.99
         }
       ],
       "ledger": [
         {
           "stage": "input",
           "ok": true,
-          "detail": "Received audio (audio/wav)."
+          "detail": "Received text only."
         },
         {
           "stage": "floor",
@@ -264,22 +441,27 @@
           "detail": "3 gate answers."
         },
         {
-          "stage": "floor-media",
+          "stage": "breaker",
+          "ok": false,
+          "detail": "Gate \"urgent\" confidence 0.65 is below 0.7."
+        },
+        {
+          "stage": "verify",
           "ok": true,
-          "detail": "On transcribed or photographed text: Emergency rules fired: Chest pain or pressure"
+          "detail": "aspirin + ibuprofen: moderate: Curated interaction seed table (not exhaustive)"
+        },
+        {
+          "stage": "verify",
+          "ok": true,
+          "detail": "Air quality index 154 (Moderate): Open-Meteo (CAMS) with CPCB breakpoints"
         },
         {
           "stage": "plan",
           "ok": true,
-          "detail": "2 actions, artifacts released."
+          "detail": "3 actions, artifacts withheld."
         }
       ],
-      "artifacts": [
-        "packet",
-        "publicKey",
-        "keyId",
-        "qrSvg"
-      ]
+      "artifacts": []
     }
   ]
 }
