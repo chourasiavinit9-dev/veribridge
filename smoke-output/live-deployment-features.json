@@ -1,0 +1,56 @@
+{
+  "ranAt": "2026-12-08T04:53:46.268Z",
+  "base": "https://veribridge-five.vercel.app",
+  "results": [
+    {
+      "name": "home page: accessibility and CSP",
+      "ok": true,
+      "detail": "no axe violations (WCAG 2.2 AA and best-practice), no CSP issues"
+    },
+    {
+      "name": "example buttons",
+      "ok": true,
+      "detail": "4 example buttons fill the text (and location where the example has one)"
+    },
+    {
+      "name": "traffic example",
+      "ok": true,
+      "detail": "emergency, \"Call 112 now\", focus on the result heading, ledger shows the rule"
+    },
+    {
+      "name": "photo input",
+      "ok": true,
+      "detail": "photo previewed with alt text; both medicines read; interaction warning and signed QR shown"
+    },
+    {
+      "name": "voice note input",
+      "ok": true,
+      "detail": "voice note transcribed; the chest-pain rule fired on the transcript; emergency"
+    },
+    {
+      "name": "location allowed",
+      "ok": true,
+      "detail": "allowed: coordinates filled (28.6139, 77.209)"
+    },
+    {
+      "name": "location refused",
+      "ok": true,
+      "detail": "refused: the message says how to allow location; coordinates stay empty"
+    },
+    {
+      "name": "keyboard and dictation",
+      "ok": true,
+      "detail": "skip link is the first stop and moves focus to main; dictation button offered in Chrome"
+    },
+    {
+      "name": "signed packet verification",
+      "ok": true,
+      "detail": "a signed packet from a live plan verifies; the same packet with two characters changed does not"
+    },
+    {
+      "name": "input validation",
+      "ok": true,
+      "detail": "empty input 400, wrong content type 415, disguised file 400"
+    }
+  ]
+}

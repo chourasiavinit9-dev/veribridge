@@ -22,7 +22,7 @@ Measured on 8 December 2026 from the production build (`npm run build`, Next 16.
 | Metric | Value |
 |---|---|
 | Routes | `/` renders per request so each view gets its own CSP nonce ([SECURITY.md](SECURITY.md#threat-model)); four API routes are dynamic. Measured cost on this machine with `next start`, 200 requests each: time to first byte median 0.60 ms when prerendered (commit `b9dc33b`) and 1.90 ms per request (p90 0.72 and 2.35 ms); HTML 5,451 and 5,538 bytes gzip |
-| Scripts loaded by `/` | 8 files, 681.3 KB raw, **208.3 KB gzip** (includes the React and Next runtime); no client libraries beyond React. **Budget 220 KB gzip, enforced** by `npm run smoke:build` in CI and in the gate, which fails the build above it |
+| Scripts loaded by `/` | 8 files, 681.9 KB raw, **208.6 KB gzip** (includes the React and Next runtime); no client libraries beyond React. **Budget 220 KB gzip, enforced** by `npm run smoke:build` in CI and in the gate, which fails the build above it |
 | All client chunks | 9 files, 209.5 KB gzip; the extra file is the result view |
 | Styles | 1 file, 13.2 KB raw, **3.8 KB gzip** (budget 5 KB, enforced the same way); animations use only `transform` and none run under `prefers-reduced-motion` |
 | HTML of `/` | 5.3 KB gzip |
@@ -51,6 +51,6 @@ From the app's `ai_call` log lines on the Vercel deployment, 7 December 2026 14:
 | Prescription photo | 1,515 ms, 1,412 tokens | 324 ms, 1,445 tokens | 2,826 ms |
 | Voice note (about 6 s of speech) | 1,359 ms, 422 tokens | 256 ms, 574 tokens | 4,866 ms |
 
-The six-input run on 8 December 2026 (commit `9cfe4d3`, whole request as seen by the client, [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json)): voice note 4,023 ms, traffic 5,881 ms, flood 8,544 ms (includes the Open-Meteo lookup), news 5,528 ms, photo 2,046 ms, messy medical history 9,625 ms (includes the air-quality lookup). Per-call tokens were not collected for that run.
+The six-input runs on 8 December 2026 (commit `b2b8267`, whole request as seen by the client, [TESTING.md](TESTING.md#live-deployment-checks)): a new input took 4.0 to 6.2 s (the voice note 9.3 s on its retry after a Google rate limit), and the same six inputs a few minutes later took 0.35 to 2.5 s, because the per-instance cache answered them without a model call (the flood report still made its fresh weather lookup). Per-call tokens for these runs: gates 377 to 408 tokens, the photo extraction 1,418 tokens.
 
 A second fresh run on commit `de9f700` at 14:54 UTC gave extraction 1.4 to 5.8 s and gates 0.19 to 0.41 s; tokens were 269 to 277 for text, 1,412 for the photo and 422 for the voice note. The gates finish well before extraction, so the parallel design hides their cost. A repeat of the same input on the same instance was answered without a model call (for example 440 ms for the traffic text at 14:33 UTC). Cost per request is not given here because it depends on current published pricing; the token counts above are what to multiply.

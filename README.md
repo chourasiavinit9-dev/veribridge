@@ -85,18 +85,18 @@ Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ARCHITE
 
 ## Real example for each input type
 
-Real replies from the live site on 8 December 2026 (commit `9cfe4d3`), sent by `node tools/check-live.mts https://veribridge-five.vercel.app smoke-output/live-deployment-final.json`; the full replies, ledger included, are in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json). The text inputs are the app's own example buttons; the photo and voice note are the synthetic files in `samples/`. Signed outputs are listed by name only.
+Real replies from the live site on 8 December 2026 (commit `b2b8267`), sent by `node tools/check-live.mts https://veribridge-five.vercel.app smoke-output/live-deployment-final.json`; the full replies, ledger included, are in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json). The text inputs are the app's own example buttons; the photo and voice note are the synthetic files in `samples/`. Signed outputs are listed by name only. The same features were also driven in a real browser on the live site (`node tools/check-live-ui.mts`, 10 of 10 checks passed, [smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json)).
 
 | Input type | What was sent | Status | Actions, in order | Evidence (`kind`, verified?) | Drafts released |
 |---|---|---|---|---|---|
 | Voice | `samples/voice-note.wav`, synthetic speech: "This is a test recording. My father has chest pain and is sweating. He takes Coumadin." | `emergency` (ledger: "On transcribed or photographed text: Emergency rules fired: Chest pain or pressure") | Call 112 now · Show the signed summary to your clinician | none | signed packet, QR |
-| Traffic | "Truck overturned on NH48 near Manesar toll, two bikers injured and bleeding, traffic stuck for 3 km" (with location) | `emergency` | Call 112 now · You can help the injured without fear of legal trouble · Avoid the affected road and use another route · File the prepared Open311 request with your city | Fact check not configured (`fact-check`, no) | Open311 |
+| Traffic | "Truck overturned on NH48 near Manesar toll, two bikers injured and bleeding, traffic stuck for 3 km" (with location) | `emergency` (ledger: "Emergency rules fired: Road accident with injured people") | Call 112 now · You can help the injured without fear of legal trouble · Keep a safe distance from the accident and keep the lane clear · Pass the prepared CAP alert to your district disaster management authority | Fact check not configured (`fact-check`, no) | CAP 1.2 |
 | Weather | "Heavy rain since morning in Velachery, water entering ground floor homes, road under 2 feet of water" (with location) | `act` | Do not walk or drive through flood water · Pass the prepared CAP alert to your district disaster management authority | No heavy rain (0.0 mm max in a day) (`weather`, yes): the real rainfall that day did not corroborate the report, so the CAP certainty stays `Possible` | CAP 1.2 |
 | News | "FORWARDED MANY TIMES: Dam gates will open tonight at 2am!! Whole Sector 9 will flood, evacuate NOW, share with everyone" | `review` (the `credible` gate answered no) | Have a qualified person confirm this before acting on it · Do not forward until an official source confirms it | Fact check not configured (`fact-check`, no) | none (withheld) |
 | Photo | `samples/prescription.png`, a synthetic prescription listing Ecosprin 75 mg and Coumadin 5 mg | `act` | Do not combine warfarin + aspirin until a pharmacist or doctor confirms · Show the signed summary to your clinician | warfarin + aspirin: major (`interaction`, yes) | signed packet, QR |
-| Messy medical history | "papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand Vihar" (with location) | `review` (the `urgent` gate's confidence was 0.65, below 0.7) | Have a qualified person confirm this before acting on it · Do not combine aspirin + ibuprofen until a pharmacist or doctor confirms · Show the signed summary to your clinician | aspirin + ibuprofen: moderate (`interaction`, yes) · Air quality index 154 (Moderate) (`air-quality`, yes) | none (withheld) |
+| Messy medical history | "papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand Vihar" (with location) | `review` (the `urgent` gate's confidence was 0.65, below 0.7) | Have a qualified person confirm this before acting on it · Do not combine aspirin + ibuprofen until a pharmacist or doctor confirms · Show the signed summary to your clinician | aspirin + ibuprofen: moderate (`interaction`, yes) · Air quality index 135 (Moderate) (`air-quality`, yes) | none (withheld) |
 
-The Fact Check key is not set on the live site, so news claims show as unverified and are held, never treated as true.
+The Fact Check key is not set on the live site, so news claims show as unverified and are held, never treated as true. Gemini's reading can differ between runs: on commit `9cfe4d3` the same traffic text was read as a jam and produced an Open311 request instead of a CAP alert. The emergency rule fired both times, because it does not depend on the model.
 
 ## Assumptions
 
@@ -124,7 +124,7 @@ The Fact Check key is not set on the live site, so news claims show as unverifie
 
 Live checks on the deployed app, 7 and 8 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): one input of each of the six types produced a plan through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). During one 12-minute window on 7 December, Google answered HTTP 503 for both extraction models; the app then returned the emergency floor or the "call 112" safety net, as designed.
 
-**Not verified:** real handwriting, noisy or non-English voice notes, a manual screen-reader session, and the browser buttons on the live site (the live checks sent the same JSON through the API).
+**Not verified:** real handwriting, noisy or non-English voice notes, live dictation with a real microphone, a real phone's GPS (the live browser check used Chrome's location emulation), and a manual screen-reader session.
 Not implemented: live video, live translation of the output, Google Maps routing, a full offline PWA, GRAP restrictions, openFDA label lookups.
 
 ## Setup
@@ -151,6 +151,7 @@ npm run dev                    # http://localhost:3000
 | `npm run format` / `npm run format:check` | Prettier: format the code, or fail if it is not formatted |
 | `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |
 | `node tools/check-live.mts <url> [file]` | Sends one input of each of the six types to a deployment and saves the replies |
+| `node tools/check-live-ui.mts <url> [file]` | Checks every visible feature of a deployment in a real browser |
 | `npm run score` | Hack2Skill pre-submit gate |
 
 **No-login demo path:** open the app and press one of the four example buttons (messy medical history, viral news forward, traffic accident, weather emergency), or attach a photo or voice note.

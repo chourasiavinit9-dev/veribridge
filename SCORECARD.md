@@ -6,7 +6,7 @@ Where to find the proof for each judged criterion, then the history of the self-
 
 | Criterion | Proof | Command |
 |---|---|---|
-| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) (requirement and input-type matrices), [README.md](README.md) decision table, live checks in [TESTING.md](TESTING.md#live-deployment-checks) | `node tools/check-live.mts <url>` |
+| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) (requirement and input-type matrices), [README.md](README.md) decision table, live checks in [TESTING.md](TESTING.md#live-deployment-checks) | `node tools/check-live.mts <url>`, `node tools/check-live-ui.mts <url>` |
 | Security | [SECURITY.md](SECURITY.md) (assets, actors, attack, code, test); `src/proxy.ts` and `src/lib/http/csp.ts` (nonce CSP); `src/lib/http/secureRoute.ts`; `src/lib/ai/lookup.ts` (allow-listed hosts); `tests/security.test.ts`, `tests/routes.test.ts` | `npm audit --audit-level=high` |
 | Code quality | [CODE_QUALITY.md](CODE_QUALITY.md) (rules and measured numbers); `eslint.config.mjs`; `.prettierrc.json`; `knip.json`; `tools/check-exports.mts`, `tools/check-css.mts`, `tools/check-links.mts` | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run check:unused`, `npm run check:exports`, `npm run check:links` |
 | Testing | [TESTING.md](TESTING.md); `tests/` (268 tests, 100% coverage of `src`), `e2e/` (66 tests, local Gemini mock); `npm run check:mutations` (12 of 12 broken rules caught); `tools/smoke-build.mts`; `.github/workflows/ci.yml` | `npm run test:coverage`, `npm run test:e2e`, `npm run smoke:build` |
@@ -121,7 +121,7 @@ Baseline written before any change at commit `4782393`, with real counts and the
 | Broken safety rules caught by a test | not measured | 12 of 12 | `npm run check:mutations` |
 | CSP | `'unsafe-inline'` for scripts and styles | per-request nonce, no `'unsafe-*'`; zero CSP issues in a full browser flow | `tests/security.test.ts`, `e2e/app.spec.ts` |
 | Lighthouse (mobile; desktop) | not measured | 99/100/100/100; 100/100/100/100 | [smoke-output/lighthouse-summary.json](smoke-output/lighthouse-summary.json) |
-| First-load JS budget | none | 208.3 KB of 220 KB, enforced | `npm run smoke:build` |
+| First-load JS budget | none | 208.6 KB of 220 KB, enforced | `npm run smoke:build` |
 | Secrets in the working tree and full history | 0 | 0 | `git log -p --all \| grep -cE <pattern>` for `AIza`, `AQ.`, `sk-`, private keys; `.env` files never committed |
 
 Commits: `a9fa0d3` audit, `60de061` lint rules, `17b8f18` dead code and checks, `4df1816` coverage, `b9dc33b` mutation check and voice E2E, `8a13421` security, `9ab9504` alignment, `8bfd98c` efficiency, `35d6d76` accessibility, then the docs commit that removed `AUDIT.md` after merging it here.

@@ -13,4 +13,5 @@ Every file is typed TypeScript (`.mts`), run directly by Node 22.18 or later, an
 | `smoke-build.mts` | Starts the production build, checks the key routes with AI unconfigured, and enforces the first-load budget (220 KB JS, 5 KB CSS, gzip) | `npm run smoke:build` (after `npm run build`) |
 | `smoke-live.mts` and `ts-hooks.mts` | Calls the real Gemini API through the app's own extractor and decider | `npm run smoke:live` (needs a key in `.env.local`) |
 | `check-live.mts` | Sends one input of each type the problem statement names (voice, traffic, weather, news, photo, messy medical history) to a deployment and saves the replies | `node tools/check-live.mts https://your-deployment [output.json]` |
+| `check-live-ui.mts` | Drives a deployment in a real browser (installed Chrome) and checks every visible feature: accessibility and CSP, examples, photo, voice note, location, keyboard, packet verification and input validation | `node tools/check-live-ui.mts https://your-deployment [output.json]` |
 | `make-samples.mts` | Regenerates the synthetic photo and voice note in `samples/` (macOS) | `node tools/make-samples.mts` |

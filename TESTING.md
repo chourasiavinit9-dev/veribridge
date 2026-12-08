@@ -74,7 +74,13 @@ Statements 100% (958/958), branches 100% (451/451), functions 100% (320/320), li
 
 Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node tools/check-live.mts https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
 
-**Final deployment, 2026-12-08 03:47 UTC, commit `9cfe4d3`**: one input of each type the problem statement names, sent by `node tools/check-live.mts https://veribridge-five.vercel.app smoke-output/live-deployment-final.json`. Voice note `emergency` in 4,023 ms (the chest-pain rule fired on the transcript), traffic accident `emergency` in 5,881 ms, flood report `act` in 8,544 ms (real rainfall did not corroborate it), news forward `review` in 5,528 ms, photo `act` in 2,046 ms, messy medical history `review` in 9,625 ms (the `urgent` gate's confidence was 0.65); every reply had three gate answers. Saved: [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json); summarised in the [README](README.md#real-example-for-each-input-type).
+**Final deployment, 2026-12-08, commit `b2b8267`** (nonce CSP, COOP and CORP live; headers checked with `curl`).
+
+- Six inputs, first run at 04:51 UTC, nothing cached: traffic `emergency` in 4,505 ms, flood `act` in 4,856 ms, news `review` in 3,976 ms, photo `act` in 6,190 ms, messy medical history `review` in 5,086 ms. The voice note came back `degraded` with the "call 112" safety net: Google answered HTTP 429 (rate limit) for both extraction models and the gates, as the `ai_model_failed` log line shows (model and status only). Retried alone at 04:52: `emergency` in 9,269 ms, the chest-pain rule firing on the transcript.
+- Six inputs again at 04:54, mostly answered from the per-instance cache: voice 1,347 ms, traffic 382 ms, flood 2,515 ms (a fresh Open-Meteo lookup), news 352 ms, photo 617 ms, messy medical history 720 ms; every reply had three gate answers. Saved: [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json); summarised in the [README](README.md#real-example-for-each-input-type).
+- Real browser on the live site (`node tools/check-live-ui.mts https://veribridge-five.vercel.app`, installed Chrome): 10 of 10 checks passed. Home page with zero axe violations (WCAG 2.2 AA and best-practice) and zero CSP issues; the four example buttons; the traffic example to an emergency with focus on the result and the rule in the ledger; a photo alone (alt text, both medicines read, interaction warning, signed QR); a voice note alone (emergency from the transcript); "Use my location" allowed (coordinates filled) and refused (how to allow it); the skip link and the dictation button; a signed packet from a live plan verifying and a tampered copy failing; and 400, 415 and disguised-file rejections. Saved: [smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json).
+
+**Earlier run on commit `9cfe4d3`, 03:47 UTC**: the six inputs in 2,046 to 9,625 ms; the traffic text was read as a jam then (Open311 draft) and as an accident on `b2b8267` (CAP draft), with the emergency rule firing both times. Its JSON file was replaced by the run above.
 
 **Earlier run on the same deployment, 03:07 UTC**: traffic accident `emergency` in 2,022 ms, medicine text `act` in 7,254 ms, photo `act` in 6,919 ms, voice note `emergency` in 5,762 ms; the evidence came back with `kind: "interaction"`. Its JSON file was replaced by the run above.
 
@@ -106,7 +112,7 @@ A packet from that deployment was then checked with `POST /api/packet/verify`: `
 
 **Recovery, 14:33 UTC, commit `1c40c47`:** all four cases succeeded again (`emergency`, `act`, `act`, `emergency`, three gate answers each). Only the medicine text made a new extraction call (4,028 ms, 269 tokens); the others were answered from the per-instance cache filled by the previous attempt.
 
-The browser buttons were not clicked on the live site; the checks used the same JSON the buttons send. `npm run smoke:live` (local, with the app's own extractor and decider) was not re-run after the scripts moved to `tools/smoke-live.mts`; it calls the real Gemini API, so it is run by hand, never in CI.
+`npm run smoke:live` (local, with the app's own extractor and decider) was not re-run after the scripts moved to `tools/smoke-live.mts`; it calls the real Gemini API, so it is run by hand, never in CI.
 
 ## What is NOT covered
 
