@@ -49,7 +49,9 @@ Statements 100% (849/849), branches 98.78% (407/412), functions 100% (292/292), 
 
 Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node tools/check-live.mts https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
 
-**Final deployment, 2026-12-07 18:43 UTC, commit `02d763a`** (after the code quality pass): traffic accident `emergency` in 1,781 ms, medicine text `act` in 1,715 ms, photo `act` in 5,980 ms, voice note `emergency` in 4,283 ms, each with three gate answers. Saved: [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json).
+**Final deployment, 2026-12-08 03:07 UTC, commit `9cfe4d3`** (after the second code quality pass): traffic accident `emergency` in 2,022 ms, medicine text `act` in 7,254 ms, photo `act` in 6,919 ms, voice note `emergency` in 5,762 ms, each with three gate answers; the warfarin + aspirin evidence came back with `kind: "interaction"`. Saved: [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json).
+
+**Previous deployment, 2026-12-07 18:43 UTC, commit `02d763a`** (after the first code quality pass): traffic accident `emergency` in 1,781 ms, medicine text `act` in 1,715 ms, photo `act` in 5,980 ms, voice note `emergency` in 4,283 ms, each with three gate answers. Its JSON file was replaced by the run above.
 
 **Run with per-call numbers, 7 December 2026 14:54 UTC, commit `de9f700`** (fresh deployment, so an empty cache; no fallback was needed). Saved: [smoke-output/live-deployment.json](smoke-output/live-deployment.json).
 

@@ -94,7 +94,7 @@ Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ARCHITE
 
 ## Not verified here (read before judging)
 
-Live checks on the deployed app, 7 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): the traffic accident example, a medicine list, a synthetic prescription photo and a synthetic voice note all produced verified plans through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). For about 12 minutes afterwards Google answered HTTP 503 for both extraction models; the app then returned the emergency floor or the "call 112" safety net, as designed.
+Live checks on the deployed app, 7 and 8 December 2026, most recently on commit `9cfe4d3` ([TESTING.md](TESTING.md#live-deployment-checks)): the traffic accident example, a medicine list, a synthetic prescription photo and a synthetic voice note all produced verified plans through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). During one 12-minute window on 7 December, Google answered HTTP 503 for both extraction models; the app then returned the emergency floor or the "call 112" safety net, as designed.
 
 **Not verified:** real handwriting, noisy or non-English voice notes, a manual screen-reader session, and the browser buttons on the live site (the live checks sent the same JSON through the API).
 Not implemented: live video, live translation of the output, Google Maps routing, a full offline PWA, GRAP restrictions, openFDA label lookups.
