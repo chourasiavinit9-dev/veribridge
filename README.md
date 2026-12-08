@@ -74,18 +74,31 @@ Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ARCHITE
 
 ## Every input named in the problem statement
 
-| Input from the problem statement | How VeriBridge accepts it | What turns it into a verified action |
+| Input from the problem statement | How VeriBridge accepts it | What turns it into a verified action | Code · tests |
+|---|---|---|---|
+| **Voice** | Live dictation (Web Speech API, English or Hindi) into the text box, or an attached voice note (OGG/WhatsApp, MP3, WAV, AAC, FLAC) sent to Gemini | Gemini transcribes into `mediaText`; the deterministic emergency rules then run on the transcript, so "my husband has chest pain" spoken aloud triggers 112 | `VoiceDictation.tsx`, `AttachmentField.tsx`, `core/media.ts`, `core/pipeline.ts` (`mediaFloor`) · `tests/ui.test.tsx`, `tests/multimodal.test.ts`, `e2e/app.spec.ts` (voice note alone) |
+| **Traffic** | Road accident or jam reports by text, voice or photo | Accident-with-injury rule → 112 + Good Samaritan guidance (MV Act s.134A); jams → avoid-route advice + Open311 road report | `adapters/civic/rules.ts`, `plan.ts` · `tests/traffic-weather.test.ts`, `e2e/app.spec.ts` (traffic example) |
+| **Weather** | Flood or heat reports, plus the person's location | Open-Meteo daily rain and temperature checked against IMD thresholds (heavy rain ≥ 64.5 mm; heat ≥ 40 °C plains baseline, ≥ 45 °C heat-wave level); corroboration raises CAP certainty | `adapters/civic/corroborate.ts`; air quality in `adapters/clinical/verify.ts` · `tests/traffic-weather.test.ts`, `tests/clinical.test.ts` |
+| **News** | A pasted or photographed forward | Google Fact Check Tools lookup; a false rating → "do not forward"; no rating → "hold until confirmed" (never treated as true) | `adapters/civic/verify.ts`, `plan.ts` · `tests/civic.test.ts`, `tests/pipeline.test.ts` |
+| **Photos** | JPEG, PNG or WebP up to 4 MB, file type checked from its bytes | Gemini reads prescriptions, strips, screenshots and scenes; visible text goes through the same rules | `core/media.ts`, `ai/gemini.ts`, `ai/decisions.ts` · `tests/multimodal.test.ts`, `e2e/app.spec.ts` (photo alone) |
+| **Messy medical history** | Free text, prescription photo or voice note | Medicine-interaction table (brand → generic), emergency rules, air quality, signed FHIR bundle | `adapters/clinical/verify.ts`, `plan.ts`, `data/drug-interactions.ts` · `tests/clinical.test.ts`, `tests/schemas.test.ts` |
+
+## The rest of the problem statement
+
+| Requirement (quoted) | How VeriBridge meets it | Code · tests |
 |---|---|---|
-| **Voice** | Live dictation (Web Speech API, English or Hindi) into the text box, or an attached voice note (OGG/WhatsApp, MP3, WAV, AAC, FLAC) sent to Gemini | Gemini transcribes into `mediaText`; the deterministic emergency rules then run on the transcript, so "my husband has chest pain" spoken aloud triggers 112 |
-| **Traffic** | Road accident or jam reports by text, voice or photo | Accident-with-injury rule → 112 + Good Samaritan guidance (MV Act s.134A); jams → avoid-route advice + Open311 road report |
-| **Weather** | Flood or heat reports, plus the person's location | Open-Meteo daily rain and temperature checked against IMD thresholds (heavy rain ≥ 64.5 mm; heat ≥ 40 °C plains baseline, ≥ 45 °C heat-wave level); corroboration raises CAP certainty |
-| **News** | A pasted or photographed forward | Google Fact Check Tools lookup; a false rating → "do not forward"; no rating → "hold until confirmed" (never treated as true) |
-| **Photos** | JPEG, PNG or WebP up to 4 MB, file type checked from its bytes | Gemini reads prescriptions, strips, screenshots and scenes; visible text goes through the same rules |
-| **Messy medical history** | Free text, prescription photo or voice note | Medicine-interaction table (brand → generic), emergency rules, air quality, signed FHIR bundle |
+| "Gemini-powered" | One multimodal Gemini structured-output call with an ordered model fallback, and one Decisions API call that answers every gate | `src/lib/ai/` · `tests/ai.test.ts`, `tests/fallback.test.ts`, `e2e/app.spec.ts` (first model 503, fallback answers) |
+| "universal bridge" | One pipeline; each domain is an adapter that plugs in without changing it ([ARCHITECTURE.md](ARCHITECTURE.md#adding-an-adapter)) | `core/pipeline.ts`, `core/adapter.ts`, `core/registry.ts` · `tests/pipeline.test.ts` |
+| "between human intent and complex systems" | Output in the formats those systems use: FHIR R4, OASIS CAP 1.2, Open311 GeoReport v2 | `adapters/*/plan.ts` · `tests/clinical.test.ts`, `tests/civic.test.ts` |
+| "functional interface" | Accessible form with examples, photo and voice-note fields, dictation and location; result with actions, evidence, ledger and outputs | `src/components`, `src/hooks` · `tests/ui.test.tsx`, `e2e/*.spec.ts` |
+| "instantly" | Extraction and gates in parallel; a content-hash cache (no model call on a repeat); emergency rules before any AI | `core/models.ts` · `tests/pipeline.test.ts` ("calls each model once for repeated identical input") |
+| "structured" | Zod schemas sent to Gemini as JSON Schema and used to validate its reply; every plan checked against `PlanSchema` before it leaves | adapter `schema.ts`, `core/types.ts` · `tests/schemas.test.ts` |
+| "verified" | Rules and public data; every evidence item names its source and says whether it was verified; failed lookups are shown as unverified; a hash-chained ledger; a circuit breaker for low confidence | `core/evidence.ts`, `core/ledger.ts`, `core/breaker.ts` · `tests/pipeline.test.ts`, `tests/core.test.ts` |
+| "life-saving actions" | The emergency number first on any red flag (typed, spoken or photographed), even with every AI call failing; Tele-MANAS for self-harm; Good Samaritan guidance; a signed handoff; drafts for authorities, never sent automatically | `core/floor.ts`, `adapters/*/rules.ts` · `tests/clinical.test.ts`, `tests/traffic-weather.test.ts`, `e2e/app.spec.ts` (emergency with AI down) |
 
 ## Real example for each input type
 
-Real replies from the live site on 8 December 2026 (commit `b2b8267`), sent by `node tools/check-live.mts https://veribridge-five.vercel.app smoke-output/live-deployment-final.json`; the full replies, ledger included, are in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json). The text inputs are the app's own example buttons; the photo and voice note are the synthetic files in `samples/`. Signed outputs are listed by name only. The same features were also driven in a real browser on the live site (`node tools/check-live-ui.mts`, 10 of 10 checks passed, [smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json)).
+Real replies from the live site on 8 December 2026 (commit `b2b8267`), saved with their full ledgers in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json). The text inputs are the app's own example buttons; the photo and voice note are the synthetic files in `samples/`. Signed outputs are listed by name only. The same features were also driven in a real browser on the live site: 10 of 10 checks passed ([smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json)).
 
 | Input type | What was sent | Status | Actions, in order | Evidence (`kind`, verified?) | Drafts released |
 |---|---|---|---|---|---|
@@ -96,7 +109,7 @@ Real replies from the live site on 8 December 2026 (commit `b2b8267`), sent by `
 | Photo | `samples/prescription.png`, a synthetic prescription listing Ecosprin 75 mg and Coumadin 5 mg | `act` | Do not combine warfarin + aspirin until a pharmacist or doctor confirms · Show the signed summary to your clinician | warfarin + aspirin: major (`interaction`, yes) | signed packet, QR |
 | Messy medical history | "papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand Vihar" (with location) | `review` (the `urgent` gate's confidence was 0.65, below 0.7) | Have a qualified person confirm this before acting on it · Do not combine aspirin + ibuprofen until a pharmacist or doctor confirms · Show the signed summary to your clinician | aspirin + ibuprofen: moderate (`interaction`, yes) · Air quality index 135 (Moderate) (`air-quality`, yes) | none (withheld) |
 
-The Fact Check key is not set on the live site, so news claims show as unverified and are held, never treated as true. Gemini's reading can differ between runs: on commit `9cfe4d3` the same traffic text was read as a jam and produced an Open311 request instead of a CAP alert. The emergency rule fired both times, because it does not depend on the model.
+The Fact Check key is not set on the live site, so news claims show as unverified and are held, never treated as true. Gemini's reading can differ between runs: on commit `9cfe4d3` the same traffic text was read as a jam and produced an Open311 request instead of a CAP alert (`git show 9ab9504:smoke-output/live-deployment-final.json`). The emergency rule fired both times, because it does not depend on the model.
 
 ## Assumptions
 
@@ -108,21 +121,9 @@ The Fact Check key is not set on the live site, so news claims show as unverifie
 - CAP and Open311 outputs are drafts. Nothing is transmitted.
 - Inputs, photos and voice notes are not stored; caches are in memory per server instance.
 
-## Evidence by criterion
-
-| Criterion | Evidence | Command |
-|---|---|---|
-| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md): every phrase of the statement → feature → UI control → code → test → live evidence | `node tools/check-live.mts <url>` |
-| Code quality | [CODE_QUALITY.md](CODE_QUALITY.md): every standard with the rule that enforces it and measured numbers | `npm run lint`, `npm run check:unused` |
-| Testing | [TESTING.md](TESTING.md): 268 unit and 66 E2E tests, 100% coverage of `src` (enforced), mutation check; real output in [test-results.txt](test-results.txt) | `npm run test:coverage`, `npm run test:e2e`, `npm run check:mutations` |
-| Security | [SECURITY.md](SECURITY.md): threat model with code and test per attack; nonce CSP | `npm audit --audit-level=high` |
-| Efficiency | [EFFICIENCY.md](EFFICIENCY.md): model calls, caching, bundle, live latency and tokens | `npm run build` |
-| Accessibility | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA work and axe coverage | `npm run test:e2e` |
-| Everything at once | [SCORECARD.md](SCORECARD.md) | `npm run score` |
-
 ## Not verified here (read before judging)
 
-Live checks on the deployed app, 7 and 8 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): one input of each of the six types produced a plan through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). During one 12-minute window on 7 December, Google answered HTTP 503 for both extraction models; the app then returned the emergency floor or the "call 112" safety net, as designed.
+Live checks on the deployed app, 7 and 8 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): one input of each of the six types produced a plan through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). On 7 December Google answered HTTP 503 for both extraction models; the app returned the emergency floor or the "call 112" safety net, as designed ([smoke-output/live-deployment-overload.json](smoke-output/live-deployment-overload.json)).
 
 **Not verified:** real handwriting, noisy or non-English voice notes, live dictation with a real microphone, a real phone's GPS (the live browser check used Chrome's location emulation), and a manual screen-reader session.
 Not implemented: live video, live translation of the output, Google Maps routing, a full offline PWA, GRAP restrictions, openFDA label lookups.
@@ -141,39 +142,30 @@ npm run dev                    # http://localhost:3000
 |---|---|
 | `npm run lint` | ESLint, zero warnings |
 | `npm run typecheck` | `tsc --noEmit`, strict |
-| `npm test` / `npm run test:coverage` | Vitest unit, API and component (axe) tests |
+| `npm test` / `npm run test:coverage` | Vitest unit, API and component (axe) tests; coverage must stay at 100% |
 | `npm run test:e2e` | Playwright E2E against a production build, with Gemini replaced by a local mock (`PW_CHANNEL=chrome` uses installed Chrome) |
-| `npm run smoke:build` | Starts the production build and checks the key routes (run after `npm run build`) |
+| `npm run smoke:build` | Starts the production build, checks the key routes and enforces the first-load budget (run after `npm run build`) |
 | `npm run check:exports` | Fails on exported names no other file uses |
 | `npm run check:unused` | knip, then a CSS check: fails on unused files, exports, dependencies or CSS classes |
 | `npm run check:links` | Fails on a relative Markdown link whose file or heading does not exist |
-| `npm run check:mutations` | Breaks 12 safety rules one at a time; every break must fail a test |
 | `npm run format` / `npm run format:check` | Prettier: format the code, or fail if it is not formatted |
 | `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |
-| `node tools/check-live.mts <url> [file]` | Sends one input of each of the six types to a deployment and saves the replies |
-| `node tools/check-live-ui.mts <url> [file]` | Checks every visible feature of a deployment in a real browser |
-| `npm run score` | Hack2Skill pre-submit gate |
 
 **No-login demo path:** open the app and press one of the four example buttons (messy medical history, viral news forward, traffic accident, weather emergency), or attach a photo or voice note.
 Gemini model documentation used for these choices: https://ai.google.dev/gemini-api/docs/changelog
 
-## Documentation
+## Documentation and evidence
 
-This README is the entry point; every other document is one level down and covers one topic.
+This README is the entry point; each other document covers one topic, and every claim in them points to a file or a command.
 
 | Document | What it covers |
 |---|---|
-| [SCORECARD.md](SCORECARD.md) | Proof and command per judged criterion, plus the self-audit history with before and after numbers |
-| [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) | Requirement → feature → file → test matrix |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, request flow, failure modes, design decisions, how to add an adapter |
-| [AI.md](AI.md) | Models, prompts, schemas, fallback, sanitising |
-| [API_DOCS.md](API_DOCS.md) | Every route: input, responses, error codes |
-| [SECURITY.md](SECURITY.md) | Threat model, validation, headers, rate limits, known limits |
-| [CODE_QUALITY.md](CODE_QUALITY.md) | Standards, the rule that enforces each, measured numbers |
-| [TESTING.md](TESTING.md) | Commands, suite map, coverage, live checks, what is not covered; real output in [test-results.txt](test-results.txt) |
-| [EFFICIENCY.md](EFFICIENCY.md) | Model calls, caching, bundle size, live latency and tokens |
-| [ACCESSIBILITY.md](ACCESSIBILITY.md) | WCAG 2.2 AA work, axe coverage, manual checks |
-| [UI_CONTRACT.md](UI_CONTRACT.md) | The one API contract a replacement UI needs |
-| [tools/README.md](tools/README.md) | The gate and the helper scripts |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, request flow, failure modes, AI calls and fallback, performance (bundle budget, Lighthouse, live latency), code standards with measured numbers, how to add an adapter |
+| [SECURITY.md](SECURITY.md) | Assets, actors, each attack with its mitigation, code and test; data handling; known limits |
+| [TESTING.md](TESTING.md) | Commands, the suite map, coverage, live deployment checks, what is not covered |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md) | WCAG 2.2 AA criterion by criterion, automated evidence, the manual-check template |
+| [API_DOCS.md](API_DOCS.md) | Every route with its input, responses and error codes, and what a replacement UI needs |
+
+Saved real output: [test-results.txt](test-results.txt) (every check, one full run) and [smoke-output/](smoke-output/) (live replies, the live browser check, Lighthouse).
 
 The UI is a lime-and-blue bento layout (1, 2 or 12 columns), tested at six viewports from 320 to 1920 px and installable via `src/app/manifest.ts`.

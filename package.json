@@ -21,9 +21,7 @@
     "check:exports": "node tools/check-exports.mts",
     "check:unused": "knip --no-progress && node tools/check-css.mts",
     "check:links": "node tools/check-links.mts",
-    "check:mutations": "node tools/check-mutations.mts",
-    "smoke:build": "node tools/smoke-build.mts",
-    "score": "node tools/score-check.mts"
+    "smoke:build": "node tools/smoke-build.mts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

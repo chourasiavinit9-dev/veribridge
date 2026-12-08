@@ -18,8 +18,8 @@ const ERROR_MESSAGES: Record<number, string> = {
 const GENERIC_ERROR = `Something went wrong. If this is an emergency, call ${EMERGENCY_NUMBERS.UNIFIED}.`
 
 /**
- * The only client-side contract with the backend (see UI_CONTRACT.md). A replacement UI can reuse this hook as-is:
- * it posts to /api/bridge/analyze and validates the response with the shared PlanSchema.
+ * The only client-side contract with the backend (see API_DOCS.md, "Replacing the UI"). A replacement UI can reuse
+ * this hook as-is: it posts to /api/bridge/analyze and validates the response with the shared AnalyzeResponseSchema.
  */
 export function useVeriBridge(): { state: BridgeState; submit: (request: AnalyzeInput) => Promise<void> } {
   const [state, setState] = useState<BridgeState>({ phase: 'idle' })

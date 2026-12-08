@@ -50,3 +50,22 @@ Success `200`: `{ "valid": boolean, "issuedAt": string | null, "keyId": string |
 ## GET /api/health
 
 `200`: `{ "status": "ok" }`.
+
+## Replacing the UI
+
+The bundled UI (`src/components`, `src/hooks`, `src/app/page.tsx`, styles in `src/styles/`) is replaceable. A different UI needs only this:
+
+1. **Adapters**: `GET /api/adapters` gives `id`, `label`, `description` and `placeholder` for each input type.
+2. **Submit**: `POST /api/bridge/analyze` with `{ adapter, text?, image?, audio?, lat?, lon? }`; `image` and `audio` are base64 without a data-URL prefix (`src/lib/client/files.ts` reads and checks a `File`). The reusable client hook is `src/hooks/useVeriBridge.ts`; it validates the reply with the shared `AnalyzeResponseSchema`.
+3. **Render a `Plan`** (above), with this behaviour in any UI:
+   - Show `status` as text plus an icon, never colour alone.
+   - For `emergency`, make the first action (the emergency number) the most prominent element.
+   - Show `verified` on every action and evidence item, and show unverified items honestly.
+   - For `review` and `degraded`, say that a person must confirm before acting.
+   - Show the `disclaimer`, and offer the `ledger` and `gates` for transparency.
+   - Render artifacts only when present: `qrSvg` as an `<img>` data URL with alt text (never raw SVG markup), and `packet`, `capXml` and `open311` as text.
+4. **Announce** loading with `role="status"` and failures with `role="alert"`, and move focus to the result heading when it arrives.
+5. **Inputs**: keep voice optional (typing must always work), request location only on a button press, label file inputs with formats and size, and keep reflow at 320 px.
+6. **Optional**: `POST /api/packet/verify` for a clinician-facing "check this QR" screen.
+
+Keep the security headers in `next.config.mjs` and `src/proxy.ts`. If a new UI needs other origins (fonts, analytics), widen the CSP in `src/lib/http/csp.ts` deliberately and update [SECURITY.md](SECURITY.md).

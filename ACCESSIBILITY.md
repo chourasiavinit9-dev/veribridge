@@ -13,7 +13,7 @@ Target: **WCAG 2.2 AA**. No AAA claim is made, and no manual screen-reader resul
 | 1.4.3 Contrast (minimum) | Text colours checked in a real browser at six widths and in every result state; in forced-colours mode every visible text is measured against its rendered background (4.5:1) | `src/styles/tokens.css` | axe in `e2e/*.spec.ts`; `e2e/a11y.spec.ts` (forced colours) |
 | 1.4.4 Resize text | Zoom is never disabled; layout uses relative units | `layout.tsx` (`viewport`) | `e2e/responsive.spec.ts` (zoom-friendly viewport), `e2e/a11y.spec.ts` (400%) |
 | 1.4.10 Reflow | No horizontal scrolling at 320 CSS px, including at 400% zoom of a 1280 x 1024 window (320 x 256 CSS px), where the whole flow still works by keyboard | `src/styles/*.css` | `e2e/states.spec.ts` (seven states at 320 px), `e2e/a11y.spec.ts` |
-| 1.4.11 Non-text contrast | Every focus ring is solid, at least 2 px, and at least 3:1 against what surrounds it; the ring colour adapts per card (navy on lime, lime on blue, and navy again on the selected lime choice) | `base.css`, `cards.css`, `forms.css` | `e2e/a11y.spec.ts` ("every focus ring is solid, at least 2 px wide and 3:1"); this test found the 1:1 ring on the selected choice, now fixed |
+| 1.4.11 Non-text contrast | Every focus ring is solid, at least 2 px, and at least 3:1 against what surrounds it; the ring colour adapts per card (navy on lime, lime on blue, and navy again on the selected lime choice) | `base.css`, `cards.css`, `forms.css` | `e2e/a11y.spec.ts` ("every focus ring is solid, at least 2 px wide and 3:1") |
 | 1.4.12 Text spacing | With line height 1.5, letter spacing 0.12em, word spacing 0.16em and paragraph spacing 2em forced on, no visible text is clipped and nothing scrolls sideways | `src/styles/*.css` | `e2e/a11y.spec.ts` (at 320 and 1280 px) |
 | 1.4.13 Content on hover or focus | No hover-only or focus-only content | — | — |
 | 2.1.1 Keyboard | Every feature works with the keyboard alone, including the result's ledger and the packet text | all components | `e2e/app.spec.ts` ("the whole flow works with the keyboard alone"), `e2e/a11y.spec.ts` |
@@ -39,9 +39,9 @@ User settings beyond WCAG AA are honoured too: `prefers-contrast: more` gives ca
 ## Automated evidence
 
 - **axe in a real browser** (`@axe-core/playwright` 4.14.1, tags `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` and `best-practice`): the home page, and seven states (home, emergency, degraded, review, act, loading, error) at 320, 390, 820 and 1280 px, 28 tests in `e2e/states.spec.ts`; six viewports in `e2e/responsive.spec.ts`; emergency, degraded, photo and voice-note results in `e2e/app.spec.ts`. Zero violations.
-- **Checks axe cannot make** (`e2e/a11y.spec.ts`, 7 tests): tab order, focus-ring width and contrast, forced colours, more contrast, text spacing at two widths, and the keyboard flow at 400% zoom. Each was shown to fail when the behaviour it guards was broken.
+- **Checks axe cannot make** (`e2e/a11y.spec.ts`, 7 tests): tab order, focus-ring width and contrast, forced colours, more contrast, text spacing at two widths, and the keyboard flow at 400% zoom.
 - **vitest-axe** on the form and the result view, and component tests for names, descriptions, `aria-pressed`, `aria-invalid`, live regions, alerts and focus (`tests/ui.test.tsx`, `tests/home.test.tsx`, `tests/components.test.tsx`).
-- **Lighthouse accessibility 100** on mobile and desktop ([EFFICIENCY.md](EFFICIENCY.md#lighthouse), [smoke-output/lighthouse-summary.json](smoke-output/lighthouse-summary.json)).
+- **Lighthouse accessibility 100** on mobile and desktop ([ARCHITECTURE.md](ARCHITECTURE.md#performance), [smoke-output/lighthouse-summary.json](smoke-output/lighthouse-summary.json)).
 
 ## Manual checks
 
@@ -64,4 +64,4 @@ Tester: ____  Date: ____  Device, browser and OS: ____
 
 ## Limits
 
-Automated tools cover only part of WCAG, and no screen-reader session has been recorded. Output text is English; Hindi is supported for dictation input. A replacement UI must keep these behaviours ([UI_CONTRACT.md](UI_CONTRACT.md)).
+Automated tools cover only part of WCAG, and no screen-reader session has been recorded. Output text is English; Hindi is supported for dictation input. A replacement UI must keep these behaviours ([API_DOCS.md](API_DOCS.md#replacing-the-ui)).

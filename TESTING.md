@@ -7,16 +7,14 @@
 | `npm test` | Vitest: unit, API route and component tests (jsdom) |
 | `npm run test:coverage` | Same, with V8 coverage |
 | `npm run test:e2e` | Playwright against a production build on port 3100, whose Gemini calls go to a local mock (`e2e/mock-gemini.mjs`) so runs are offline and repeatable (`PW_CHANNEL=chrome` uses installed Chrome if Playwright's browser cannot be downloaded) |
-| `npm run smoke:build` | Starts the existing production build on port 3300 and checks home, health, adapters, headers, 400, 415 and the emergency floor with AI unconfigured |
-| `npm run check:exports` | Fails on exported names that no other file uses |
+| `npm run smoke:build` | `tools/smoke-build.mts`: starts the existing production build on port 3300, checks home, health, adapters, security headers, 400, 415 and the emergency floor with AI unconfigured, and fails if the home page's first-load JS passes 220 KB or its CSS 5 KB (gzip) |
+| `npm run check:exports` | `tools/check-exports.mts`: fails on an export in `src/lib`, `src/hooks` or `src/components` that no other file uses |
 | `npm run check:unused` | knip, then `tools/check-css.mts`: fails on unused files, exports, dependencies or CSS classes |
-| `npm run check:links` | Fails on a relative Markdown link whose file or heading does not exist |
-| `npm run check:mutations` | Breaks 12 safety rules one at a time and fails if the unit tests miss any (slow, run by hand) |
+| `npm run check:links` | `tools/check-links.mts`: fails on a relative Markdown link whose file or heading does not exist, or a web link that is not https |
 | `npm run format:check` | Prettier: fails if any code file is not formatted |
-| `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local`; like every tool in `tools/`, it needs Node 22.18 or later); not part of CI |
-| `npm run score` | Lint, format, unused-code, export and link checks, typecheck, tests, E2E, build, the build smoke test with its budget, audit, and static checks per dimension |
+| `npm run smoke:live` | `tools/smoke-live.mts`: real calls through the app's own extractor and decider with text, the photo and optionally the voice note in `samples/` (needs `GEMINI_API_KEY` in `.env.local`); not part of CI |
 
-CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export, unused-code and link checks, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
+CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export, unused-code and link checks, the unit tests with the 100% coverage thresholds, build, the build smoke test with its budget, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request. The scripts in `tools/` are typed `.mts` files run directly by Node 22.18 or later, and are typechecked and linted with the app.
 
 ## Suite map: 268 Vitest tests in 18 files, plus 66 Playwright tests in 4 files
 
@@ -49,44 +47,19 @@ Every test calls real code or renders a real component; model calls and network 
 
 ## Coverage (V8, every `.ts` and `.tsx` file in `src`)
 
-Statements 100% (958/958), branches 100% (451/451), functions 100% (320/320), lines 100% (830/830), over 80 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
-
-## Mutation check
-
-`npm run check:mutations` (`tools/check-mutations.mts`) breaks one safety rule at a time, runs the unit tests, and restores the file. Real output from 8 December 2026: **12 of 12 broken rules caught**. One rule (the air advisory starting at AQI 201) survived the first run; the boundary test in `tests/edges.test.ts` was added because of it.
-
-| Rule broken | Failing tests | First test that caught it |
-|---|---|---|
-| Clinical emergency rule: chest pain | 3 | `clinical emergency floor fires for: He has chest pain since morning` |
-| Civic emergency rule: road accident with injured people | 1 | `road and heat emergency rules fires on an accident with injured people and adds Good Samaritan guidance` |
-| The emergency floor decides the status and cannot be downgraded | 2 | `pipeline with photos and voice notes runs the emergency rules on a transcribed voice note, so speech alone can trigger 112` |
-| The breaker trips on low gate confidence | 2 | `circuit breaker trips at confidence just below the threshold and not at it` |
-| The breaker trips on a suspected prompt injection | 2 | `circuit breaker trips when gates are unavailable or the injection gate fires` |
-| Dispatch artifacts are withheld when the breaker trips | 3 | `pipeline: circuit breaker withholds artifacts and asks for human review when a gate is low confidence` |
-| Drug interactions match in either order | 4 | `drug interactions reports each pair once and ignores duplicates and blanks` |
-| The air advisory starts at CPCB "Poor" (201) | 1 | `clinical air-quality action adds the air action from AQI 201 ("Poor" on the CPCB scale) and not at 200` |
-| IMD heavy rain starts at 64.5 mm | 1 | `IMD weather thresholds flags heavy rain from 64.5 mm and not below` |
-| A packet signature must verify | 1 | `POST /api/packet/verify confirms a genuine packet and rejects a tampered one` |
-| The ledger hash chain is checked | 1 | `pipeline: clinical happy path produces a hash chain that verifies and detects tampering` |
-| Only transient model errors fall back to the next model | 1 | `model fallback does not retry or fall back on a non-transient error` |
+Statements 100% (957/957), branches 100% (451/451), functions 100% (320/320), lines 100% (829/829), over 69 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
 
 ## Live deployment checks
 
-Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings. Requests were sent by `node tools/check-live.mts https://veribridge-five.vercel.app` with the synthetic files in `samples/`; model, latency and tokens per call come from the app's `ai_call` log lines in the Vercel runtime logs.
+Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings, using the synthetic files in `samples/`. Each run below is saved as real output.
 
-**Final deployment, 2026-12-08, commit `b2b8267`** (nonce CSP, COOP and CORP live; headers checked with `curl`).
+**Final deployment, 8 December 2026, commit `b2b8267`** (the app code of the current `main`).
 
-- Six inputs, first run at 04:51 UTC, nothing cached: traffic `emergency` in 4,505 ms, flood `act` in 4,856 ms, news `review` in 3,976 ms, photo `act` in 6,190 ms, messy medical history `review` in 5,086 ms. The voice note came back `degraded` with the "call 112" safety net: Google answered HTTP 429 (rate limit) for both extraction models and the gates, as the `ai_model_failed` log line shows (model and status only). Retried alone at 04:52: `emergency` in 9,269 ms, the chest-pain rule firing on the transcript.
-- Six inputs again at 04:54, mostly answered from the per-instance cache: voice 1,347 ms, traffic 382 ms, flood 2,515 ms (a fresh Open-Meteo lookup), news 352 ms, photo 617 ms, messy medical history 720 ms; every reply had three gate answers. Saved: [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json); summarised in the [README](README.md#real-example-for-each-input-type).
-- Real browser on the live site (`node tools/check-live-ui.mts https://veribridge-five.vercel.app`, installed Chrome): 10 of 10 checks passed. Home page with zero axe violations (WCAG 2.2 AA and best-practice) and zero CSP issues; the four example buttons; the traffic example to an emergency with focus on the result and the rule in the ledger; a photo alone (alt text, both medicines read, interaction warning, signed QR); a voice note alone (emergency from the transcript); "Use my location" allowed (coordinates filled) and refused (how to allow it); the skip link and the dictation button; a signed packet from a live plan verifying and a tampered copy failing; and 400, 415 and disguised-file rejections. Saved: [smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json).
+- Security headers checked with `curl`: the page's nonce CSP with no `'unsafe-*'` source, COOP, CORP and HSTS; `default-src 'none'` on the API.
+- One input of each of the six types, sent twice through the API. The first run, at 04:51 UTC with nothing cached, took 4.0 to 6.2 s per input; its voice note came back `degraded` with the "call 112" safety net because Google answered HTTP 429 (a rate limit), and a retry gave `emergency` in 9.3 s. The second run, at 04:54, is saved in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json): every input answered, three gate answers each, 0.35 to 2.5 s because the per-instance cache answered them. The README summarises it ([Real example for each input type](README.md#real-example-for-each-input-type)).
+- Every visible feature driven in a real browser (installed Chrome) on the live site, 10 of 10 checks passed, saved in [smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json): the home page with zero axe violations (WCAG 2.2 AA and best-practice) and zero CSP issues; the four example buttons; the traffic example to an emergency with focus on the result and the rule in the ledger; a photo alone (alt text, both medicines read, interaction warning, signed QR); a voice note alone (emergency from the transcript); "Use my location" allowed and refused; the skip link and the dictation button; a signed packet from a live plan verifying and a tampered copy failing; and 400, 415 and disguised-file rejections.
 
-**Earlier run on commit `9cfe4d3`, 03:47 UTC**: the six inputs in 2,046 to 9,625 ms; the traffic text was read as a jam then (Open311 draft) and as an accident on `b2b8267` (CAP draft), with the emergency rule firing both times. Its JSON file was replaced by the run above.
-
-**Earlier run on the same deployment, 03:07 UTC**: traffic accident `emergency` in 2,022 ms, medicine text `act` in 7,254 ms, photo `act` in 6,919 ms, voice note `emergency` in 5,762 ms; the evidence came back with `kind: "interaction"`. Its JSON file was replaced by the run above.
-
-**Previous deployment, 2026-12-07 18:43 UTC, commit `02d763a`** (after the first code quality pass): traffic accident `emergency` in 1,781 ms, medicine text `act` in 1,715 ms, photo `act` in 5,980 ms, voice note `emergency` in 4,283 ms, each with three gate answers. Its JSON file was replaced by the run above.
-
-**Run with per-call numbers, 7 December 2026 14:54 UTC, commit `de9f700`** (fresh deployment, so an empty cache; no fallback was needed). Saved: [smoke-output/live-deployment.json](smoke-output/live-deployment.json).
+**Per-call numbers, 7 December 2026, commit `de9f700`** (a fresh deployment, so nothing cached; no fallback needed), saved with the app's `ai_call` log lines in [smoke-output/live-deployment.json](smoke-output/live-deployment.json):
 
 | Case | HTTP, status | Total | Extraction (`gemini-3.5-flash-lite`) | Gates (`gemini-decision-1`) |
 |---|---|---|---|---|
@@ -95,24 +68,9 @@ Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and
 | Photo only | 200, `act` | 5,888 ms | 5,266 ms, 1,412 tokens | 409 ms, 1,445 tokens |
 | Voice only | 200, `emergency` | 5,888 ms | 4,015 ms, 422 tokens | 321 ms, 574 tokens |
 
-The first request's total includes the new deployment's cold start.
+**Google overload, 7 December 2026, commit `1c40c47`**, saved in [smoke-output/live-deployment-overload.json](smoke-output/live-deployment-overload.json): Google answered HTTP 503 for both extraction models. The traffic accident still returned `emergency` with "Call 112 now" from the deterministic rules; the other inputs returned `degraded` with "If anyone is in danger, call 112", and no error text reached the client.
 
-**Earlier fresh run, 7 December 2026 14:16 UTC, commit `6dad1c5`** (every answer came from Gemini, none from the cache):
-
-| Case | HTTP, status | Total | Extraction (`gemini-3.5-flash-lite`) | Gates (`gemini-decision-1`) | What it showed |
-|---|---|---|---|---|---|
-| Traffic accident example | 200, `emergency` | 2,485 ms | 1,403 ms, 305 tokens | 248 ms, 379 tokens | "Call 112 now", Good Samaritan guidance, CAP draft released |
-| Medicine text (Ecosprin, Coumadin) | 200, `act` | 6,993 ms | 5,923 ms, 269 tokens | 171 ms, 375 tokens | warfarin + aspirin warning, signed packet and QR |
-| Photo only (`prescription.png`) | 200, `act` | 2,826 ms | 1,515 ms, 1,412 tokens | 324 ms, 1,445 tokens | both medicines read from the photo, same warning |
-| Voice only (`voice-note.wav`, synthetic speech) | 200, `emergency` | 4,866 ms | 1,359 ms, 422 tokens | 256 ms, 574 tokens | ledger: "On transcribed or photographed text: Emergency rules fired: Chest pain or pressure" |
-
-A packet from that deployment was then checked with `POST /api/packet/verify`: `valid: true`. The JSON file of this run was overwritten by later runs; the numbers above are the values printed during the run.
-
-**Overload, 14:19 to 14:31 UTC, commit `1c40c47`:** Google answered HTTP 503 ("high demand") for both extraction models on most requests (once 429, once a timeout). The traffic accident still returned `emergency` with "Call 112 now" from the deterministic rules; the other cases returned `degraded` with "If anyone is in danger, call 112". No error text reached the client. Saved: [smoke-output/live-deployment-overload.json](smoke-output/live-deployment-overload.json).
-
-**Recovery, 14:33 UTC, commit `1c40c47`:** all four cases succeeded again (`emergency`, `act`, `act`, `emergency`, three gate answers each). Only the medicine text made a new extraction call (4,028 ms, 269 tokens); the others were answered from the per-instance cache filled by the previous attempt.
-
-`npm run smoke:live` (local, with the app's own extractor and decider) was not re-run after the scripts moved to `tools/smoke-live.mts`; it calls the real Gemini API, so it is run by hand, never in CI.
+Gemini's reading can differ between runs: the same traffic text was read as a jam on commit `9cfe4d3` (an Open311 draft) and as an accident on `b2b8267` (a CAP draft); the emergency rule fired both times because it does not depend on the model. `npm run smoke:live` needs a real key in `.env.local` and has not been run on the development machine, which holds only the placeholder.
 
 ## What is NOT covered
 

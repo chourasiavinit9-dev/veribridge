@@ -127,9 +127,7 @@ const HAZARD_KINDS: ReadonlySet<CivicExtract['incidentKind']> = new Set([
 const isHazard = (kind: CivicExtract['incidentKind']): boolean => HAZARD_KINDS.has(kind)
 
 /** A CAP 1.2 alert draft for hazards, an Open311 service request draft for everything else. Nothing is sent. */
-function incidentArtifacts(
-  input: PlanInput<CivicExtract>,
-): Pick<Artifacts, 'capXml'> | Pick<Artifacts, 'open311'> {
+function incidentArtifacts(input: PlanInput<CivicExtract>): Pick<Artifacts, 'capXml'> | Pick<Artifacts, 'open311'> {
   if (!isHazard(input.extract.incidentKind)) return { open311: buildOpen311(input.extract, input.lat, input.lon) }
   const corroborated = input.evidence.some((item) => item.verified && item.corroborates === true)
   return { capXml: buildCapXml(input.extract, input.now, corroborated) }

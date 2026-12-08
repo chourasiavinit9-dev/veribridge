@@ -36,7 +36,7 @@ export const BRAND_ALIASES: Readonly<Record<string, string>> = {
 /**
  * Curated seed of widely documented interactions. It is NOT exhaustive: a missing pair never means a combination is
  * safe.
- * Extend it or load a licensed dataset (see ARCHITECTURE.md, "Adding an adapter") without changing the adapter.
+ * Extend it or load a licensed dataset (see ARCHITECTURE.md, "Included adapters") without changing the adapter.
  */
 export const INTERACTIONS: readonly Interaction[] = [
   { drugs: ['warfarin', 'aspirin'], severity: 'major', note: 'Higher risk of serious bleeding.' },

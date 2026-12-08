@@ -17,7 +17,7 @@ jobs:
       - run: npm run check:exports
       - run: npm run check:unused
       - run: npm run check:links
-      - run: npm test
+      - run: npm run test:coverage
       - run: npm run build
       - run: npm run smoke:build
       - run: npx playwright install --with-deps chromium
