@@ -66,7 +66,7 @@ export interface AdapterManifest {
   extractionInstructions: string
   gateQuestions: readonly GateQuestion[]
   withDefinition<TResult>(
-    use: <TExtract extends Extraction>(definition: AdapterDefinition<TExtract>) => TResult,
+    consume: <TExtract extends Extraction>(definition: AdapterDefinition<TExtract>) => TResult,
   ): TResult
 }
 

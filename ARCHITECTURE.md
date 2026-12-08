@@ -2,43 +2,84 @@
 
 ## Layers
 
+Requests flow one way: route → service → pipeline → adapter → provider. No layer imports from a layer above it.
+
 | Layer | Path | Responsibility |
 |---|---|---|
 | Route | `src/app/api/**/route.ts` | Parse and validate input, call one service function, shape the response |
-| HTTP wrapper | `src/lib/http/secureRoute.ts` | Rate limit, content-type check, body size cap, JSON parse, generic 500, request id, `no-store`; `validationError` builds every 400 |
-| Service | `src/lib/core/service.ts` | Wires live providers into one shared `Pipeline` (`analyze`); checks handoff packets (`verifyHandoff`) |
-| Pipeline | `src/lib/core/pipeline.ts`, `models.ts`, `floor.ts` | The four stages; parallel cached model calls; floor merge and safety net; degraded mode; ledger |
-| Media | `src/lib/core/media.ts` | Base64 attachments, type detection from magic bytes, Zod schema shared by server and client |
-| Core policy | `src/lib/core/breaker.ts`, `ledger.ts`, `adapter.ts`, `types.ts` | Circuit breaker, hash chain, adapter contract, shared Zod schemas |
-| Adapters | `src/lib/adapters/{clinical,civic}/` | All domain knowledge: extraction schema, rules, verification, plan, artifacts |
-| AI providers | `src/lib/ai/` | Gemini extraction with an ordered model fallback (`fallback.ts`), Decisions gates, public-data fetch, prompt sanitising; all behind interfaces in `providers.ts` |
-| UI | `src/components`, `src/hooks`, `src/lib/client`, `src/app` | Thin, replaceable: examples, text, dictation, photo, voice note, location, result view; talks only to `/api/bridge/analyze` ([UI_CONTRACT.md](UI_CONTRACT.md)) |
+| HTTP wrapper | `src/lib/http/secureRoute.ts`, `rateLimit.ts` | Rate limit, content-type check, body size cap, JSON parse, generic 500, request id, `no-store`; `validationError` builds every 400 |
+| Service | `src/lib/core/service.ts` | Wires the live providers into one shared `Pipeline` (`analyze`); checks handoff packets (`verifyHandoff`) |
+| Pipeline | `src/lib/core/pipeline.ts`, `models.ts`, `floor.ts`, `ledger.ts`, `breaker.ts` | Pure stages from intake to plan; parallel cached model calls; floor merge and safety net; circuit breaker; hash-chained ledger |
+| Contract and schemas | `src/lib/core/adapter.ts`, `types.ts`, `media.ts`, `evidence.ts` | Adapter contract, shared Zod schemas and inferred types, attachment decoding and type detection |
+| Adapters | `src/lib/adapters/{clinical,civic}/` | All domain knowledge: extraction schema, gates, emergency rules, verification, actions, artifacts |
+| Data | `src/lib/data/` | Published reference tables kept apart from logic: CPCB air-quality breakpoints, file signatures |
+| AI providers | `src/lib/ai/` | Gemini extraction with an ordered model fallback, Decisions gates, public-data fetch, prompt sanitising; all behind the interfaces in `providers.ts` |
+| Constants | `src/lib/constants.ts` | Enums, limits, thresholds, HTTP statuses, error codes, emergency numbers |
+| UI | `src/components`, `src/hooks`, `src/lib/client`, `src/app` | Thin and replaceable: talks only to `/api/bridge/analyze` ([UI_CONTRACT.md](UI_CONTRACT.md)) |
+| Tools | `tools/` | Typed command-line scripts: the gate, smoke tests, live checks ([tools/README.md](tools/README.md)) |
 
 ## Request flow
 
-1. `POST /api/bridge/analyze` passes through `secureRoute`, then `AnalyzeRequestSchema` (Zod).
-2. `Pipeline.run` sanitises the text (control characters, our `<user_input>` fence, length cap), collects the photo and voice note, and runs the adapter's deterministic **floor** on the typed text.
-3. Extraction (one multimodal Gemini structured-output call validated by the adapter's Zod schema) and the gates (Decisions API, same text and media) run in parallel with `Promise.allSettled` in `ModelCalls`. Both are cached by sha256 of adapter, text and each attachment.
-3b. The floor runs again on the extraction's `mediaText` (voice transcript, text in a photo) and the two results are merged.
-4. `adapter.build` re-validates the extraction, runs **verification** (drug table, AQI, IMD weather thresholds, fact-check, USGS), then **plans** advice, actions and artifacts.
-5. `evaluateBreaker` decides whether dispatch artifacts are released. The final status is `emergency` if the floor fired, otherwise `review` if the breaker tripped, otherwise `act`.
-6. The plan is validated against `PlanSchema` before it leaves the route.
+`Pipeline.runTyped` in `src/lib/core/pipeline.ts` reads top to bottom. Each stage returns its data plus the ledger notes it produced. `withLedger` is the only place the ledger is written, once the plan is complete.
+
+1. `POST /api/bridge/analyze` passes `secureRoute`, then `AnalyzeRequestSchema` (Zod), then `analyze` in the service.
+2. **`intake`** sanitises the text (control characters, the `<user_input>` fence, length cap), collects the photo and voice note, and runs the adapter's deterministic **floor** on the typed text.
+3. **`ModelCalls.run`** (`models.ts`) runs extraction (one multimodal Gemini structured-output call, validated by the adapter's Zod schema) and the gates (Decisions API, same text and media) in parallel with `Promise.allSettled`. Both are cached by sha256 of adapter, text and each attachment. If extraction fails, **`degradedPlan`** returns the floor actions or the fixed safety net.
+4. **`mediaFloor`** runs the floor again on the extraction's `mediaText` (voice transcript, text in a photo) and merges the two results.
+5. **`gateStage`** turns the gate answers into results and asks `evaluateBreaker` whether to hold the plan.
+6. **`verifyAndDraft`** runs the adapter's **verification** (drug table, AQI, IMD weather thresholds, fact-check, USGS), then its **plan** (advice, actions, artifacts).
+7. **`decidedPlan`** puts emergency actions first, adds a human-review step when the breaker tripped, withholds artifacts if so, and sets the status: `emergency` if the floor fired, otherwise `review` if the breaker tripped, otherwise `act`.
+8. The route validates the plan against `PlanSchema` before it leaves.
 
 ## Failure modes
 
 | Failure | Behaviour |
 |---|---|
 | A Gemini model answers 503 or 429, times out or the network fails | One retry after 500 ms, then the next model; each failure logged as `ai_model_failed` (model and status only) |
-| Extraction fails on every model, or returns invalid JSON | `degraded` plan with the floor actions, or the fixed "If anyone is in danger, call 112" safety net; ledger records it |
+| Extraction fails on every model, or returns invalid JSON | `degraded` plan with the floor actions, or the fixed "If anyone is in danger, call 112" safety net; the ledger records it |
 | Gate call fails | Breaker trips, `review`, artifacts withheld |
 | Public-data lookup fails (AQI, weather, USGS, Fact Check) | Evidence item marked `verified: false`; the rest of the plan continues |
-| Adapter `build` throws (for example an invalid signing key) | Logged server-side; `degraded` plan, or `emergency` with the floor actions if the floor fired. The request does not fail |
+| Adapter `verify` or `plan` throws (for example an invalid signing key) | Logged server-side; `degraded` plan, or `emergency` with the floor actions if the floor fired. The request does not fail |
 | Unexpected exception in a route | Generic `internal_error` with request id; detail only in server logs |
 
 ## Design decisions
 
 - **Rules on every channel.** Typed text is checked before any AI; transcribed speech and photo text are checked as soon as Gemini returns them.
 - **Rules before AI.** A confident model answer cannot downgrade the emergency floor (tested in `tests/pipeline.test.ts`).
-- **Gates add caution only.** They can trip the breaker; they never mark something safe that rules flagged.
+- **Gates add caution only.** They can trip the breaker; they never mark something safe that the rules flagged.
 - **Injectable providers.** `Providers` (extractor, decider, fetch, clock) lets tests replay model answers deterministically.
-- **Type-erased registry.** `defineAdapter<T>` keeps adapters strongly typed while the registry stores `AdapterManifest`, so no `any` is needed.
+- **Typed adapters in one registry, without casts.** `defineAdapter<TExtract>` returns an `AdapterManifest`. The registry stores manifests with different extraction types in one list, and the pipeline opens one with `withDefinition`, which hands back the fully typed definition. No `any` and no `as` is needed anywhere.
+- **Behaviour keys off types, not text.** Evidence carries a typed `kind` (`interaction`, `air-quality`, `weather`, `earthquake`, `fact-check`) and `refutes`; gate names are an enum. Nothing matches on ids or titles.
+
+## Adding an adapter
+
+An adapter is everything domain-specific. The pipeline, breaker, ledger, caching, API and UI stay the same. Each included adapter has one file per job and an `index.ts` that only wires them together:
+
+| File | Job |
+|---|---|
+| `schema.ts` | Zod schema of what Gemini must extract; must include `mediaText: string` |
+| `gates.ts` | Yes/no questions for the Decisions API |
+| `emergency.ts` | Deterministic emergency rules (the floor), no AI |
+| `evidence.ts` | Verification: rule tables and public-data lookups → `Evidence[]` |
+| `actions.ts` | Actions built from the extraction and the evidence |
+| `artifacts.ts` | Dispatchable outputs (signed FHIR packet and QR, CAP 1.2, Open311) |
+| `plan.ts` | Headline, actions and artifacts together |
+| `index.ts` | `defineAdapter({ id, label, description, placeholder, extractionSchema, extractionInstructions, gateQuestions, floor, verify, plan })` |
+
+Then add the id to `ADAPTER_IDS` in `src/lib/constants.ts` and register the adapter in `src/lib/core/registry.ts`.
+
+Contract:
+
+- `floor` returns `{ emergency, reasons, actions }` and must work with every AI call failing. It runs on typed text and again on `mediaText`.
+- `verify` marks anything it could not confirm as `verified: false` (`unverifiedEvidence` in `src/lib/core/evidence.ts`); it never throws for a failed lookup.
+- `plan` may return artifacts; the pipeline withholds them when the breaker trips.
+- Lookups use `context.providers.fetchJson`, so tests can inject fixtures.
+
+## Included adapters
+
+| Adapter | Files | Verification sources |
+|---|---|---|
+| Clinical | `src/lib/adapters/clinical/` | Curated interaction seed table (`drugs.ts`), CPCB AQI from Open-Meteo (`aqi.ts`, breakpoints in `src/lib/data/cpcb.ts`) |
+| Civic | `src/lib/adapters/civic/` | Google Fact Check Tools (`factcheck.ts`, optional key), USGS feed (`usgs.ts`), Open-Meteo weather against IMD thresholds (`weather.ts`), fixed safety advice (`advice.ts`) |
+
+`INTERACTIONS` in `drugs.ts` is a small curated seed. To use a larger dataset, replace it with a loader that returns the same `Interaction[]`; check the dataset's licence first (none is bundled here).

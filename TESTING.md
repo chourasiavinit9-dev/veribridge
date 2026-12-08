@@ -22,7 +22,7 @@ CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the expo
 |---|---|---|
 | `tests/multimodal.test.ts` | 20 | Magic-byte detection for 9 formats, disguised files rejected, photo-only and voice-only requests, attachments reach both extractor and gates, per-attachment caching, **speech-only emergency triggers 112**, photo-only degraded safety net, flood photo with weather corroboration, floor merging |
 | `tests/traffic-weather.test.ts` | 13 | IMD heavy-rain and heat thresholds at their boundaries, weather parsing and failures, accident-with-injury rule and Good Samaritan action, plain jams not flagged, heatstroke in both adapters, traffic Open311, heat CAP, uncorroborated flood stays Possible, advice table |
-| `tests/pipeline.test.ts` | 22 | Happy path, hash chain, AQI lookup and failure, circuit breaker (low confidence, injection, gate failure), degraded mode (model error, bad schema, non-JSON), emergency floor under total AI failure, floor not downgradable, caching, sanitising, civic Open311, rumour hold, fact-check false verdict, USGS corroboration, not-credible report, adapter build failure falls back to the floor |
+| `tests/pipeline.test.ts` | 22 | Happy path, hash chain, AQI lookup and failure, circuit breaker (low confidence, injection, gate failure), degraded mode (model error, bad schema, non-JSON), emergency floor under total AI failure, floor not downgradable, caching, sanitising, civic Open311, rumour hold, fact-check false verdict, USGS corroboration, not-credible report, an adapter whose plan throws falls back to the floor |
 | `tests/clinical.test.ts` | 41 | CPCB AQI at every band boundary and interpolation, CO unit conversion, response parsing, interaction table and brand aliases, nine emergency phrases, FHIR bundle validity and rejection, signed packet round-trip, tamper, wrong key, QR size limit |
 | `tests/civic.test.ts` | 18 | CAP escaping, UTC timestamp, draft status and mappings, Open311 payload, civic floor, fact-check mapping, USGS distance and corroboration |
 | `tests/core.test.ts` | 24 | Decisions response mapping and rejection, rate-limit key ignores a forged X-Forwarded-For prefix, idle clients forgotten, breaker thresholds, ledger chain, request schema, sanitiser, LRU cache, rate limiter, registry, JSON-schema generation |
@@ -43,7 +43,7 @@ Every test calls real code or renders a real component; model calls and network 
 
 ## Coverage (V8, `src/lib` and `src/components`)
 
-Statements 100%, branches 98.58%, functions 100%, lines 100%. The 6 uncovered branches are `??` fallbacks that cannot run (for example `?? ''` after an index that always exists), kept because `noUncheckedIndexedAccess` requires them. Real output: [test-results.txt](test-results.txt).
+Statements 100% (849/849), branches 98.78% (407/412), functions 100% (292/292), lines 100% (734/734). The 5 uncovered branches are `??` fallbacks that cannot run (for example `?? ''` after an index that always exists, or `?? 'Severe'` after a lookup inside a fixed table), kept because `noUncheckedIndexedAccess` requires them. Real output: [test-results.txt](test-results.txt).
 
 ## Live deployment checks
 
@@ -77,7 +77,7 @@ A packet from that deployment was then checked with `POST /api/packet/verify`: `
 
 **Recovery, 14:33 UTC, commit `1c40c47`:** all four cases succeeded again (`emergency`, `act`, `act`, `emergency`, three gate answers each). Only the medicine text made a new extraction call (4,028 ms, 269 tokens); the others were answered from the per-instance cache filled by the previous attempt.
 
-The browser buttons were not clicked on the live site; the checks used the same JSON the buttons send. `npm run smoke:live` (local, with the app's own extractor and decider) has **not** been run with the new script, because no key is stored on the development machine.
+The browser buttons were not clicked on the live site; the checks used the same JSON the buttons send. `npm run smoke:live` (local, with the app's own extractor and decider) was not re-run after the scripts moved to `tools/smoke-live.mts`; it calls the real Gemini API, so it is run by hand, never in CI.
 
 ## What is NOT covered
 

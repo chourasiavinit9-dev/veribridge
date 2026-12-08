@@ -17,13 +17,13 @@
 
 ## Client
 
-Measured on 8 December 2026, after the code quality pass, from the production build (`npm run build`, Next 16.5 with Turbopack) by reading the script and stylesheet tags in `.next/server/app/index.html` and gzipping each file at level 9:
+Measured on 8 December 2026, after the second code quality pass, from the production build (`npm run build`, Next 16.5 with Turbopack) by reading the script and stylesheet tags in `.next/server/app/index.html` and gzipping each file at level 9:
 
 | Metric | Value |
 |---|---|
 | Routes | `/` is statically prerendered; four API routes are dynamic |
-| Scripts loaded by `/` | 8 files, 682.2 KB raw, **208.6 KB gzip** (includes the React and Next runtime); no client libraries beyond React |
-| All client chunks | 9 files, 209.8 KB gzip; the extra file is the result view |
+| Scripts loaded by `/` | 8 files, 681.3 KB raw, **208.3 KB gzip** (includes the React and Next runtime); no client libraries beyond React |
+| All client chunks | 9 files, 209.5 KB gzip; the extra file is the result view |
 | Styles | 1 file, 13.4 KB raw, **3.8 KB gzip**; animations use only `transform` and none run under `prefers-reduced-motion` |
 | HTML of `/` | 5.3 KB gzip |
 | Result view (QR, ledger, evidence) | Separate chunk loaded with `next/dynamic` (`src/components/ResultRegion.tsx`) after the first answer; not in the initial scripts |

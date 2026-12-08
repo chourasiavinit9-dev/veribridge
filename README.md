@@ -80,7 +80,7 @@ Every step is written to a hash-chained **ledger** that the UI shows and the API
  ranked actions + evidence + ledger + (only if confident) signed FHIR QR / CAP 1.2 / Open311 drafts
 ```
 
-Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ADAPTERS.md](ADAPTERS.md)). The pipeline does not change.
+Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ARCHITECTURE.md](ARCHITECTURE.md#adding-an-adapter)). The pipeline does not change.
 
 ## Assumptions
 
@@ -124,19 +124,23 @@ npm run dev                    # http://localhost:3000
 **No-login demo path:** open the app and press one of the four example buttons (messy medical history, viral news forward, traffic accident, weather emergency), or attach a photo or voice note.
 Gemini model documentation used for these choices: https://ai.google.dev/gemini-api/docs/changelog
 
-## Evidence by criterion
+## Documentation
 
-| Criterion | Evidence |
+This README is the entry point; every other document is one level down and covers one topic.
+
+| Document | What it covers |
 |---|---|
-| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
-| Security | [SECURITY.md](SECURITY.md), `src/lib/http/secureRoute.ts`, `src/lib/core/media.ts`, `next.config.mjs` |
-| Code quality | [CODE_QUALITY.md](CODE_QUALITY.md), `eslint.config.mjs` |
-| Testing | [TESTING.md](TESTING.md), [test-results.txt](test-results.txt) |
-| Efficiency | [EFFICIENCY.md](EFFICIENCY.md) |
-| Accessibility | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
-| API | [API_DOCS.md](API_DOCS.md) |
-| Architecture and AI | [ARCHITECTURE.md](ARCHITECTURE.md), [AI.md](AI.md) |
-| Summary scorecard | [SCORECARD.md](SCORECARD.md) |
-| Self-audit with scores and weakest points | [AUDIT.md](AUDIT.md) |
-| Replaceable UI | [UI_CONTRACT.md](UI_CONTRACT.md) |
-| Responsive, installable UI | Lime-and-blue bento layout (1, 2 or 12 columns), animated, tested at six viewports from 320 to 1920 px; installable via `src/app/manifest.ts` |
+| [SCORECARD.md](SCORECARD.md) | Proof and command per judged criterion, plus the self-audit history with before and after numbers |
+| [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) | Requirement → feature → file → test matrix |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, request flow, failure modes, design decisions, how to add an adapter |
+| [AI.md](AI.md) | Models, prompts, schemas, fallback, sanitising |
+| [API_DOCS.md](API_DOCS.md) | Every route: input, responses, error codes |
+| [SECURITY.md](SECURITY.md) | Threat model, validation, headers, rate limits, known limits |
+| [CODE_QUALITY.md](CODE_QUALITY.md) | Standards, the rule that enforces each, measured numbers |
+| [TESTING.md](TESTING.md) | Commands, suite map, coverage, live checks, what is not covered; real output in [test-results.txt](test-results.txt) |
+| [EFFICIENCY.md](EFFICIENCY.md) | Model calls, caching, bundle size, live latency and tokens |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md) | WCAG 2.2 AA work, axe coverage, manual checks |
+| [UI_CONTRACT.md](UI_CONTRACT.md) | The one API contract a replacement UI needs |
+| [tools/README.md](tools/README.md) | The gate and the helper scripts |
+
+The UI is a lime-and-blue bento layout (1, 2 or 12 columns), tested at six viewports from 320 to 1920 px and installable via `src/app/manifest.ts`.
