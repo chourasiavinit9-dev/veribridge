@@ -33,7 +33,14 @@ function runner(ctx: Context, add: Add): Run {
 const OPTIONAL: ReadonlyArray<readonly [string, Dimension, string, string]> = [
   ['lint', 'Code Quality', 'npm run lint passes with zero warnings', 'npm run lint --silent -- --max-warnings 0'],
   ['format:check', 'Code Quality', 'formatting matches Prettier', 'npm run format:check --silent'],
-  ['check:unused', 'Code Quality', 'no unused files, exports or dependencies (knip)', 'npm run check:unused --silent'],
+  [
+    'check:unused',
+    'Code Quality',
+    'no unused files, exports, packages or CSS classes',
+    'npm run check:unused --silent',
+  ],
+  ['check:exports', 'Code Quality', 'every export is used by another file', 'npm run check:exports --silent'],
+  ['check:links', 'Problem Alignment', 'every relative Markdown link resolves', 'npm run check:links --silent'],
 ]
 
 export function runCommands(ctx: Context, add: Add): void {

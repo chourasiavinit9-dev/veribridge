@@ -6,6 +6,8 @@ Every file is typed TypeScript (`.mts`), run directly by Node 22.18 or later, an
 | File | What it does | Run with |
 |---|---|---|
 | `score-check.mts` and `score/` | The pre-submit gate: runs lint, format, unused-code, typecheck, tests, E2E, build and audit, then static checks per judged dimension (one module per dimension in `score/`) | `npm run score` (`-- --static` skips the commands) |
+| `check-links.mts` | Fails on a relative Markdown link whose file or heading does not exist, or a web link that is not https | `npm run check:links` |
+| `check-css.mts` | Fails on a class in `src/styles` that no file in `src` uses (classes built as `prefix-${value}` count) | part of `npm run check:unused` |
 | `check-exports.mts` | Fails on an export in `src/lib`, `src/hooks` or `src/components` that no other file uses | `npm run check:exports` |
 | `smoke-build.mts` | Starts the production build and checks the key routes with AI unconfigured | `npm run smoke:build` (after `npm run build`) |
 | `smoke-live.mts` and `ts-hooks.mts` | Calls the real Gemini API through the app's own extractor and decider | `npm run smoke:live` (needs a key in `.env.local`) |

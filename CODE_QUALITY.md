@@ -17,7 +17,8 @@ Every standard below is enforced by a tool that runs in CI (`.github/workflows/c
 | No regexes that can backtrack badly or are hard to read; no commands resolved from `PATH` | `sonarjs/super-linear-regex`, `sonarjs/regex-complexity`, `sonarjs/no-os-command-from-path` |
 | Every `eslint-disable` carries its reason; stale ones fail | `reportUnusedDisableDirectives: 'error'` |
 | One code format | Prettier 3.10.1 (`.prettierrc.json`, width 120), `npm run format:check`; Markdown and saved output are excluded (`.prettierignore`) |
-| No unused files, exports or dependencies | `npm run check:unused` (knip 6.48.0, `knip.json`) and `npm run check:exports` (`tools/check-exports.mts`) |
+| No unused files, exports, dependencies or CSS classes | `npm run check:unused` (knip 6.48.0 with `knip.json`, then `tools/check-css.mts`) and `npm run check:exports` (`tools/check-exports.mts`) |
+| No broken relative links in the docs | `npm run check:links` (`tools/check-links.mts`) |
 
 ## Structure
 

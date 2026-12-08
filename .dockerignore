@@ -1,7 +1,0 @@
-node_modules
-.next
-.git
-coverage
-smoke-output
-.env*
-!.env.example

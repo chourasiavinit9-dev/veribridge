@@ -9,12 +9,13 @@
 | `npm run test:e2e` | Playwright against a production build on port 3100, whose Gemini calls go to a local mock (`e2e/mock-gemini.mjs`) so runs are offline and repeatable (`PW_CHANNEL=chrome` uses installed Chrome if Playwright's browser cannot be downloaded) |
 | `npm run smoke:build` | Starts the existing production build on port 3300 and checks home, health, adapters, headers, 400, 415 and the emergency floor with AI unconfigured |
 | `npm run check:exports` | Fails on exported names that no other file uses |
-| `npm run check:unused` | knip: fails on unused files, exports or dependencies |
+| `npm run check:unused` | knip, then `tools/check-css.mts`: fails on unused files, exports, dependencies or CSS classes |
+| `npm run check:links` | Fails on a relative Markdown link whose file or heading does not exist |
 | `npm run format:check` | Prettier: fails if any code file is not formatted |
 | `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local`; like every tool in `tools/`, it needs Node 22.18 or later); not part of CI |
 | `npm run score` | Lint, typecheck, tests, E2E, build, audit and static checks |
 
-CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export and unused-code checks, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
+CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export, unused-code and link checks, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
 
 ## Suite map: 245 Vitest tests in 15 files, plus 43 Playwright tests in 3 files
 
@@ -86,6 +87,5 @@ The browser buttons were not clicked on the live site; the checks used the same 
 - **Live Gemini quality beyond the checks above.** One synthetic photo and one synthetic voice clip were tested live; real handwriting, noisy recordings, other languages and prompt injection beyond one sample were not. Live calls never run in CI (E2E uses the local mock in `e2e/mock-gemini.mjs`).
 - Real microphone dictation (the Web Speech API is replaced by a fake in tests) and real device location.
 - Live Open-Meteo (air and weather), Fact Check and USGS responses are tested through fixtures shaped from their documentation, not through live calls.
-- Docker image build (no Docker daemon in the sandbox).
 - Manual screen-reader testing, and non-English input.
 - jsdom prints a harmless "HTMLCanvasElement getContext not implemented" message from axe; it does not affect results.

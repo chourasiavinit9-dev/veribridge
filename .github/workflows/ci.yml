@@ -16,6 +16,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run check:exports
       - run: npm run check:unused
+      - run: npm run check:links
       - run: npm test
       - run: npm run build
       - run: npm run smoke:build

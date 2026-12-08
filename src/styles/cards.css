@@ -172,9 +172,6 @@
   grid-column: 1 / -1;
   min-width: 0;
 }
-.span-all {
-  grid-column: 1 / -1;
-}
 
 @media (min-width: 40rem) {
   .bento {
