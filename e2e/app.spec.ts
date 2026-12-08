@@ -107,6 +107,21 @@ test('a photo alone can be submitted and the 112 safety net shows when AI is una
   await expectNoAxeViolations(page)
 })
 
+test('a voice note alone is transcribed, and a red flag in the transcript brings the emergency number', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByLabel('Voice note').setInputFiles('samples/voice-note.wav')
+  await expect(page.getByText('Attached: voice-note.wav')).toBeVisible()
+  await page.getByRole('button', { name: 'Bridge to verified actions' }).click()
+  const heading = page.getByRole('heading', { level: 2, name: /emergency signs detected/i })
+  await expect(heading).toBeFocused({ timeout: RESULT_TIMEOUT_MS })
+  await expect(page.getByText('Call 112 now')).toBeVisible()
+  await page.getByText(/Glass-box ledger/).click()
+  await expect(page.getByText(/On transcribed or photographed text: Emergency rules fired/)).toBeVisible()
+  await expectNoAxeViolations(page)
+})
+
 test('the traffic accident example triggers the emergency floor and Good Samaritan guidance', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Traffic accident' }).click()

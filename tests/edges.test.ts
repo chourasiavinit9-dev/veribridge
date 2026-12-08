@@ -92,18 +92,6 @@ describe('clinical adapter edges', () => {
     expect(plan.evidence.some((item) => item.id === 'aqi')).toBe(false)
   })
 
-  it('adds no air action when air-quality evidence carries no index value', () => {
-    const noValue: Evidence = {
-      id: 'aqi',
-      kind: 'air-quality',
-      title: 'AQI',
-      detail: '-',
-      source: 'test',
-      verified: true,
-    }
-    expect(clinicalActions(CLINICAL_EXTRACT, [noValue]).map((action) => action.id)).toEqual(['act-ddi-1', 'act-share'])
-  })
-
   it('gives general air advice to someone without a respiratory condition', async () => {
     const extraction = { ...CLINICAL_EXTRACT, conditions: [], hasRespiratoryCondition: false }
     const plan = await new Pipeline(fakeProviders({ extraction, fetchJson: async () => SMOGGY_AIR })).run(clinical, {
@@ -134,6 +122,28 @@ describe('clinical adapter edges', () => {
     )
     expect(plan.artifacts.packet).toMatch(/^VB1\./)
     expect(plan.artifacts.qrSvg).toBeUndefined()
+  })
+})
+
+describe('clinical air-quality action', () => {
+  const air = (value?: number): Evidence => ({
+    id: 'aqi',
+    kind: 'air-quality',
+    title: 'AQI',
+    detail: '-',
+    source: 'test',
+    verified: true,
+    ...(value === undefined ? {} : { value }),
+  })
+  const actionIds = (evidence: Evidence) => clinicalActions(CLINICAL_EXTRACT, [evidence]).map((action) => action.id)
+
+  it('adds the air action from AQI 201 ("Poor" on the CPCB scale) and not at 200', () => {
+    expect(actionIds(air(200))).not.toContain('act-aqi')
+    expect(actionIds(air(201))).toContain('act-aqi')
+  })
+
+  it('adds no air action when air-quality evidence carries no index value', () => {
+    expect(actionIds(air())).toEqual(['act-ddi-1', 'act-share'])
   })
 })
 

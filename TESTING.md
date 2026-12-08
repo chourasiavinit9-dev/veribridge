@@ -11,13 +11,14 @@
 | `npm run check:exports` | Fails on exported names that no other file uses |
 | `npm run check:unused` | knip, then `tools/check-css.mts`: fails on unused files, exports, dependencies or CSS classes |
 | `npm run check:links` | Fails on a relative Markdown link whose file or heading does not exist |
+| `npm run check:mutations` | Breaks 12 safety rules one at a time and fails if the unit tests miss any (slow, run by hand) |
 | `npm run format:check` | Prettier: fails if any code file is not formatted |
 | `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local`; like every tool in `tools/`, it needs Node 22.18 or later); not part of CI |
 | `npm run score` | Lint, typecheck, tests, E2E, build, audit and static checks |
 
 CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export, unused-code and link checks, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
 
-## Suite map: 245 Vitest tests in 15 files, plus 43 Playwright tests in 3 files
+## Suite map: 253 Vitest tests in 16 files, plus 44 Playwright tests in 3 files
 
 | File | Tests | Covers |
 |---|---|---|
@@ -32,19 +33,39 @@ CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the expo
 | `tests/fallback.test.ts` | 8 | Non-numeric error status is not transient; Model order (always two different models), transient versus permanent errors, one call in the normal case, 503 then success on the fallback, all models failing leaves the 112 safety net with no upstream error text, no retry on 400 or on a schema failure |
 | `tests/schemas.test.ts` | 20 | Valid, invalid and edge cases for the clinical and civic extraction schemas, request coordinates and text length, the verify request and the plan shape |
 | `tests/routes-service.test.ts` | 3 | The analyze route with the real service and pipeline (only the Gemini SDK mocked): success, every model failing gives a degraded plan with no upstream text, identical repeat served from the cache |
-| `tests/edges.test.ts` | 17 | Traffic report with a location makes no weather or quake lookup; Fact-check and USGS parsing edges, CO unit conversion, no-AQI and non-respiratory air advice, "no interaction" headline, QR withheld for oversized packets, wrongly shaped signed packet, network-failure fallback log, LRU order, one-byte media, declared oversize body, client file errors |
+| `tests/edges.test.ts` | 19 | Air action from AQI 201 and not at 200, none without an index value; traffic report with a location makes no weather or quake lookup; Fact-check and USGS parsing edges, CO unit conversion, no-AQI and non-respiratory air advice, "no interaction" headline, QR withheld for oversized packets, wrongly shaped signed packet, network-failure fallback log, LRU order, one-byte media, declared oversize body, client file errors |
 | `tests/components.test.tsx` | 8 | Server render shows the dictation fallback; Degraded result view (unverified actions, flagged ledger steps, no empty sections), unverified evidence, CAP output without QR, voice-note preview and removal, default adapter, dictation appending and interim results, dictation disappearing |
 | `tests/home.test.tsx` | 7 | New bento home: one h1, `tel:112` link, live counts from the registry, step order, decorative graphics hidden from assistive tech, nav links resolve to real sections, axe on the whole page, installable manifest |
-| `tests/ui.test.tsx` | 20 | axe on form and result, labels and descriptions, submit payload, focus moves to the result, error alerts per status, network and malformed-response failure, photo upload with preview alt text, wrong type and > 4 MB rejected with linked alerts, remove attachment, example buttons, device location granted, refused and unsupported, dictation unsupported, dictation with `aria-pressed`, Hindi language and transcript appended, status shown as text, QR alt text |
-| `e2e/app.spec.ts` | 14 | Happy path through the local Gemini mock (first model 503 twice, fallback answers, interaction warning and QR shown); every input type has a visible control; axe (WCAG 2.2 AA tags) on home, emergency, degraded and photo results and at 320 px; skip link; emergency number with AI failing; honest degraded result; keyboard adapter selection; photo-only submit with focus on the result; traffic accident example → 112 + Good Samaritan; disguised file rejected; reflow at 320 px; full keyboard-only flow; API validation; security headers incl. Permissions-Policy |
+| `tests/ui.test.tsx` | 22 | axe on form and result, labels and descriptions, submit payload, focus moves to the result, error alerts per status, network and malformed-response failure, photo upload with preview alt text, voice note sent as base64, an empty final speech result adds nothing, wrong type and > 4 MB rejected with linked alerts, remove attachment, example buttons, device location granted, refused and unsupported, dictation unsupported, dictation with `aria-pressed`, Hindi language and transcript appended, status shown as text, QR alt text |
+| `tests/shell.test.tsx` | 4 | Root layout: `lang`, skip link first and pointing at `<main>`, landmark order, footer emergency note; attachment hook with no file and before the input mounts |
+| `e2e/app.spec.ts` | 15 | Happy path through the local Gemini mock (first model 503 twice, fallback answers, interaction warning and QR shown); a voice note alone is transcribed and the red flag in the transcript brings "Call 112 now"; every input type has a visible control; axe (WCAG 2.2 AA tags) on home, emergency, degraded and photo results and at 320 px; skip link; emergency number with AI failing; honest degraded result; keyboard adapter selection; photo-only submit with focus on the result; traffic accident example → 112 + Good Samaritan; disguised file rejected; reflow at 320 px; full keyboard-only flow; API validation; security headers incl. Permissions-Policy |
 | `e2e/states.spec.ts` | 16 | Home, emergency, degraded and verified-plan states at 320, 390, 820 and 1280 px: zero axe violations and no horizontal scroll |
 | `e2e/responsive.spec.ts` | 13 | Six viewports (320, 390, 844x390 landscape, 820, 1280, 1920 px): no horizontal scroll and zero axe violations; every button, link and radio target >= 44 px; grid is 1, 2 then 12 columns; `prefers-reduced-motion` removes all animation and motion is present otherwise; nav pills jump to sections; manifest, icon and zoom-friendly viewport; the emergency result reflows on a 360 px phone |
 
 Every test calls real code or renders a real component; model calls and network are replaced by injected fakes (`tests/helpers.ts`), never by asserting on literals.
 
-## Coverage (V8, `src/lib` and `src/components`)
+## Coverage (V8, every `.ts` and `.tsx` file in `src`)
 
-Statements 100% (849/849), branches 98.78% (407/412), functions 100% (292/292), lines 100% (734/734). The 5 uncovered branches are `??` fallbacks that cannot run (for example `?? ''` after an index that always exists, or `?? 'Severe'` after a lookup inside a fixed table), kept because `noUncheckedIndexedAccess` requires them. Real output: [test-results.txt](test-results.txt).
+Statements 100% (933/933), branches 100% (441/441), functions 100% (316/316), lines 100% (811/811), over 77 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
+
+## Mutation check
+
+`npm run check:mutations` (`tools/check-mutations.mts`) breaks one safety rule at a time, runs the unit tests, and restores the file. Real output from 8 December 2026: **12 of 12 broken rules caught**. One rule (the air advisory starting at AQI 201) survived the first run; the boundary test in `tests/edges.test.ts` was added because of it.
+
+| Rule broken | Failing tests | First test that caught it |
+|---|---|---|
+| Clinical emergency rule: chest pain | 3 | `clinical emergency floor fires for: He has chest pain since morning` |
+| Civic emergency rule: road accident with injured people | 1 | `road and heat emergency rules fires on an accident with injured people and adds Good Samaritan guidance` |
+| The emergency floor decides the status and cannot be downgraded | 2 | `pipeline with photos and voice notes runs the emergency rules on a transcribed voice note, so speech alone can trigger 112` |
+| The breaker trips on low gate confidence | 2 | `circuit breaker trips at confidence just below the threshold and not at it` |
+| The breaker trips on a suspected prompt injection | 2 | `circuit breaker trips when gates are unavailable or the injection gate fires` |
+| Dispatch artifacts are withheld when the breaker trips | 3 | `pipeline: circuit breaker withholds artifacts and asks for human review when a gate is low confidence` |
+| Drug interactions match in either order | 4 | `drug interactions reports each pair once and ignores duplicates and blanks` |
+| The air advisory starts at CPCB "Poor" (201) | 1 | `clinical air-quality action adds the air action from AQI 201 ("Poor" on the CPCB scale) and not at 200` |
+| IMD heavy rain starts at 64.5 mm | 1 | `IMD weather thresholds flags heavy rain from 64.5 mm and not below` |
+| A packet signature must verify | 1 | `POST /api/packet/verify confirms a genuine packet and rejects a tampered one` |
+| The ledger hash chain is checked | 1 | `pipeline: clinical happy path produces a hash chain that verifies and detects tampering` |
+| Only transient model errors fall back to the next model | 1 | `model fallback does not retry or fall back on a non-transient error` |
 
 ## Live deployment checks
 

@@ -117,6 +117,7 @@ npm run dev                    # http://localhost:3000
 | `npm run check:exports` | Fails on exported names no other file uses |
 | `npm run check:unused` | knip, then a CSS check: fails on unused files, exports, dependencies or CSS classes |
 | `npm run check:links` | Fails on a relative Markdown link whose file or heading does not exist |
+| `npm run check:mutations` | Breaks 12 safety rules one at a time; every break must fail a test |
 | `npm run format` / `npm run format:check` | Prettier: format the code, or fail if it is not formatted |
 | `npm run smoke:live` | Real Gemini calls through the app's own extractor and decider (needs a key in `.env.local`) |
 | `node tools/check-live.mts <url>` | Sends the four sample inputs to a deployment and saves the replies |
