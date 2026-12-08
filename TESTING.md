@@ -18,7 +18,7 @@
 
 CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export, unused-code and link checks, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
 
-## Suite map: 264 Vitest tests in 17 files, plus 64 Playwright tests in 4 files
+## Suite map: 268 Vitest tests in 18 files, plus 66 Playwright tests in 4 files
 
 | File | Tests | Covers |
 |---|---|---|
@@ -38,8 +38,9 @@ CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the expo
 | `tests/home.test.tsx` | 7 | New bento home: one h1, `tel:112` link, live counts from the registry, step order, decorative graphics hidden from assistive tech, nav links resolve to real sections, axe on the whole page, installable manifest |
 | `tests/ui.test.tsx` | 22 | axe on form and result, labels and descriptions, submit payload, focus moves to the result, error alerts per status, network and malformed-response failure, photo upload with preview alt text, voice note sent as base64, an empty final speech result adds nothing, wrong type and > 4 MB rejected with linked alerts, remove attachment, example buttons, device location granted, refused and unsupported, dictation unsupported, dictation with `aria-pressed`, Hindi language and transcript appended, status shown as text, QR alt text |
 | `tests/security.test.ts` | 10 | Page CSP (nonce, `'strict-dynamic'`, no `'unsafe-*'` in production, `'unsafe-eval'` only in development), fresh nonce per view, proxy forwards the policy, matcher skips API and static files; prompt injection cannot downgrade an emergency, close the fence early or reach the model outside it |
+| `tests/location.test.tsx` | 4 | Device location says what went wrong and what to do: location services off, a timeout, refused permission, and plain http (where the browser is not even asked) |
 | `tests/shell.test.tsx` | 4 | Root layout: `lang`, skip link first and pointing at `<main>`, landmark order, footer emergency note; attachment hook with no file and before the input mounts |
-| `e2e/app.spec.ts` | 16 | Happy path through the local Gemini mock (first model 503 twice, fallback answers, interaction warning and QR shown); a voice note alone is transcribed and the red flag in the transcript brings "Call 112 now"; every input type has a visible control; axe (WCAG 2.2 AA tags) on home, emergency, degraded and photo results and at 320 px; skip link; emergency number with AI failing; honest degraded result; keyboard adapter selection; photo-only submit with focus on the result; traffic accident example → 112 + Good Samaritan; disguised file rejected; reflow at 320 px; full keyboard-only flow; API validation; page nonce CSP with no unsafe source and a fresh nonce per request, COOP, CORP and the API's `default-src 'none'`; the whole flow with zero CSP issues reported by Chrome |
+| `e2e/app.spec.ts` | 18 | "Use my location" in a real browser fills the coordinates when location is allowed and explains how to allow it when refused; happy path through the local Gemini mock (first model 503 twice, fallback answers, interaction warning and QR shown); a voice note alone is transcribed and the red flag in the transcript brings "Call 112 now"; every input type has a visible control; axe (WCAG 2.2 AA tags) on home, emergency, degraded and photo results and at 320 px; skip link; emergency number with AI failing; honest degraded result; keyboard adapter selection; photo-only submit with focus on the result; traffic accident example → 112 + Good Samaritan; disguised file rejected; reflow at 320 px; full keyboard-only flow; API validation; page nonce CSP with no unsafe source and a fresh nonce per request, COOP, CORP and the API's `default-src 'none'`; the whole flow with zero CSP issues reported by Chrome |
 | `e2e/states.spec.ts` | 28 | Seven states (home, emergency, degraded, review, act, loading, error) at 320, 390, 820 and 1280 px: zero axe violations (WCAG 2.2 AA and best-practice tags) and no horizontal scroll |
 | `e2e/a11y.spec.ts` | 7 | Tab order equals reading order from the skip link; every focus ring solid, at least 2 px and 3:1 against its surroundings; forced colours (borders, Highlight focus, all text at 4.5:1); more contrast; text-spacing overrides at 320 and 1280 px clip nothing; the keyboard flow at 400% zoom |
 | `e2e/responsive.spec.ts` | 13 | Six viewports (320, 390, 844x390 landscape, 820, 1280, 1920 px): no horizontal scroll and zero axe violations; every button, link and radio target >= 44 px; grid is 1, 2 then 12 columns; `prefers-reduced-motion` removes all animation and motion is present otherwise; nav pills jump to sections; manifest, icon and zoom-friendly viewport; the emergency result reflows on a 360 px phone |
@@ -48,7 +49,7 @@ Every test calls real code or renders a real component; model calls and network 
 
 ## Coverage (V8, every `.ts` and `.tsx` file in `src`)
 
-Statements 100% (950/950), branches 100% (445/445), functions 100% (319/319), lines 100% (826/826), over 80 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
+Statements 100% (958/958), branches 100% (451/451), functions 100% (320/320), lines 100% (830/830), over 80 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
 
 ## Mutation check
 

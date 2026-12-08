@@ -195,3 +195,22 @@ test('the whole flow works with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.locator(':focus')).toBeVisible()
 })
+
+test.describe('device location in a real browser', () => {
+  test.use({ geolocation: { latitude: 28.61394, longitude: 77.20902 }, permissions: ['geolocation'] })
+
+  test('"Use my location" fills latitude and longitude from the device when location is allowed', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /use my location/i }).click()
+    await expect(page.getByText('Location added.')).toBeVisible()
+    await expect(page.getByLabel(/latitude/i)).toHaveValue('28.6139')
+    await expect(page.getByLabel(/longitude/i)).toHaveValue('77.209')
+  })
+})
+
+test('"Use my location" explains how to allow location when the browser refuses it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /use my location/i }).click()
+  await expect(page.getByText(/permission was not given\. Allow location for this site/i)).toBeVisible()
+  await expect(page.getByLabel(/latitude/i)).toHaveValue('')
+})
