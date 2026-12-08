@@ -1,14 +1,18 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
-/** The axe rule sets for WCAG 2.0 A and AA, 2.1 AA and 2.2 AA. */
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
+/** The axe rule sets for WCAG 2.0 A and AA, 2.1 AA and 2.2 AA, plus axe's best-practice rules. */
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']
 
 /** How long a submit may take to show its result; the 503-fallback path retries and waits between attempts. */
 export const RESULT_TIMEOUT_MS = 25_000
 
-export async function expectNoAxeViolations(page: Page): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
+/** Runs axe on the page; `except` names rules a test replaces with a more precise check of its own. */
+export async function expectNoAxeViolations(page: Page, except: readonly string[] = []): Promise<void> {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(AXE_TAGS)
+    .disableRules([...except])
+    .analyze()
   expect(violations).toEqual([])
 }
 

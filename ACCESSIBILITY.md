@@ -1,75 +1,67 @@
 # Accessibility
 
-Target: **WCAG 2.2 AA**. No AAA claim is made.
+Target: **WCAG 2.2 AA**. No AAA claim is made, and no manual screen-reader result is claimed: the template at the end is empty until a person fills it in.
 
-## Implemented
+## WCAG 2.2 AA, criterion by criterion
 
-| Practice | WCAG | Where |
-|---|---|---|
-| `<html lang="en">`, one `h1`, ordered headings, header/main/footer landmarks; examples in a labelled section | 1.3.1, 2.4.6 | `src/app/layout.tsx`, `page.tsx`, `ExampleButtons.tsx` |
-| Skip-to-content link is the first focusable element; `main` is focusable | 2.4.1 | `layout.tsx`, `src/styles/*.css` |
-| Every control has a visible label: radios in a `fieldset`/`legend`, text box, photo, voice note, dictation language, coordinates | 1.3.1, 3.3.2, 4.1.2 | `Workbench.tsx`, `AdapterPicker.tsx`, `AttachmentField.tsx`, `VoiceDictation.tsx`, `CoordinateFields.tsx` |
-| File inputs have help text (formats and size) linked with `aria-describedby`; errors use `role="alert"`, are linked to the input and set `aria-invalid` | 3.3.1, 3.3.3 | `AttachmentField.tsx` |
-| Errors are prevented early: wrong type or > 4 MB is rejected before upload with a plain-language message | 3.3.1 | `src/lib/client/files.ts` |
-| Dictation toggle uses `aria-pressed`; "Listening…" is announced in a polite live region; unsupported browsers get a text alternative, never a dead button | 4.1.2, 4.1.3 | `VoiceDictation.tsx` |
-| Voice is optional: everything can be typed, and voice notes can be attached instead of dictated | 1.1.1 | `Workbench.tsx` |
-| Location is only requested when the person presses "Use my location"; the result or refusal is announced | 3.2.2, 4.1.3 | `LocationButton.tsx`, `useDeviceLocation.ts` |
-| Loading is announced (`role="status"`, `aria-live="polite"`, `aria-atomic`) and the form sets `aria-busy` | 4.1.3 | `ResultRegion.tsx`, `Workbench.tsx` |
-| When the result arrives, focus moves to its heading so keyboard and screen-reader users land on it | 2.4.3, 3.2.2 | `PlanView.tsx` |
-| Status never relies on colour: icon + text (Emergency, Ready, Needs human review, AI unavailable); verification state is text on every item | 1.4.1 | `PlanView.tsx` |
-| Images have meaningful `alt`: the attached photo and the signed QR; the QR's packet is also given as focusable, labelled text | 1.1.1, 2.1.1 | `AttachmentField.tsx`, `ArtifactView.tsx` |
-| Visible 3 px focus ring; buttons, radios, selects, file and text inputs at least 44 px tall | 2.4.7, 2.5.8 | `src/styles/*.css` |
-| Reflow at 320 CSS px with no horizontal scrolling (fieldsets and file inputs constrained) | 1.4.10 | `src/styles/*.css`, `e2e/app.spec.ts` |
-| `prefers-reduced-motion` removes every animation and transition; entrance animations move only (no opacity fade) so text colours are always final; nothing flashes | 2.3.1, 2.3.3 | `src/styles/motion.css`, `e2e/responsive.spec.ts` |
-| Decorative graphics (starburst, waveform strip, loading dots) are `aria-hidden`; the real controls carry the meaning | 1.1.1, 1.3.1 | `Starburst.tsx`, `WaveCard.tsx`, `ResultRegion.tsx` |
-| Zoom is never disabled; `viewport-fit=cover` with `env(safe-area-inset-*)` padding keeps content clear of notches; coarse pointers get 48 px targets; high-contrast and forced-colours styles; print styles | 1.4.4, 2.5.8 | `layout.tsx`, `base.css`, `responsive.css` |
-| Focus ring colour adapts per card (lime on blue and navy on lime) so it is always visible | 2.4.7, 1.4.11 | `tokens.css`, `cards.css`, `plan.css` |
-| Colour contrast checked by axe in a real browser | 1.4.3, 1.4.11 | `e2e/app.spec.ts` |
+| Criterion | How it is met | File | Test |
+|---|---|---|---|
+| 1.1.1 Non-text content | The attached photo has alt text ("Attached: name"); a voice note is named on screen; the QR code has an accessible name and its packet is also given as focusable text; decorative graphics (starburst, waveform, loading dots) are `aria-hidden`. Every voice or photo input has a text alternative: everything can be typed, and dictation falls back to a text hint where the browser has no speech API | `AttachmentField.tsx`, `ArtifactView.tsx`, `Starburst.tsx`, `WaveCard.tsx`, `VoiceDictation.tsx` | `tests/ui.test.tsx`, `tests/home.test.tsx`, `tests/components.test.tsx` |
+| 1.3.1 Info and relationships | Landmarks (header, nav, main, footer), one `h1`, ordered headings, radios in a `fieldset` with a `legend`, help text linked with `aria-describedby` | `layout.tsx`, `page.tsx`, `AdapterPicker.tsx`, `AttachmentField.tsx` | `tests/shell.test.tsx` (landmark order), `tests/home.test.tsx`, axe |
+| 1.3.2 Meaningful sequence | Reading order equals tab order equals source order; no positive `tabindex` | all components | `e2e/a11y.spec.ts` ("Tab reaches every control once, in reading order") |
+| 1.4.1 Use of colour | Status is an icon plus text (Emergency, Ready, Needs human review, AI unavailable); every action and evidence item says "verified" or "not verified" in words | `PlanView.tsx` | `tests/ui.test.tsx` ("shows status as text, not colour alone") |
+| 1.4.3 Contrast (minimum) | Text colours checked in a real browser at six widths and in every result state; in forced-colours mode every visible text is measured against its rendered background (4.5:1) | `src/styles/tokens.css` | axe in `e2e/*.spec.ts`; `e2e/a11y.spec.ts` (forced colours) |
+| 1.4.4 Resize text | Zoom is never disabled; layout uses relative units | `layout.tsx` (`viewport`) | `e2e/responsive.spec.ts` (zoom-friendly viewport), `e2e/a11y.spec.ts` (400%) |
+| 1.4.10 Reflow | No horizontal scrolling at 320 CSS px, including at 400% zoom of a 1280 x 1024 window (320 x 256 CSS px), where the whole flow still works by keyboard | `src/styles/*.css` | `e2e/states.spec.ts` (seven states at 320 px), `e2e/a11y.spec.ts` |
+| 1.4.11 Non-text contrast | Every focus ring is solid, at least 2 px, and at least 3:1 against what surrounds it; the ring colour adapts per card (navy on lime, lime on blue, and navy again on the selected lime choice) | `base.css`, `cards.css`, `forms.css` | `e2e/a11y.spec.ts` ("every focus ring is solid, at least 2 px wide and 3:1"); this test found the 1:1 ring on the selected choice, now fixed |
+| 1.4.12 Text spacing | With line height 1.5, letter spacing 0.12em, word spacing 0.16em and paragraph spacing 2em forced on, no visible text is clipped and nothing scrolls sideways | `src/styles/*.css` | `e2e/a11y.spec.ts` (at 320 and 1280 px) |
+| 1.4.13 Content on hover or focus | No hover-only or focus-only content | — | — |
+| 2.1.1 Keyboard | Every feature works with the keyboard alone, including the result's ledger and the packet text | all components | `e2e/app.spec.ts` ("the whole flow works with the keyboard alone"), `e2e/a11y.spec.ts` |
+| 2.1.2 No keyboard trap | Tab moves through every control once and leaves the page | all components | `e2e/a11y.spec.ts` (tab order) |
+| 2.3.1 Three flashes | Nothing flashes | `motion.css` | — |
+| 2.3.3 Animation from interactions (supported, not claimed as AAA) | `prefers-reduced-motion` removes every animation and transition | `motion.css` | `e2e/responsive.spec.ts` |
+| 2.4.1 Bypass blocks | The skip link is the first focusable element and targets `main` | `layout.tsx` | `tests/shell.test.tsx`, `e2e/app.spec.ts`, `e2e/a11y.spec.ts` |
+| 2.4.3 Focus order | Source order; when a result arrives, focus moves to its heading | `PlanView.tsx` | `tests/ui.test.tsx`, `e2e/states.spec.ts` |
+| 2.4.6 Headings and labels | Descriptive headings and visible labels on every control | components | axe, `tests/ui.test.tsx` |
+| 2.4.7 Focus visible | 3 px ring on every focusable element; forced colours use `Highlight` | `base.css`, `responsive.css` | `e2e/a11y.spec.ts` |
+| 2.4.11 Focus not obscured (minimum) | No sticky header or overlay covers the focused element; `scroll-padding-top` keeps it clear | `base.css`, `responsive.css` | `e2e/a11y.spec.ts` (keyboard flow at 320 x 256) |
+| 2.5.3 Label in name | Accessible names start with the visible label text | components | axe |
+| 2.5.8 Target size (minimum) | Every button, link and radio is at least 44 CSS px tall; 48 px on coarse pointers | `base.css`, `forms.css`, `responsive.css` | `e2e/responsive.spec.ts` |
+| 3.1.1 Language of page | `<html lang="en">`; the dictation language can be set to Hindi | `layout.tsx`, `VoiceDictation.tsx` | `tests/shell.test.tsx`, `tests/ui.test.tsx` |
+| 3.2.2 On input | Nothing changes context on input; location is requested only when "Use my location" is pressed | `LocationButton.tsx` | `tests/ui.test.tsx` |
+| 3.3.1 Error identification | Wrong type or over 4 MB is rejected before upload with a plain message in `role="alert"`, linked to the input, which gets `aria-invalid` | `AttachmentField.tsx`, `src/lib/client/files.ts` | `tests/ui.test.tsx`, `e2e/states.spec.ts` (error state) |
+| 3.3.2 Labels or instructions | Every input has a label and format help | components | `tests/ui.test.tsx` |
+| 4.1.2 Name, role, value | Native controls; the dictation toggle uses `aria-pressed` | `VoiceDictation.tsx` | `tests/ui.test.tsx` |
+| 4.1.3 Status messages | Loading in `role="status"` with `aria-live="polite"` and `aria-atomic`, the form sets `aria-busy`; errors in `role="alert"`; "Listening" and location results are announced | `ResultRegion.tsx`, `Workbench.tsx`, `VoiceDictation.tsx`, `LocationButton.tsx` | `tests/ui.test.tsx`, `e2e/states.spec.ts` (loading state) |
 
-## Audited by (automated, all passing)
+User settings beyond WCAG AA are honoured too: `prefers-contrast: more` gives cards a solid 3 px border instead of a shadow, and forced colours keep every control's border (`responsive.css`, tested in `e2e/a11y.spec.ts`).
 
-- **vitest-axe**: form (with all inputs) and result view, zero violations (`tests/ui.test.tsx`).
-- **@axe-core/playwright** with `wcag2a, wcag2aa, wcag21aa, wcag22aa` on: the home page, the emergency result, the degraded result, the photo-attached result, and the page at 320 px wide (`e2e/app.spec.ts`).
-- **Keyboard-only E2E**: example → submit → focus lands on the result heading → focus remains visible (`e2e/app.spec.ts`).
-- **Responsive E2E**: six viewports from 320 px to 1920 px, no horizontal scroll, zero axe violations, 44 px targets (`e2e/responsive.spec.ts`).
-- **Every state at four widths**: home, emergency result, degraded result and verified plan (`act`, answered by the local Gemini mock) at 320, 390, 820 and 1280 px: zero axe violations and no horizontal scroll, 16 tests (`e2e/states.spec.ts`).
-- **Reflow E2E**: `scrollWidth` equals viewport width at 320 px.
-- Component tests assert accessible names, descriptions, `aria-pressed`, `aria-invalid`, alerts and focus (`tests/ui.test.tsx`).
+## Automated evidence
 
-## Latest automated run
-
-7 December 2026, `PW_CHANNEL=chrome npx playwright test e2e/states.spec.ts --reporter=line`:
-
-```
-[1/16] home at 320px: no axe violations, no horizontal scroll
-[2/16] emergency result at 320px: no axe violations, no horizontal scroll
-[3/16] degraded result at 320px: no axe violations, no horizontal scroll
-[4/16] verified plan (act) at 320px: no axe violations, no horizontal scroll
-... the same four states at 390, 820 and 1280 px ...
-16 passed (36.7s)
-```
-
-The six-viewport home-page run in `e2e/responsive.spec.ts` also passed (6 of 6) on the same day.
+- **axe in a real browser** (`@axe-core/playwright` 4.14.1, tags `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` and `best-practice`): the home page, and seven states (home, emergency, degraded, review, act, loading, error) at 320, 390, 820 and 1280 px, 28 tests in `e2e/states.spec.ts`; six viewports in `e2e/responsive.spec.ts`; emergency, degraded, photo and voice-note results in `e2e/app.spec.ts`. Zero violations.
+- **Checks axe cannot make** (`e2e/a11y.spec.ts`, 7 tests): tab order, focus-ring width and contrast, forced colours, more contrast, text spacing at two widths, and the keyboard flow at 400% zoom. Each was shown to fail when the behaviour it guards was broken.
+- **vitest-axe** on the form and the result view, and component tests for names, descriptions, `aria-pressed`, `aria-invalid`, live regions, alerts and focus (`tests/ui.test.tsx`, `tests/home.test.tsx`, `tests/components.test.tsx`).
+- **Lighthouse accessibility 100** on mobile and desktop ([EFFICIENCY.md](EFFICIENCY.md#lighthouse), [smoke-output/lighthouse-summary.json](smoke-output/lighthouse-summary.json)).
 
 ## Manual checks
 
-**Status: not yet performed.** A template for a person to fill in with VoiceOver or NVDA. Blank cells mean untested.
+**Status: not performed.** A template for a person to fill in. Blank cells mean untested; nothing here is claimed until a tester records it.
 
-Tester: ____  Date: ____  Screen reader and version: ____  Browser and OS: ____
+Tester: ____  Date: ____  Device, browser and OS: ____
 
-| # | Check | Expected | Result (pass/fail) | Notes |
-|---|---|---|---|---|
-| 1 | Press Tab once on page load, activate the link | "Skip to content" is announced and focus moves to main | | |
-| 2 | Navigate by headings and landmarks | One h1, ordered headings, header/main/footer | | |
-| 3 | Move through the form | Every control is announced with its label and state | | |
-| 4 | Attach a wrong or oversized file | The error is announced and tied to the input | | |
-| 5 | Submit the traffic accident example | Loading is announced, then focus lands on the result heading | | |
-| 6 | Read the emergency result | "Emergency" and the 112 action are announced first | | |
-| 7 | Toggle dictation | Pressed state and "Listening" are announced | | |
-| 8 | Use "Use my location" and deny it | The refusal is announced | | |
-| 9 | Complete the whole flow with the keyboard only | No trap; focus is always visible | | |
-| 10 | Zoom to 200% and 400% | No loss of content or horizontal scrolling | | |
+| # | Check | Expected | NVDA (Windows, Firefox or Chrome) | VoiceOver (macOS Safari or iOS) | TalkBack (Android Chrome) |
+|---|---|---|---|---|---|
+| 1 | Press Tab once on page load and activate the link | "Skip to main content" is announced and focus moves to the main content | | | |
+| 2 | Navigate by headings and by landmarks | One h1, ordered headings; header, navigation, main and footer | | | |
+| 3 | Move through the form | Every control is announced with its label, state and help text | | | |
+| 4 | Attach a wrong or oversized file | The error is announced and tied to the input | | | |
+| 5 | Submit the "Traffic accident" example | "Checking and verifying" is announced, then focus lands on the result heading | | | |
+| 6 | Read the emergency result | The status and "Call 112 now" come first | | | |
+| 7 | Toggle dictation | The pressed state and "Listening" are announced | | | |
+| 8 | Press "Use my location" and deny it | The refusal is announced | | | |
+| 9 | Complete the whole flow with the keyboard or swipe gestures only | No trap; focus is always visible | | | |
+| 10 | Zoom to 200% and 400% (or the system's largest text size) | No loss of content, no horizontal scrolling | | | |
 
 ## Limits
 
-Automated tools cover only part of WCAG; no manual screen-reader session (NVDA/VoiceOver) was recorded in this build. Output text is English; Hindi is supported for dictation input. A replacement UI must keep these behaviours ([UI_CONTRACT.md](UI_CONTRACT.md)).
+Automated tools cover only part of WCAG, and no screen-reader session has been recorded. Output text is English; Hindi is supported for dictation input. A replacement UI must keep these behaviours ([UI_CONTRACT.md](UI_CONTRACT.md)).

@@ -112,7 +112,7 @@ The Fact Check key is not set on the live site, so news claims show as unverifie
 |---|---|---|
 | Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md): every phrase of the statement → feature → UI control → code → test → live evidence | `node tools/check-live.mts <url>` |
 | Code quality | [CODE_QUALITY.md](CODE_QUALITY.md): every standard with the rule that enforces it and measured numbers | `npm run lint`, `npm run check:unused` |
-| Testing | [TESTING.md](TESTING.md): 253 unit and 44 E2E tests, 100% coverage of `src` (enforced), mutation check; real output in [test-results.txt](test-results.txt) | `npm run test:coverage`, `npm run test:e2e`, `npm run check:mutations` |
+| Testing | [TESTING.md](TESTING.md): 264 unit and 64 E2E tests, 100% coverage of `src` (enforced), mutation check; real output in [test-results.txt](test-results.txt) | `npm run test:coverage`, `npm run test:e2e`, `npm run check:mutations` |
 | Security | [SECURITY.md](SECURITY.md): threat model with code and test per attack; nonce CSP | `npm audit --audit-level=high` |
 | Efficiency | [EFFICIENCY.md](EFFICIENCY.md): model calls, caching, bundle, live latency and tokens | `npm run build` |
 | Accessibility | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA work and axe coverage | `npm run test:e2e` |

@@ -34,6 +34,8 @@ label {
     transform 0.2s var(--ease);
 }
 .choice:has(input:checked) {
+  /* The card's lime focus ring would vanish on the lime selected choice (1:1), so it turns navy here. */
+  --ring: var(--navy);
   color: var(--navy);
   background: var(--lime);
   border-color: var(--lime);
