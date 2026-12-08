@@ -2,40 +2,51 @@ import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/providers'
 import { COORDINATE_DECIMALS } from '../../constants'
-import { CPCB_BREAKPOINTS, CPCB_CATEGORIES, CPCB_INDEX_BOUNDS, CPCB_MAX_INDEX, type Pollutant } from '../../data/cpcb'
+import {
+  type AqiCategory,
+  CPCB_BANDS,
+  CPCB_MAX_INDEX,
+  CPCB_TOP_CATEGORY,
+  type Pollutant,
+  POLLUTANTS,
+} from '../../data/cpcb'
 
-type Category = (typeof CPCB_CATEGORIES)[number]
+interface Point {
+  concentration: number
+  index: number
+}
+
+/** Linear interpolation inside one band, as the CPCB method prescribes. */
+const interpolate = (low: Point, high: Point, concentration: number): number =>
+  Math.round(
+    low.index +
+      ((high.index - low.index) * (concentration - low.concentration)) / (high.concentration - low.concentration),
+  )
 
 export function subIndex(pollutant: Pollutant, concentration: number): number {
-  const bounds = CPCB_BREAKPOINTS[pollutant]
-  let lowBound = 0
-  let lowIndex = 0
-  for (const [band, highBound] of bounds.entries()) {
-    const highIndex = CPCB_INDEX_BOUNDS[band] ?? CPCB_MAX_INDEX
-    if (concentration <= highBound) {
-      return Math.round(lowIndex + ((highIndex - lowIndex) * (concentration - lowBound)) / (highBound - lowBound))
-    }
-    lowBound = highBound
-    lowIndex = highIndex
+  let low: Point = { concentration: 0, index: 0 }
+  for (const band of CPCB_BANDS) {
+    const high = { concentration: band.upTo[pollutant], index: band.index }
+    if (concentration <= high.concentration) return interpolate(low, high, concentration)
+    low = high
   }
   return CPCB_MAX_INDEX
 }
 
-export function categoryFor(index: number): Category {
-  const band = CPCB_INDEX_BOUNDS.findIndex((bound) => index <= bound)
-  return CPCB_CATEGORIES[band === -1 ? CPCB_CATEGORIES.length - 1 : band] ?? 'Severe'
+export function categoryFor(index: number): AqiCategory {
+  return CPCB_BANDS.find((band) => index <= band.index)?.category ?? CPCB_TOP_CATEGORY
 }
 
 type Concentrations = Partial<Record<Pollutant, number>>
 
 export interface AqiResult {
   index: number
-  category: Category
+  category: AqiCategory
   dominant: Pollutant
 }
 
 const isReading = (entry: [string, number | undefined]): entry is [Pollutant, number] =>
-  Object.hasOwn(CPCB_BREAKPOINTS, entry[0]) && entry[1] !== undefined
+  POLLUTANTS.has(entry[0]) && entry[1] !== undefined
 
 /** Overall AQI is the worst sub-index, as in the CPCB method. Returns undefined when nothing was measured. */
 export function computeAqi(concentrations: Concentrations): AqiResult | undefined {

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { evidenceFromFactCheck } from '@/lib/adapters/civic/factcheck'
 import { evidenceFromFeed } from '@/lib/adapters/civic/usgs'
+import { clinicalActions } from '@/lib/adapters/clinical/actions'
 import { parseAirQuality } from '@/lib/adapters/clinical/aqi'
 import { publicKeyB64, signingKeys, verifyPacket } from '@/lib/adapters/clinical/packet'
 import { withModelFallback } from '@/lib/ai/fallback'
@@ -14,6 +15,7 @@ import { readAttachment } from '@/lib/client/files'
 import { detectMedia } from '@/lib/core/media'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
+import type { Evidence } from '@/lib/core/types'
 import { secureRoute } from '@/lib/http/secureRoute'
 
 import { CIVIC_CONFIDENT, CIVIC_POTHOLE, CLINICAL_EXTRACT, fakeProviders, SMOGGY_AIR } from './helpers'
@@ -88,6 +90,18 @@ describe('clinical adapter edges', () => {
       { ...request, lat: 28.6, lon: 77.2 },
     )
     expect(plan.evidence.some((item) => item.id === 'aqi')).toBe(false)
+  })
+
+  it('adds no air action when air-quality evidence carries no index value', () => {
+    const noValue: Evidence = {
+      id: 'aqi',
+      kind: 'air-quality',
+      title: 'AQI',
+      detail: '-',
+      source: 'test',
+      verified: true,
+    }
+    expect(clinicalActions(CLINICAL_EXTRACT, [noValue]).map((action) => action.id)).toEqual(['act-ddi-1', 'act-share'])
   })
 
   it('gives general air advice to someone without a respiratory condition', async () => {

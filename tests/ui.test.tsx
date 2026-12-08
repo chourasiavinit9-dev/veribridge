@@ -11,7 +11,7 @@ import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
 
-import { callArg, installFakeSpeechRecognition, PNG_B64, speechResult } from './helpers'
+import { callArg, installFakeSpeechRecognition, OGG_B64, PNG_B64, speechResult } from './helpers'
 
 const PLAN: Plan = {
   adapter: 'clinical',
@@ -158,6 +158,18 @@ describe('Workbench: photo and voice-note attachments', () => {
     expect(sentBody(fetchMock)).toMatchObject({ adapter: 'clinical', text: '', image: PNG_B64 })
   })
 
+  it('accepts a voice note alone, names it on screen, and sends it as base64', async () => {
+    const fetchMock = stubFetch(200, { plan: PLAN })
+    const user = userEvent.setup()
+    render(<Workbench adapters={listAdapters()} />)
+    const voiceNote = new File([Buffer.from(OGG_B64, 'base64')], 'voice-note.ogg', { type: 'audio/ogg' })
+    await user.upload(screen.getByLabelText('Voice note'), voiceNote)
+    expect(await screen.findByText('Attached: voice-note.ogg')).toBeInTheDocument()
+    await user.click(submitButton())
+    await screen.findByRole('heading', { name: /medicine interaction/i })
+    expect(sentBody(fetchMock)).toMatchObject({ adapter: 'clinical', text: '', audio: OGG_B64 })
+  })
+
   it('rejects the wrong file type with an alert linked to the input, and can remove an attachment', async () => {
     const user = userEvent.setup({ applyAccept: false })
     render(<Workbench adapters={listAdapters()} />)
@@ -234,6 +246,15 @@ describe('VoiceDictation with speech recognition', () => {
     expect(textBox()).toHaveValue('seene mein dard')
     await user.click(screen.getByRole('button', { name: /stop dictation/i }))
     expect(screen.getByRole('button', { name: /start dictation/i })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('adds nothing for a final result that carries no transcript', async () => {
+    const instances = installFakeSpeechRecognition()
+    const user = userEvent.setup()
+    render(<Workbench adapters={listAdapters()} />)
+    await user.click(screen.getByRole('button', { name: /start dictation/i }))
+    act(() => instances[0]?.onresult?.({ resultIndex: 0, results: [{ length: 0, isFinal: true }] }))
+    expect(textBox()).toHaveValue('')
   })
 })
 

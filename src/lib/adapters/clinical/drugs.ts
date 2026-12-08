@@ -65,12 +65,13 @@ const INTERACTIONS: readonly Interaction[] = [
 ]
 
 export function normaliseDrug(name: string): string {
-  const key =
-    name
-      .toLowerCase()
-      .replace(/[^a-z\s]/g, ' ')
-      .trim()
-      .split(/\s+/)[0] ?? ''
+  // The first word only: "Ecosprin 75 mg" and "ecosprin-75" both become "ecosprin".
+  const key = name
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, ' ')
+    .trim()
+    .split(/\s+/, 1)
+    .join('')
   return BRAND_ALIASES[key] ?? key
 }
 

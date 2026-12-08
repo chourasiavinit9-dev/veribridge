@@ -1,5 +1,5 @@
 'use client'
-import { type ChangeEvent, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { type Attachment, readAttachment } from '@/lib/client/files'
 import type { MediaKind } from '@/lib/constants'
@@ -8,7 +8,8 @@ import type { MediaKind } from '@/lib/constants'
 export function useAttachmentInput(kind: MediaKind, onChange: (attachment: Attachment | undefined) => void) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
-  async function onFile(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+  /** Accepts the input's change event; only its file list is read. */
+  async function onFile(event: { target: { files: FileList | null } }): Promise<void> {
     const file = event.target.files?.[0]
     if (!file) return
     const result = await readAttachment(file, kind)

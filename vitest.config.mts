@@ -16,6 +16,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ['tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
-    coverage: { provider: 'v8', include: ['src/lib/**', 'src/components/**'], reporter: ['text-summary', 'text'] },
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      reporter: ['text-summary', 'text'],
+      // Every line, branch and function of src is exercised; a change that leaves code untested fails the run.
+      thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
+    },
   },
 })
