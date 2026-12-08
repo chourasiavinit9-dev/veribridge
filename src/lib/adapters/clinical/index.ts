@@ -1,11 +1,10 @@
 import { defineAdapter } from '../../core/adapter'
-import { clinicalFloor } from './emergency'
-import { verifyClinical } from './evidence'
-import { CLINICAL_GATES } from './gates'
 import { planClinical } from './plan'
+import { CLINICAL_GATES, clinicalFloor } from './rules'
 import { ClinicalExtractSchema } from './schema'
+import { verifyClinical } from './verify'
 
-/** Wires the clinical adapter together; each part lives in its own file beside this one. */
+/** Wires the clinical adapter together from its schema, rules, verification and plan modules. */
 export const clinicalAdapter = defineAdapter({
   id: 'clinical',
   label: 'Medical history, medicines or symptoms',

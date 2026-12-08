@@ -1,9 +1,16 @@
+import 'server-only'
+
 import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/providers'
 import { LIMITS } from '../../constants'
+import type { VerifyContext } from '../../core/adapter'
 import { type EvidenceOrigin, unverifiedEvidence } from '../../core/evidence'
 import type { Evidence } from '../../core/types'
+import { checkWeather, corroborateEarthquake } from './corroborate'
+import type { CivicExtract } from './schema'
+
+/* Civic verification: claims looked up with Google Fact Check Tools, then the hazard check for the reported place. */
 
 const FACT_CHECK_URL = 'https://factchecktools.googleapis.com/v1alpha1/claims:search'
 const SOURCE = 'Google Fact Check Tools'
@@ -105,4 +112,25 @@ export async function checkClaims(
 /** True when any looked-up claim matches a published fact-check that rates it false or misleading. */
 export function hasFalseVerdict(evidence: readonly Evidence[]): boolean {
   return evidence.some((item) => item.kind === 'fact-check' && item.refutes === true)
+}
+
+/** Forwards and reports with checkable claims are looked up with Google Fact Check Tools. */
+async function claimEvidence(extract: CivicExtract, fetchJson: JsonFetcher): Promise<Evidence[]> {
+  if (extract.incidentKind !== 'rumor' && extract.claims.length === 0) return []
+  return checkClaims(fetchJson, extract.claims, process.env.FACT_CHECK_API_KEY?.trim() || undefined)
+}
+
+/** Earthquakes are checked against USGS; floods and heat against Open-Meteo with IMD thresholds. */
+async function hazardEvidence(kind: CivicExtract['incidentKind'], fetchJson: JsonFetcher, lat: number, lon: number) {
+  if (kind === 'earthquake') return [await corroborateEarthquake(fetchJson, lat, lon)]
+  if (kind === 'flood' || kind === 'heat') return [await checkWeather(fetchJson, kind, lat, lon)]
+  return []
+}
+
+/** Claims first, then the hazard check for the reported location. */
+export async function verifyCivic(extract: CivicExtract, context: VerifyContext): Promise<Evidence[]> {
+  const { fetchJson } = context.providers
+  const claims = await claimEvidence(extract, fetchJson)
+  if (context.lat === undefined || context.lon === undefined) return claims
+  return [...claims, ...(await hazardEvidence(extract.incidentKind, fetchJson, context.lat, context.lon))]
 }

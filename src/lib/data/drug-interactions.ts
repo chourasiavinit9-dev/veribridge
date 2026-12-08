@@ -1,4 +1,8 @@
-import type { SEVERITIES } from '../../constants'
+/**
+ * Curated medicine-interaction seed table and brand-name aliases. A small sample, not a drug database: a missing
+ * pair never means a combination is safe. This module holds the data; matching lives in `adapters/clinical/verify.ts`.
+ */
+import type { SEVERITIES } from '../constants'
 
 type Severity = (typeof SEVERITIES)[number]
 
@@ -9,7 +13,7 @@ export interface Interaction {
 }
 
 /** Brand or local names mapped to generic names. A curated sample, not a drug database. */
-const BRAND_ALIASES: Readonly<Record<string, string>> = {
+export const BRAND_ALIASES: Readonly<Record<string, string>> = {
   crocin: 'paracetamol',
   dolo: 'paracetamol',
   calpol: 'paracetamol',
@@ -34,7 +38,7 @@ const BRAND_ALIASES: Readonly<Record<string, string>> = {
  * safe.
  * Extend it or load a licensed dataset (see ARCHITECTURE.md, "Adding an adapter") without changing the adapter.
  */
-const INTERACTIONS: readonly Interaction[] = [
+export const INTERACTIONS: readonly Interaction[] = [
   { drugs: ['warfarin', 'aspirin'], severity: 'major', note: 'Higher risk of serious bleeding.' },
   { drugs: ['warfarin', 'ibuprofen'], severity: 'major', note: 'Higher risk of serious bleeding.' },
   {
@@ -63,29 +67,3 @@ const INTERACTIONS: readonly Interaction[] = [
   },
   { drugs: ['sertraline', 'ibuprofen'], severity: 'moderate', note: 'Higher risk of stomach bleeding.' },
 ]
-
-export function normaliseDrug(name: string): string {
-  // The first word only: "Ecosprin 75 mg" and "ecosprin-75" both become "ecosprin".
-  const key = name
-    .toLowerCase()
-    .replace(/[^a-z\s]/g, ' ')
-    .trim()
-    .split(/\s+/, 1)
-    .join('')
-  return BRAND_ALIASES[key] ?? key
-}
-
-function matches(interaction: Interaction, a: string, b: string): boolean {
-  const [first, second] = interaction.drugs
-  return (first === a && second === b) || (first === b && second === a)
-}
-
-/** Every known interaction between distinct drugs in the list, each reported once. */
-export function findInteractions(names: readonly string[]): Interaction[] {
-  const generics = [...new Set(names.map(normaliseDrug).filter((name) => name.length > 0))]
-  return generics.flatMap((a, index) =>
-    generics
-      .slice(index + 1)
-      .flatMap((b) => INTERACTIONS.filter((interaction) => matches(interaction, a, b)).slice(0, 1)),
-  )
-}

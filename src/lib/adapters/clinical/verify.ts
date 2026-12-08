@@ -2,6 +2,9 @@ import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/providers'
 import { COORDINATE_DECIMALS } from '../../constants'
+import type { VerifyContext } from '../../core/adapter'
+import { unverifiedEvidence } from '../../core/evidence'
+import type { Evidence } from '../../core/types'
 import {
   type AqiCategory,
   CPCB_BANDS,
@@ -10,6 +13,37 @@ import {
   type Pollutant,
   POLLUTANTS,
 } from '../../data/cpcb'
+import { BRAND_ALIASES, type Interaction, INTERACTIONS } from '../../data/drug-interactions'
+import type { ClinicalExtract } from './schema'
+
+/* Clinical verification: medicine interactions from the curated table, and air quality from Open-Meteo on the CPCB
+ * scale. */
+
+export function normaliseDrug(name: string): string {
+  // The first word only: "Ecosprin 75 mg" and "ecosprin-75" both become "ecosprin".
+  const key = name
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, ' ')
+    .trim()
+    .split(/\s+/, 1)
+    .join('')
+  return BRAND_ALIASES[key] ?? key
+}
+
+function matches(interaction: Interaction, a: string, b: string): boolean {
+  const [first, second] = interaction.drugs
+  return (first === a && second === b) || (first === b && second === a)
+}
+
+/** Every known interaction between distinct drugs in the list, each reported once. */
+export function findInteractions(names: readonly string[]): Interaction[] {
+  const generics = [...new Set(names.map(normaliseDrug).filter((name) => name.length > 0))]
+  return generics.flatMap((a, index) =>
+    generics
+      .slice(index + 1)
+      .flatMap((b) => INTERACTIONS.filter((interaction) => matches(interaction, a, b)).slice(0, 1)),
+  )
+}
 
 interface Point {
   concentration: number
@@ -39,7 +73,7 @@ export function categoryFor(index: number): AqiCategory {
 
 type Concentrations = Partial<Record<Pollutant, number>>
 
-export interface AqiResult {
+interface AqiResult {
   index: number
   category: AqiCategory
   dominant: Pollutant
@@ -105,4 +139,61 @@ export function parseAirQuality(raw: unknown): Concentrations | undefined {
 export async function fetchAqi(fetchJson: JsonFetcher, lat: number, lon: number): Promise<AqiResult | undefined> {
   const concentrations = parseAirQuality(await fetchJson(airQualityUrl(lat, lon)))
   return concentrations ? computeAqi(concentrations) : undefined
+}
+
+const INTERACTION_SOURCE = 'Curated interaction seed table (not exhaustive)'
+
+/** One interaction found in the extracted medicines, with the evidence id its action points back to. */
+interface FlaggedInteraction {
+  evidenceId: string
+  interaction: Interaction
+}
+
+export function flaggedInteractions(extract: ClinicalExtract): FlaggedInteraction[] {
+  const names = extract.medications.map((medication) => medication.name)
+  return findInteractions(names).map((interaction, index) => ({ evidenceId: `ddi-${index + 1}`, interaction }))
+}
+
+export const isInteraction = (item: Evidence): boolean => item.kind === 'interaction'
+
+function interactionEvidence({ evidenceId, interaction }: FlaggedInteraction): Evidence {
+  return {
+    id: evidenceId,
+    kind: 'interaction',
+    title: `${interaction.drugs.join(' + ')}: ${interaction.severity}`,
+    detail: interaction.note,
+    source: INTERACTION_SOURCE,
+    verified: true,
+  }
+}
+
+function airQualityEvidence(aqi: AqiResult): Evidence {
+  return {
+    id: 'aqi',
+    kind: 'air-quality',
+    title: `Air quality index ${aqi.index} (${aqi.category})`,
+    detail:
+      `Dominant pollutant: ${aqi.dominant}. ` +
+      'Instantaneous model estimate on the CPCB scale, not an official 24-hour reading.',
+    source: 'Open-Meteo (CAMS) with CPCB breakpoints',
+    verified: true,
+    value: aqi.index,
+  }
+}
+
+/** Air quality at the person's location, when they gave one. A failed lookup is reported, never hidden. */
+async function aqiEvidence(context: VerifyContext): Promise<Evidence[]> {
+  if (context.lat === undefined || context.lon === undefined) return []
+  try {
+    const aqi = await fetchAqi(context.providers.fetchJson, context.lat, context.lon)
+    return aqi ? [airQualityEvidence(aqi)] : []
+  } catch {
+    const origin = { id: 'aqi', kind: 'air-quality', source: 'Open-Meteo' } as const
+    return [unverifiedEvidence(origin, 'Air quality unavailable', 'The air-quality lookup failed.')]
+  }
+}
+
+/** Interactions from the curated table, then air quality. */
+export async function verifyClinical(extract: ClinicalExtract, context: VerifyContext): Promise<Evidence[]> {
+  return [...flaggedInteractions(extract).map(interactionEvidence), ...(await aqiEvidence(context))]
 }

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { buildCapXml, buildOpen311, capTimestamp, escapeXml } from '@/lib/adapters/civic/dispatch'
-import { civicFloor } from '@/lib/adapters/civic/emergency'
-import { checkClaims, evidenceFromFactCheck, factCheckUrl, hasFalseVerdict } from '@/lib/adapters/civic/factcheck'
+import { corroborateEarthquake, distanceKm, evidenceFromFeed } from '@/lib/adapters/civic/corroborate'
+import { buildCapXml, buildOpen311, capTimestamp, escapeXml } from '@/lib/adapters/civic/plan'
+import { civicFloor } from '@/lib/adapters/civic/rules'
 import type { CivicExtract } from '@/lib/adapters/civic/schema'
-import { corroborateEarthquake, distanceKm, evidenceFromFeed } from '@/lib/adapters/civic/usgs'
+import { checkClaims, evidenceFromFactCheck, factCheckUrl, hasFalseVerdict } from '@/lib/adapters/civic/verify'
 
 import { CIVIC_POTHOLE, NOW } from './helpers'
 

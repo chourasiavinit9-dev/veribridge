@@ -1,10 +1,10 @@
 import 'server-only'
 
-import { verifyPacket } from '../adapters/clinical/packet'
 import { geminiDecider } from '../ai/decisions'
 import { geminiExtractor } from '../ai/gemini'
 import { fetchJson } from '../ai/lookup'
 import type { Providers } from '../ai/providers'
+import { verifyPacket } from './packet'
 import { Pipeline } from './pipeline'
 import { getAdapter } from './registry'
 import type { AnalyzeRequest, Plan, VerifyRequest } from './types'

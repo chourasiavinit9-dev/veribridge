@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { adviceFor } from '@/lib/adapters/civic/advice'
-import { CIVIC_RULES, civicFloor } from '@/lib/adapters/civic/emergency'
+import {
+  checkWeather,
+  floodEvidence,
+  heatEvidence,
+  parseDailyWeather,
+  weatherUrl,
+} from '@/lib/adapters/civic/corroborate'
+import { adviceFor } from '@/lib/adapters/civic/plan'
+import { CIVIC_RULES, civicFloor } from '@/lib/adapters/civic/rules'
 import type { CivicExtract } from '@/lib/adapters/civic/schema'
-import { checkWeather, floodEvidence, heatEvidence, parseDailyWeather, weatherUrl } from '@/lib/adapters/civic/weather'
-import { clinicalFloor } from '@/lib/adapters/clinical/emergency'
+import { clinicalFloor } from '@/lib/adapters/clinical/rules'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
 

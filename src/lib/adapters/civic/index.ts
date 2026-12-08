@@ -1,13 +1,12 @@
 import 'server-only'
 
 import { defineAdapter } from '../../core/adapter'
-import { civicFloor } from './emergency'
-import { verifyCivic } from './evidence'
-import { CIVIC_GATES } from './gates'
 import { planCivic } from './plan'
+import { CIVIC_GATES, civicFloor } from './rules'
 import { CivicExtractSchema } from './schema'
+import { verifyCivic } from './verify'
 
-/** Wires the civic adapter together; each part lives in its own file beside this one. */
+/** Wires the civic adapter together from its schema, rules, verification and plan modules. */
 export const civicAdapter = defineAdapter({
   id: 'civic',
   label: 'Disaster, traffic, weather or news report',

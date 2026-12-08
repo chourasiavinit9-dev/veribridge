@@ -1,12 +1,13 @@
-import { EMERGENCY_NUMBERS } from '../../constants'
-import type { Action } from '../../core/types'
-import type { CivicExtract } from './schema'
+import { EMERGENCY_NUMBERS, type INCIDENT_KINDS } from '../constants'
+import type { Action } from '../core/types'
+
+type IncidentKind = (typeof INCIDENT_KINDS)[number]
 
 /**
  * Fixed public-safety guidance per incident type (rule-based, not generated), shown next to the dispatch draft.
  * Wording follows common NDMA public advice: avoid flood water, stay hydrated in heat, keep clear of incidents.
  */
-const ADVICE: Partial<Record<CivicExtract['incidentKind'], Omit<Action, 'id' | 'verified' | 'evidenceIds'>>> = {
+export const CIVIC_ADVICE: Partial<Record<IncidentKind, Omit<Action, 'id' | 'verified' | 'evidenceIds'>>> = {
   flood: {
     kind: 'avoid',
     label: 'Do not walk or drive through flood water',
@@ -41,9 +42,4 @@ const ADVICE: Partial<Record<CivicExtract['incidentKind'], Omit<Action, 'id' | '
     label: 'Drop, cover and hold on during aftershocks',
     detail: 'Stay away from glass and damaged buildings; use stairs, not lifts.',
   },
-}
-
-export function adviceFor(kind: CivicExtract['incidentKind']): Action[] {
-  const advice = ADVICE[kind]
-  return advice ? [{ id: `advice-${kind}`, verified: true, evidenceIds: [], ...advice }] : []
 }
