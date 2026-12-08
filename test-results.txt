@@ -1,4 +1,4 @@
-# Real command output (generated 2026-12-08T03:00Z from the working tree committed with this file, parent 59ff7a0; local runtime 25.2.1; the local repository path is shown as <repo>; ANSI colours off; 13 Node warnings about NO_COLOR being overridden by Playwright's FORCE_COLOR removed)
+# Real command output (generated 2026-12-08T04:10Z from the working tree committed with this file, parent 35d6d76; local runtime 25.2.1; the local repository path is shown as <repo>; ANSI colours off; 14 Node warnings about NO_COLOR being overridden by Playwright's FORCE_COLOR removed)
 
 $ npm run lint
 
@@ -28,14 +28,15 @@ $ npm run check:exports
 > veribridge@1.0.0 check:exports
 > node tools/check-exports.mts
 
-No unused exports in 71 modules.
+No unused exports in 73 modules.
 (exit 0)
 
 $ npm run check:unused
 
 > veribridge@1.0.0 check:unused
-> knip --no-progress
+> knip --no-progress && node tools/check-css.mts
 
+0 unused CSS classes in src/styles.
 (exit 0)
 
 $ npm run test:coverage
@@ -47,49 +48,41 @@ $ npm run test:coverage
  RUN  v5.1.2 <repo>
       Coverage enabled with v8
 
-{"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":3}
-{"level":"info","event":"ai_call","call":"extract","model":"custom-model","ms":0}
 {"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":1}
+{"level":"info","event":"ai_call","call":"extract","model":"custom-model","ms":0}
+{"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":0}
 {"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":1}
 {"level":"info","event":"ai_call","call":"gates","model":"gemini-decision-1","ms":0}
 {"level":"info","event":"ai_call","call":"gates","model":"gemini-decision-1","ms":0}
 {"level":"info","event":"ai_call","call":"extract","model":"gemini-3.8-flash","ms":0}
 {"level":"info","event":"ai_call","call":"gates","model":"gemini-decision-1","ms":0}
+{"level":"error","event":"route_failed","requestId":"c1c1dfd4-3401-4c3e-b40e-b86876bdb1ac","error":"Error: secret-internal-detail at /srv/app"}
+{"level":"error","event":"route_failed","requestId":"9b8fa3c1-cad1-4eac-8bb9-4d7ffb3ca5f8","error":"ZodError: [\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"emergency\",\n      \"act\",\n      \"review\",\n      \"degraded\"\n    ],\n    \"path\": [\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"emergency\\\"|\\\"act\\\"|\\\"review\\\"|\\\"degraded\\\"\"\n  }\n]"}
 {"level":"error","event":"plan_build_failed","adapter":"clinical","error":"Error: signing key invalid"}
 {"level":"error","event":"plan_build_failed","adapter":"clinical","error":"Error: signing key invalid"}
 Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
 Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
-{"level":"error","event":"route_failed","requestId":"c2031e5e-e59f-4732-99fe-38faea61180b","error":"Error: secret-internal-detail at /srv/app"}
-{"level":"error","event":"route_failed","requestId":"2306cf4f-4726-4cdd-8c7b-13cbbab406b4","error":"ZodError: [\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"emergency\",\n      \"act\",\n      \"review\",\n      \"degraded\"\n    ],\n    \"path\": [\n      \"status\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"emergency\\\"|\\\"act\\\"|\\\"review\\\"|\\\"degraded\\\"\"\n  }\n]"}
 
- Test Files  15 passed (15)
-      Tests  245 passed (245)
-   Start at  08:30:15
-   Duration  2.67s (environment 44%, tests 31%, import 11%, setup 9%, transform 2%, worker 2%)
+ Test Files  17 passed (17)
+      Tests  264 passed (264)
+   Start at  09:40:50
+   Duration  2.67s (environment 44%, tests 31%, import 11%, setup 10%, worker 2%, transform 2%)
 
-Environment  jsdom was created 15 times · 7.33s total, 44% of tracked time
+Environment  jsdom was created 17 times · 7.63s total, 44% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
  % Coverage report from v8
 
 =============================== Coverage summary ===============================
-Statements   : 100% ( 849/849 )
-Branches     : 98.78% ( 407/412 )
-Functions    : 100% ( 292/292 )
-Lines        : 100% ( 734/734 )
+Statements   : 100% ( 950/950 )
+Branches     : 100% ( 445/445 )
+Functions    : 100% ( 319/319 )
+Lines        : 100% ( 826/826 )
 ================================================================================
--------------------|---------|----------|---------|---------|-------------------
-File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
--------------------|---------|----------|---------|---------|-------------------
-All files          |     100 |    98.78 |     100 |     100 |                   
- components        |     100 |    98.33 |     100 |     100 |                   
-  ...Dictation.tsx |     100 |    92.85 |     100 |     100 | 123               
- ...pters/clinical |     100 |    94.73 |     100 |     100 |                   
-  actions.ts       |     100 |       90 |     100 |     100 | 28                
-  aqi.ts           |     100 |    91.66 |     100 |     100 | 14,26             
-  drugs.ts         |     100 |     87.5 |     100 |     100 | 69                
--------------------|---------|----------|---------|---------|-------------------
+No files with missing coverage.
+80 files fully covered.
+1 empty file skipped.
 (exit 0)
 
 $ npm run build
@@ -99,22 +92,22 @@ $ npm run build
 
 ▲ Next.js 16.5.0 (Turbopack)
 - Environments: .env.local
-✓ Running next.config.mjs took 7ms
+✓ Running next.config.mjs took 6ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 175ms
+✓ Compiled successfully in 105ms
   Running TypeScript ...
-  Finished TypeScript in 727ms ...
+  Finished TypeScript in 730ms ...
   Collecting page data using 9 workers ...
   Generating static pages using 9 workers (0/9) ...
   Generating static pages using 9 workers (2/9) 
   Generating static pages using 9 workers (4/9) 
   Generating static pages using 9 workers (6/9) 
-✓ Generating static pages using 9 workers (9/9) in 130ms
+✓ Generating static pages using 9 workers (9/9) in 119ms
   Finalizing page optimization ...
 
 Route (app)
-┌ ○ /
+┌ ƒ /
 ├ ○ /_not-found
 ├ ƒ /api/adapters
 ├ ƒ /api/bridge/analyze
@@ -123,6 +116,8 @@ Route (app)
 ├ ○ /icon.svg
 └ ○ /manifest.webmanifest
 
+
+ƒ Proxy (Middleware)
 
 ○  (Static)   prerendered as static content
 ƒ  (Dynamic)  server-rendered on demand
@@ -140,8 +135,10 @@ PASS  adapters listed
 PASS  security headers
 PASS  validation error is 400
 PASS  wrong content type is 415
+      first-load JS 208.3 KB (budget 220), CSS 3.8 KB (budget 5)
+PASS  first-load JS and CSS within budget
 PASS  emergency floor works with AI down
-All 7 build smoke checks passed.
+All 8 build smoke checks passed.
 (exit 0)
 
 $ npm run test:e2e
@@ -150,53 +147,74 @@ $ npm run test:e2e
 > playwright test
 
 
-Running 43 tests using 3 workers
+Running 64 tests using 4 workers
 
-  ✓   3 [chromium] › e2e/responsive.spec.ts:16:3 › small phone (320x568): no horizontal scroll, no axe violations (645ms)
-  ✓   1 [chromium] › e2e/states.spec.ts:41:5 › home at 320px: no axe violations, no horizontal scroll (659ms)
-  ✓   2 [chromium] › e2e/app.spec.ts:16:1 › home page is accessible and has a working skip link (677ms)
-  ✓   6 [chromium] › e2e/app.spec.ts:25:1 › submit stays disabled until there is text (237ms)
-  ✓   4 [chromium] › e2e/responsive.spec.ts:16:3 › phone (390x844): no horizontal scroll, no axe violations (548ms)
-  ✓   8 [chromium] › e2e/responsive.spec.ts:16:3 › large phone landscape (844x390): no horizontal scroll, no axe violations (414ms)
-  ✓   9 [chromium] › e2e/responsive.spec.ts:16:3 › tablet (820x1180): no horizontal scroll, no axe violations (422ms)
-  ✓  10 [chromium] › e2e/responsive.spec.ts:16:3 › laptop (1280x800): no horizontal scroll, no axe violations (406ms)
-  ✓  11 [chromium] › e2e/responsive.spec.ts:16:3 › wide desktop (1920x1080): no horizontal scroll, no axe violations (436ms)
-  ✓   5 [chromium] › e2e/states.spec.ts:41:5 › emergency result at 320px: no axe violations, no horizontal scroll (2.4s)
-  ✓  12 [chromium] › e2e/responsive.spec.ts:43:1 › every button, link and radio is at least 44 CSS px tall (WCAG 2.5.8 and touch guidance) (174ms)
-  ✓  14 [chromium] › e2e/responsive.spec.ts:64:1 › layout adapts: one column on phones, side by side on desktop (196ms)
-  ✓  15 [chromium] › e2e/responsive.spec.ts:76:1 › prefers-reduced-motion removes all decorative animation (143ms)
-  ✓  16 [chromium] › e2e/responsive.spec.ts:85:1 › animation is present when motion is allowed (148ms)
-  ✓  17 [chromium] › e2e/responsive.spec.ts:92:1 › navigation pills jump to their sections and the emergency link is a tel: link (213ms)
-  ✓  18 [chromium] › e2e/responsive.spec.ts:100:1 › is installable: manifest and icon are served; viewport allows zoom (161ms)
-  ✓   7 [chromium] › e2e/app.spec.ts:33:1 › emergency signs show the emergency number even though the AI service fails (3.3s)
-  ✓  13 [chromium] › e2e/states.spec.ts:41:5 › degraded result at 320px: no axe violations, no horizontal scroll (3.3s)
-  ✓  20 [chromium] › e2e/app.spec.ts:42:1 › a non-emergency input degrades honestly when the AI service is unavailable (2.3s)
-  ✓  19 [chromium] › e2e/responsive.spec.ts:111:1 › the full result screen also reflows on a phone (emergency card) (3.3s)
-  ✓  22 [chromium] › e2e/app.spec.ts:50:1 › happy path: the first model is overloaded, the fallback answers, and a verified plan is shown (1.8s)
-  ✓  23 [chromium] › e2e/app.spec.ts:70:1 › every input named in the problem statement has a visible control (181ms)
-  ✓  24 [chromium] › e2e/app.spec.ts:87:1 › the civic adapter can be selected by keyboard (140ms)
-  ✓  21 [chromium] › e2e/states.spec.ts:41:5 › verified plan (act) at 320px: no axe violations, no horizontal scroll (2.8s)
-  ✓  26 [chromium] › e2e/states.spec.ts:41:5 › home at 390px: no axe violations, no horizontal scroll (403ms)
-  ✓  25 [chromium] › e2e/app.spec.ts:100:1 › a photo alone can be submitted and the 112 safety net shows when AI is unavailable (2.3s)
-  ✓  27 [chromium] › e2e/states.spec.ts:41:5 › emergency result at 390px: no axe violations, no horizontal scroll (2.3s)
-  ✓  28 [chromium] › e2e/app.spec.ts:110:1 › the traffic accident example triggers the emergency floor and Good Samaritan guidance (2.0s)
-  ✓  30 [chromium] › e2e/app.spec.ts:118:1 › the API rejects a disguised file whose bytes are not an image (9ms)
-  ✓  31 [chromium] › e2e/app.spec.ts:124:1 › API: health, adapters and validation errors (16ms)
-  ✓  32 [chromium] › e2e/app.spec.ts:134:1 › security headers include a CSP and no framing (3ms)
-  ✓  33 [chromium] › e2e/app.spec.ts:142:1 › reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10) (397ms)
-  ✓  29 [chromium] › e2e/states.spec.ts:41:5 › degraded result at 390px: no axe violations, no horizontal scroll (2.3s)
-  ✓  34 [chromium] › e2e/app.spec.ts:149:1 › the whole flow works with the keyboard alone (2.0s)
-  ✓  35 [chromium] › e2e/states.spec.ts:41:5 › verified plan (act) at 390px: no axe violations, no horizontal scroll (2.7s)
-  ✓  36 [chromium] › e2e/states.spec.ts:41:5 › home at 820px: no axe violations, no horizontal scroll (389ms)
-  ✓  37 [chromium] › e2e/states.spec.ts:41:5 › emergency result at 820px: no axe violations, no horizontal scroll (3.2s)
-  ✓  38 [chromium] › e2e/states.spec.ts:41:5 › degraded result at 820px: no axe violations, no horizontal scroll (3.3s)
-  ✓  39 [chromium] › e2e/states.spec.ts:41:5 › verified plan (act) at 820px: no axe violations, no horizontal scroll (2.7s)
-  ✓  40 [chromium] › e2e/states.spec.ts:41:5 › home at 1280px: no axe violations, no horizontal scroll (387ms)
-  ✓  41 [chromium] › e2e/states.spec.ts:41:5 › emergency result at 1280px: no axe violations, no horizontal scroll (3.2s)
-  ✓  42 [chromium] › e2e/states.spec.ts:41:5 › degraded result at 1280px: no axe violations, no horizontal scroll (3.2s)
-  ✓  43 [chromium] › e2e/states.spec.ts:41:5 › verified plan (act) at 1280px: no axe violations, no horizontal scroll (1.3s)
+  ✓   1 [chromium] › e2e/a11y.spec.ts:98:3 › keyboard and focus › Tab reaches every control once, in reading order, starting with the skip link (591ms)
+  ✓   5 [chromium] › e2e/a11y.spec.ts:111:3 › keyboard and focus › every focus ring is solid, at least 2 px wide and 3:1 against what surrounds it (324ms)
+  ✓   2 [chromium] › e2e/states.spec.ts:66:5 › home at 320px: no axe violations, no horizontal scroll (936ms)
+  ✓   3 [chromium] › e2e/responsive.spec.ts:16:3 › small phone (320x568): no horizontal scroll, no axe violations (948ms)
+  ✓   4 [chromium] › e2e/app.spec.ts:16:1 › home page is accessible and has a working skip link (984ms)
+  ✓   9 [chromium] › e2e/app.spec.ts:25:1 › submit stays disabled until there is text (325ms)
+  ✓   6 [chromium] › e2e/a11y.spec.ts:127:3 › high-contrast settings › forced colours (Windows High Contrast): borders stay, focus uses Highlight, all text reads at 4.5:1 (746ms)
+  ✓   8 [chromium] › e2e/responsive.spec.ts:16:3 › phone (390x844): no horizontal scroll, no axe violations (711ms)
+  ✓  11 [chromium] › e2e/a11y.spec.ts:143:3 › high-contrast settings › "more contrast" gives cards a solid 3 px border instead of a shadow (212ms)
+  ✓  13 [chromium] › e2e/a11y.spec.ts:157:5 › text spacing and zoom › text spacing overrides (WCAG 1.4.12) at 320px clip nothing and cause no horizontal scroll (166ms)
+  ✓  12 [chromium] › e2e/responsive.spec.ts:16:3 › large phone landscape (844x390): no horizontal scroll, no axe violations (538ms)
+  ✓  14 [chromium] › e2e/a11y.spec.ts:157:5 › text spacing and zoom › text spacing overrides (WCAG 1.4.12) at 1280px clip nothing and cause no horizontal scroll (178ms)
+  ✓  15 [chromium] › e2e/responsive.spec.ts:16:3 › tablet (820x1180): no horizontal scroll, no axe violations (500ms)
+  ✓  17 [chromium] › e2e/responsive.spec.ts:16:3 › laptop (1280x800): no horizontal scroll, no axe violations (455ms)
+  ✓  18 [chromium] › e2e/responsive.spec.ts:16:3 › wide desktop (1920x1080): no horizontal scroll, no axe violations (466ms)
+  ✓  10 [chromium] › e2e/app.spec.ts:33:1 › emergency signs show the emergency number even though the AI service fails (2.4s)
+  ✓  19 [chromium] › e2e/responsive.spec.ts:43:1 › every button, link and radio is at least 44 CSS px tall (WCAG 2.5.8 and touch guidance) (176ms)
+  ✓  21 [chromium] › e2e/responsive.spec.ts:64:1 › layout adapts: one column on phones, side by side on desktop (189ms)
+  ✓  22 [chromium] › e2e/responsive.spec.ts:76:1 › prefers-reduced-motion removes all decorative animation (150ms)
+  ✓  16 [chromium] › e2e/a11y.spec.ts:172:3 › text spacing and zoom › at 400% zoom of a 1280 x 1024 window (320 x 256 CSS px) the whole flow works by keyboard (2.1s)
+  ✓  23 [chromium] › e2e/responsive.spec.ts:85:1 › animation is present when motion is allowed (155ms)
+  ✓  24 [chromium] › e2e/responsive.spec.ts:92:1 › navigation pills jump to their sections and the emergency link is a tel: link (231ms)
+  ✓  25 [chromium] › e2e/responsive.spec.ts:100:1 › is installable: manifest and icon are served; viewport allows zoom (177ms)
+  ✓   7 [chromium] › e2e/states.spec.ts:66:5 › emergency result at 320px: no axe violations, no horizontal scroll (4.0s)
+  ✓  20 [chromium] › e2e/app.spec.ts:42:1 › a non-emergency input degrades honestly when the AI service is unavailable (3.8s)
+  ✓  26 [chromium] › e2e/responsive.spec.ts:111:1 › the full result screen also reflows on a phone (emergency card) (3.3s)
+  ✓  27 [chromium] › e2e/states.spec.ts:66:5 › degraded result at 320px: no axe violations, no horizontal scroll (3.3s)
+  ✓  28 [chromium] › e2e/app.spec.ts:50:1 › happy path: the first model is overloaded, the fallback answers, and a verified plan is shown (1.8s)
+  ✓  30 [chromium] › e2e/app.spec.ts:70:1 › every input named in the problem statement has a visible control (183ms)
+  ✓  31 [chromium] › e2e/app.spec.ts:87:1 › the civic adapter can be selected by keyboard (141ms)
+  ✓  29 [chromium] › e2e/states.spec.ts:66:5 › verified plan (act) at 320px: no axe violations, no horizontal scroll (3.3s)
+  ✓  32 [chromium] › e2e/app.spec.ts:100:1 › a photo alone can be submitted and the 112 safety net shows when AI is unavailable (2.3s)
+  ✓  34 [chromium] › e2e/app.spec.ts:110:1 › a voice note alone is transcribed, and a red flag in the transcript brings the emergency number (1.6s)
+  ✓  33 [chromium] › e2e/states.spec.ts:66:5 › review result at 320px: no axe violations, no horizontal scroll (2.8s)
+  ✓  35 [chromium] › e2e/app.spec.ts:125:1 › the traffic accident example triggers the emergency floor and Good Samaritan guidance (2.0s)
+  ✓  37 [chromium] › e2e/app.spec.ts:133:1 › the API rejects a disguised file whose bytes are not an image (9ms)
+  ✓  38 [chromium] › e2e/app.spec.ts:139:1 › API: health, adapters and validation errors (11ms)
+  ✓  39 [chromium] › e2e/app.spec.ts:149:1 › pages get a fresh nonce policy with no unsafe source; API routes allow nothing (10ms)
+  ✓  36 [chromium] › e2e/states.spec.ts:66:5 › loading at 320px: no axe violations, no horizontal scroll (1.9s)
+  ✓  41 [chromium] › e2e/states.spec.ts:66:5 › error at 320px: no axe violations, no horizontal scroll (548ms)
+  ✓  42 [chromium] › e2e/states.spec.ts:66:5 › home at 390px: no axe violations, no horizontal scroll (416ms)
+  ✓  40 [chromium] › e2e/app.spec.ts:164:1 › the whole flow runs under the nonce policy without a single CSP violation (2.1s)
+  ✓  44 [chromium] › e2e/app.spec.ts:179:1 › reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.10) (441ms)
+  ✓  45 [chromium] › e2e/app.spec.ts:186:1 › the whole flow works with the keyboard alone (2.0s)
+  ✓  43 [chromium] › e2e/states.spec.ts:66:5 › emergency result at 390px: no axe violations, no horizontal scroll (3.3s)
+  ✓  46 [chromium] › e2e/states.spec.ts:66:5 › degraded result at 390px: no axe violations, no horizontal scroll (2.3s)
+  ✓  47 [chromium] › e2e/states.spec.ts:66:5 › verified plan (act) at 390px: no axe violations, no horizontal scroll (2.8s)
+  ✓  48 [chromium] › e2e/states.spec.ts:66:5 › review result at 390px: no axe violations, no horizontal scroll (1.3s)
+  ✓  49 [chromium] › e2e/states.spec.ts:66:5 › loading at 390px: no axe violations, no horizontal scroll (1.9s)
+  ✓  50 [chromium] › e2e/states.spec.ts:66:5 › error at 390px: no axe violations, no horizontal scroll (548ms)
+  ✓  51 [chromium] › e2e/states.spec.ts:66:5 › home at 820px: no axe violations, no horizontal scroll (415ms)
+  ✓  52 [chromium] › e2e/states.spec.ts:66:5 › emergency result at 820px: no axe violations, no horizontal scroll (3.3s)
+  ✓  53 [chromium] › e2e/states.spec.ts:66:5 › degraded result at 820px: no axe violations, no horizontal scroll (2.3s)
+  ✓  54 [chromium] › e2e/states.spec.ts:66:5 › verified plan (act) at 820px: no axe violations, no horizontal scroll (1.3s)
+  ✓  55 [chromium] › e2e/states.spec.ts:66:5 › review result at 820px: no axe violations, no horizontal scroll (2.8s)
+  ✓  56 [chromium] › e2e/states.spec.ts:66:5 › loading at 820px: no axe violations, no horizontal scroll (1.9s)
+  ✓  57 [chromium] › e2e/states.spec.ts:66:5 › error at 820px: no axe violations, no horizontal scroll (557ms)
+  ✓  58 [chromium] › e2e/states.spec.ts:66:5 › home at 1280px: no axe violations, no horizontal scroll (417ms)
+  ✓  59 [chromium] › e2e/states.spec.ts:66:5 › emergency result at 1280px: no axe violations, no horizontal scroll (3.3s)
+  ✓  60 [chromium] › e2e/states.spec.ts:66:5 › degraded result at 1280px: no axe violations, no horizontal scroll (2.3s)
+  ✓  61 [chromium] › e2e/states.spec.ts:66:5 › verified plan (act) at 1280px: no axe violations, no horizontal scroll (1.3s)
+  ✓  62 [chromium] › e2e/states.spec.ts:66:5 › review result at 1280px: no axe violations, no horizontal scroll (2.8s)
+  ✓  63 [chromium] › e2e/states.spec.ts:66:5 › loading at 1280px: no axe violations, no horizontal scroll (480ms)
+  ✓  64 [chromium] › e2e/states.spec.ts:66:5 › error at 1280px: no axe violations, no horizontal scroll (538ms)
 
-  43 passed (38.6s)
+  64 passed (57.1s)
 (exit 0)
 
 $ npm audit --audit-level=high
@@ -228,7 +246,8 @@ $ npm run score
 == Code Quality  [PASS]
 OK   npm run lint passes with zero warnings
 OK   formatting matches Prettier
-OK   no unused files, exports or dependencies (knip)
+OK   no unused files, exports, packages or CSS classes
+OK   every export is used by another file
 OK   typecheck passes
 OK   production build passes
 OK   tsconfig strict: true
@@ -256,6 +275,7 @@ OK   no "first record" fallback for ownership
 OK   Zod on every mutating route
 
 == Efficiency  [PASS]
+OK   build smoke test and first-load budget pass
 OK   AI results cached
 OK   lazy loading for heavy UI
 OK   EFFICIENCY.md exists
@@ -283,6 +303,7 @@ OK   ACCESSIBILITY.md exists
 OK   no unsupported WCAG AAA claim
 
 == Problem Alignment  [PASS]
+OK   every relative Markdown link resolves
 OK   per-criterion docs present
 OK   traceability matrix (REQUIREMENTS/PROBLEM_ALIGNMENT)
 OK   README has live demo URL

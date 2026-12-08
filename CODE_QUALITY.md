@@ -37,20 +37,22 @@ Measured on 8 December 2026 at the commit that last changed this file.
 
 | Measure | Value | How it was measured |
 |---|---|---|
-| Source in `src` (`.ts`, `.tsx`) | 78 files, 4,033 lines | `git ls-files 'src/*.ts' 'src/*.tsx' \| xargs cat \| wc -l` |
-| Tests, E2E and tools | 40 files, 4,035 lines | same, over `tests`, `e2e` and `tools` |
+| Source in `src` (`.ts`, `.tsx`) | 81 files, 4,133 lines | `git ls-files 'src/*.ts' 'src/*.tsx' \| xargs cat \| wc -l` |
+| Tests, E2E and tools | 47 files, 4,931 lines | same, over `tests`, `e2e` and `tools` |
 | Lint findings | 0 errors, 0 warnings | `npm run lint` |
+| Unit-test coverage of `src` | 100% statements, branches, functions and lines (enforced as a threshold) | `npm run test:coverage` |
 | Longest line in any code file | 120 characters | `awk` over all tracked `.ts`, `.tsx`, `.mts`, `.mjs` and `.css` files |
-| Longest function | 24 lines in `src` and `tools` (`AdapterPicker`); 60 in tests | ESLint `max-lines-per-function` with `max: 1`, blank lines and comments skipped |
-| Highest cyclomatic complexity | 8 in `src` (`verifyPacket`); 10 in `tools` (`startsArrowFunction`) | ESLint `complexity` with limit 1 over `src`, `tools`, `tests` and `e2e` |
+| Longest function | 24 lines in `src` and `tools` (`AdapterPicker`); 59 in tests (limit 60) | ESLint `max-lines-per-function` with `max: 1`, blank lines and comments skipped |
+| Highest cyclomatic complexity | 8 in `src` (`verifyPacket`); 10 in `tools` (`problem` in `check-links.mts`) | ESLint `complexity` with limit 1 over `src`, `tools`, `tests` and `e2e` |
 | Highest cognitive complexity | 6 in `src` (`withModelFallback`); 10 in `tools` | `sonarjs/cognitive-complexity` with limit 0 |
 | Deepest nesting; most parameters | 3; 4 | `max-depth` and `max-params` with limit 0 |
-| Largest file | `tests/ui.test.tsx`, 269 lines; in `src`: `src/lib/core/pipeline.ts`, 183 lines | `wc -l` |
-| `any`, `as` casts (other than `as const`), non-null `!` | 0 each, across `src`, `tests`, `e2e` and `tools` | TypeScript parser walk over every file (counts `AnyKeyword`, `AsExpression`, `NonNullExpression`) |
+| Largest file | `tests/ui.test.tsx`, 290 lines; in `src`: `src/lib/core/pipeline.ts`, 183 lines | `wc -l` |
+| `any`, `as` casts (other than `as const`), non-null `!` | 0 each, across `src`, `tests`, `e2e` and `tools`, and now forbidden by lint | TypeScript parser walk over every file (counts `AnyKeyword`, `AsExpression`, `NonNullExpression`) |
 | `@ts-ignore`, TODO/FIXME, `push` in `src` | 0 each | `grep` |
 | `eslint-disable` comments | 2, each with its reason on the directive (`ArtifactView.tsx` scroll area, `fhir.ts` HL7 identifier) | `grep -rn eslint-disable src` |
-| Duplicated blocks (6 lines or more) | 0 (0.00%) over 123 files | `npx jscpd@5.4.3 src tests e2e tools --min-lines 6` |
-| Unused files, exports and dependencies | 0 | `npm run check:unused`, `npm run check:exports`, `npx depcheck@1.4.7` |
+| Duplicated blocks (6 lines or more) | 0 (0.00%) over 132 files | `npx jscpd@5.4.3 src tests e2e tools --min-lines 6` |
+| Unused files, exports, dependencies and CSS classes | 0 | `npm run check:unused`, `npm run check:exports`, `npx depcheck@1.4.7` |
+| Broken relative links in the docs | 0 | `npm run check:links` |
 
 ## Clean-code practices applied
 

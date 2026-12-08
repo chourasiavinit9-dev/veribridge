@@ -14,7 +14,7 @@
 | `npm run check:mutations` | Breaks 12 safety rules one at a time and fails if the unit tests miss any (slow, run by hand) |
 | `npm run format:check` | Prettier: fails if any code file is not formatted |
 | `npm run smoke:live` | Real calls through the app's own extractor and decider: text, photo and optional voice note (needs `GEMINI_API_KEY` in `.env.local`; like every tool in `tools/`, it needs Node 22.18 or later); not part of CI |
-| `npm run score` | Lint, typecheck, tests, E2E, build, audit and static checks |
+| `npm run score` | Lint, format, unused-code, export and link checks, typecheck, tests, E2E, build, the build smoke test with its budget, audit, and static checks per dimension |
 
 CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export, unused-code and link checks, tests, build, the build smoke test, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request.
 
@@ -48,7 +48,7 @@ Every test calls real code or renders a real component; model calls and network 
 
 ## Coverage (V8, every `.ts` and `.tsx` file in `src`)
 
-Statements 100% (933/933), branches 100% (441/441), functions 100% (316/316), lines 100% (811/811), over 77 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
+Statements 100% (950/950), branches 100% (445/445), functions 100% (319/319), lines 100% (826/826), over 80 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
 
 ## Mutation check
 
