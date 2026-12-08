@@ -5,7 +5,7 @@ interface Entry<T> {
   expiresAt: number
 }
 
-/** Small LRU + TTL cache. Per server instance by design (documented in ARCHITECTURE.md, "Performance"). */
+/** Small LRU + TTL cache. Per server instance by design (documented in EFFICIENCY.md, "Cache"). */
 export class LruCache<T> {
   private readonly store = new Map<string, Entry<T>>()
 

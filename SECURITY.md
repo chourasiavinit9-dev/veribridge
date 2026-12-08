@@ -28,7 +28,7 @@ Nothing is stored. Inputs, photos and voice notes are processed in memory and ca
 ## Known limits
 
 - `npm audit` reports two moderate advisories in `minimatch` 10.2.6, used only by the lint plugin `eslint-plugin-sonarjs` 4.2.2 (a development dependency; nothing ships to users). The fixed plugin, 4.2.3, was released on 25 November 2026 and is not adopted before it is two weeks old. No high or critical issue is reported.
-- The nonce CSP needs the home page to render per request instead of being prerendered; the cost is measured in [ARCHITECTURE.md](ARCHITECTURE.md#performance).
+- The nonce CSP needs the home page to render per request instead of being prerendered; the cost is measured in [EFFICIENCY.md](EFFICIENCY.md#known-limits).
 - The live demo holds a real Gemini key and has no login; the per-instance rate limit is the only abuse control, so the key owner should set a quota on the key.
 - A valid signature proves integrity, not identity. Without `PACKET_SIGNING_KEY_B64` an ephemeral key is used per process, so old packets cannot be verified after a restart.
 - Rate limiting and caches are per instance, not shared across replicas.

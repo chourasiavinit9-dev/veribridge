@@ -41,7 +41,7 @@ User settings beyond WCAG AA are honoured too: `prefers-contrast: more` gives ca
 - **axe in a real browser** (`@axe-core/playwright` 4.14.1, tags `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` and `best-practice`): the home page, and seven states (home, emergency, degraded, review, act, loading, error) at 320, 390, 820 and 1280 px, 28 tests in `e2e/states.spec.ts`; six viewports in `e2e/responsive.spec.ts`; emergency, degraded, photo and voice-note results in `e2e/app.spec.ts`. Zero violations.
 - **Checks axe cannot make** (`e2e/a11y.spec.ts`, 7 tests): tab order, focus-ring width and contrast, forced colours, more contrast, text spacing at two widths, and the keyboard flow at 400% zoom.
 - **vitest-axe** on the form and the result view, and component tests for names, descriptions, `aria-pressed`, `aria-invalid`, live regions, alerts and focus (`tests/ui.test.tsx`, `tests/home.test.tsx`, `tests/components.test.tsx`).
-- **Lighthouse accessibility 100** on mobile and desktop ([ARCHITECTURE.md](ARCHITECTURE.md#performance), [smoke-output/lighthouse-summary.json](smoke-output/lighthouse-summary.json)).
+- **Lighthouse accessibility 100** on mobile and desktop ([EFFICIENCY.md](EFFICIENCY.md#client), [smoke-output/lighthouse-summary.json](smoke-output/lighthouse-summary.json)).
 
 ## Manual checks
 
