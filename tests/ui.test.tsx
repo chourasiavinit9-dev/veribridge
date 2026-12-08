@@ -11,7 +11,7 @@ import { Workbench } from '@/components/Workbench'
 import { listAdapters } from '@/lib/core/registry'
 import type { Plan } from '@/lib/core/types'
 
-import { callArg, installFakeSpeechRecognition, OGG_B64, PNG_B64, speechResult } from './helpers'
+import { callArg, installFakeSpeechRecognition, OGG_B64, PNG_B64, speechResult } from './test-doubles'
 
 const PLAN: Plan = {
   adapter: 'clinical',

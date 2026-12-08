@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AnalyzeResponseSchema, type Plan } from '@/lib/core/types'
 
-import { CLINICAL_EXTRACT, CONFIDENT, geminiSdk } from './helpers'
+import { CLINICAL_EXTRACT, CONFIDENT, geminiSdk } from './test-doubles'
 
 /** The analyze route wired to the real service and pipeline; only the Gemini SDK is replaced. */
 
-vi.mock('@google/genai', async () => ({ GoogleGenAI: (await import('./helpers')).FakeGoogleGenAI }))
+vi.mock('@google/genai', async () => ({ GoogleGenAI: (await import('./test-doubles')).FakeGoogleGenAI }))
 
 const { generateContent, createDecision } = geminiSdk
 

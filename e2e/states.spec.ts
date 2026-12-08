@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './helpers'
+import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './page-steps'
 
 /**
  * Every main screen and result state, at four widths: no axe violations (WCAG 2.2 AA and best-practice tags)

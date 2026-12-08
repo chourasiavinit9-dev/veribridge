@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { contrastRatio } from './contrast'
-import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './helpers'
+import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './page-steps'
 
 /** Keyboard, focus, forced colours, contrast, text spacing and zoom: the checks axe cannot make on its own. */
 

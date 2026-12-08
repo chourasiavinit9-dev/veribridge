@@ -1,3 +1,4 @@
+// GET /api/health: liveness check.
 import 'server-only'
 
 import { NextResponse } from 'next/server'

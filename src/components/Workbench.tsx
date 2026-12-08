@@ -1,3 +1,4 @@
+// The input form and its result region.
 'use client'
 import { type FormEvent, useId } from 'react'
 

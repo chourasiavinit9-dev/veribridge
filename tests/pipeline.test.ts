@@ -16,7 +16,7 @@ import {
   CONFIDENT,
   fakeProviders,
   SMOGGY_AIR,
-} from './helpers'
+} from './test-doubles'
 
 const clinical = getAdapter('clinical')
 const civic = getAdapter('civic')

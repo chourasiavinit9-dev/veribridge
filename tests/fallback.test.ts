@@ -6,9 +6,9 @@ import { geminiExtractor } from '@/lib/ai/gemini'
 import { SAFETY_NET_ACTION } from '@/lib/core/floor'
 import { Pipeline } from '@/lib/core/pipeline'
 
-import { callArg, CLINICAL_EXTRACT, fakeProviders, geminiSdk, ModelCallSchema } from './helpers'
+import { callArg, CLINICAL_EXTRACT, fakeProviders, geminiSdk, ModelCallSchema } from './test-doubles'
 
-vi.mock('@google/genai', async () => ({ GoogleGenAI: (await import('./helpers')).FakeGoogleGenAI }))
+vi.mock('@google/genai', async () => ({ GoogleGenAI: (await import('./test-doubles')).FakeGoogleGenAI }))
 
 const { generateContent } = geminiSdk
 

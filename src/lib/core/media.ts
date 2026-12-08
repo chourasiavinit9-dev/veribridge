@@ -17,9 +17,9 @@ const ascii = (bytes: Uint8Array, offset: number, text: string): boolean =>
   [...text].every((char, index) => bytes[offset + index] === char.charCodeAt(0))
 
 /** Isomorphic (browser and Node) decode of the first bytes only. */
-function headBytes(data: string): Uint8Array {
+function headBytes(base64: string): Uint8Array {
   try {
-    return Uint8Array.from(atob(data.slice(0, LIMITS.MEDIA_SNIFF_BASE64_CHARS)), (char) => char.charCodeAt(0))
+    return Uint8Array.from(atob(base64.slice(0, LIMITS.MEDIA_SNIFF_BASE64_CHARS)), (char) => char.charCodeAt(0))
   } catch {
     return new Uint8Array()
   }
@@ -34,8 +34,8 @@ function matchesPattern(bytes: Uint8Array, pattern: BytePattern): boolean {
 const matchesSignature = (bytes: Uint8Array, signature: FileSignature): boolean =>
   signature.alternatives.some((patterns) => patterns.every((pattern) => matchesPattern(bytes, pattern)))
 
-export function detectMedia(data: string): Pick<Media, 'kind' | 'mimeType'> | undefined {
-  const head = headBytes(data)
+export function detectMedia(base64: string): Pick<Media, 'kind' | 'mimeType'> | undefined {
+  const head = headBytes(base64)
   const signature = FILE_SIGNATURES.find((candidate) => matchesSignature(head, candidate))
   return signature ? { kind: signature.kind, mimeType: signature.mimeType } : undefined
 }
@@ -48,13 +48,13 @@ export function mediaSchema(expected: MediaKind) {
     .string()
     .max(LIMITS.MEDIA_BASE64_CHARS, `${expected} must be ${LIMITS.MEDIA_MB} MB or smaller`)
     .regex(BASE64, `${expected} must be base64 without a data-URL prefix`)
-    .transform((data, context): Media => {
-      const detected = detectMedia(data)
+    .transform((base64, context): Media => {
+      const detected = detectMedia(base64)
       if (detected?.kind !== expected) {
         context.addIssue({ code: 'custom', message: `unsupported ${expected} format` })
         return z.NEVER
       }
-      return { ...detected, data }
+      return { ...detected, data: base64 }
     })
 }
 

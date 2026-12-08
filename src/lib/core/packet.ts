@@ -59,9 +59,9 @@ type PacketPayload = z.infer<typeof PayloadSchema>
  * Compact signed packet: `VB1.<deflated JSON, base64url>.<ECDSA signature, base64url>`. Works offline once printed as a
  * QR.
  */
-export function createPacket(data: unknown, issuedAt: Date): string {
+export function createPacket(contents: unknown, issuedAt: Date): string {
   const { privateKey, publicKey } = signingKeys()
-  const payload: PacketPayload = { v: 1, iat: issuedAt.toISOString(), kid: keyId(publicKey), data }
+  const payload: PacketPayload = { v: 1, iat: issuedAt.toISOString(), kid: keyId(publicKey), data: contents }
   const body = Buffer.from(deflateSync(strToU8(JSON.stringify(payload)))).toString('base64url')
   const signature = sign('sha256', Buffer.from(`${PREFIX}.${body}`), {
     key: privateKey,

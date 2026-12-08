@@ -18,7 +18,7 @@ import { getAdapter } from '@/lib/core/registry'
 import type { Evidence } from '@/lib/core/types'
 import { secureRoute } from '@/lib/http/secureRoute'
 
-import { CIVIC_CONFIDENT, CIVIC_POTHOLE, CLINICAL_EXTRACT, fakeProviders, SMOGGY_AIR } from './helpers'
+import { CIVIC_CONFIDENT, CIVIC_POTHOLE, CLINICAL_EXTRACT, fakeProviders, SMOGGY_AIR } from './test-doubles'
 
 const clinical = getAdapter('clinical')
 const request = { adapter: 'clinical' as const, text: 'meds list' }

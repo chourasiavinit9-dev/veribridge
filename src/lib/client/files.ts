@@ -22,8 +22,8 @@ export async function readAttachment(file: File, kind: MediaKind): Promise<Attac
     reader.onerror = () => reject(new Error('read failed'))
     reader.readAsDataURL(file)
   }).catch(() => '')
-  const data = dataUrl.split(',')[1] ?? ''
-  return data
-    ? { ok: true, attachment: { name: file.name, data, dataUrl } }
+  const base64 = dataUrl.split(',')[1] ?? ''
+  return base64
+    ? { ok: true, attachment: { name: file.name, data: base64, dataUrl } }
     : { ok: false, message: 'The file could not be read. Please try another one.' }
 }

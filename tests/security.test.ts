@@ -9,7 +9,7 @@ import { getAdapter } from '@/lib/core/registry'
 import { newNonce, pageContentSecurityPolicy } from '@/lib/http/csp'
 import { config, proxy } from '@/proxy'
 
-import { callArg, CLINICAL_EXTRACT, CONFIDENT, fakeProviders } from './helpers'
+import { callArg, CLINICAL_EXTRACT, CONFIDENT, fakeProviders } from './test-doubles'
 
 const directive = (policy: string, name: string): string =>
   policy

@@ -6,7 +6,7 @@ import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
 import { AnalyzeRequestSchema } from '@/lib/core/types'
 
-import { CIVIC_CONFIDENT, CLINICAL_EXTRACT, fakeProviders, OGG_B64, PNG_B64 } from './helpers'
+import { CIVIC_CONFIDENT, CLINICAL_EXTRACT, fakeProviders, OGG_B64, PNG_B64 } from './test-doubles'
 
 const b64 = (bytes: number[] | string): string =>
   Buffer.from(typeof bytes === 'string' ? bytes : Uint8Array.from(bytes)).toString('base64')

@@ -119,8 +119,8 @@ function startRecognition(
   instance.continuous = true
   instance.onresult = (event) => {
     for (let index = event.resultIndex; index < event.results.length; index += 1) {
-      const result = event.results[index]
-      if (result?.isFinal) onTranscript(result[0]?.transcript.trim() ?? '')
+      const recognised = event.results[index]
+      if (recognised?.isFinal) onTranscript(recognised[0]?.transcript.trim() ?? '')
     }
   }
   instance.onend = onStop

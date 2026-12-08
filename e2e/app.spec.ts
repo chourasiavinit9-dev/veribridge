@@ -2,7 +2,7 @@ import { type APIRequestContext, expect, test } from '@playwright/test'
 import { z } from 'zod'
 
 import { HTTP_STATUS } from '../src/lib/constants'
-import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './helpers'
+import { expectNoAxeViolations, horizontalOverflow, RESULT_TIMEOUT_MS, submitText } from './page-steps'
 
 const MockCallsSchema = z.object({
   calls: z.array(z.object({ model: z.string(), status: z.number(), run: z.string().nullable() })),

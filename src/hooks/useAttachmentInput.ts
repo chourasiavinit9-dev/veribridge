@@ -12,9 +12,9 @@ export function useAttachmentInput(kind: MediaKind, onChange: (attachment: Attac
   async function onFile(event: { target: { files: FileList | null } }): Promise<void> {
     const file = event.target.files?.[0]
     if (!file) return
-    const result = await readAttachment(file, kind)
-    setError(result.ok ? '' : result.message)
-    onChange(result.ok ? result.attachment : undefined)
+    const reading = await readAttachment(file, kind)
+    setError(reading.ok ? '' : reading.message)
+    onChange(reading.ok ? reading.attachment : undefined)
   }
   function remove(): void {
     onChange(undefined)

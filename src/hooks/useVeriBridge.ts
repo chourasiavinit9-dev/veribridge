@@ -1,3 +1,4 @@
+// Client state for one submission to the analyze API.
 'use client'
 import { useCallback, useState } from 'react'
 

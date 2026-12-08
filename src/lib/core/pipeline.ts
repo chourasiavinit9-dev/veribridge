@@ -1,3 +1,4 @@
+// The pipeline that turns one request into a plan.
 import type { GateAnswer, Providers } from '../ai/providers'
 import { sanitizePromptInput } from '../ai/sanitize'
 import { DISCLAIMER, LIMITS } from '../constants'

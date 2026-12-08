@@ -43,7 +43,7 @@ CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the expo
 | `e2e/a11y.spec.ts` | 7 | Tab order equals reading order from the skip link; every focus ring solid, at least 2 px and 3:1 against its surroundings; forced colours (borders, Highlight focus, all text at 4.5:1); more contrast; text-spacing overrides at 320 and 1280 px clip nothing; the keyboard flow at 400% zoom |
 | `e2e/responsive.spec.ts` | 13 | Six viewports (320, 390, 844x390 landscape, 820, 1280, 1920 px): no horizontal scroll and zero axe violations; every button, link and radio target >= 44 px; grid is 1, 2 then 12 columns; `prefers-reduced-motion` removes all animation and motion is present otherwise; nav pills jump to sections; manifest, icon and zoom-friendly viewport; the emergency result reflows on a 360 px phone |
 
-Every test calls real code or renders a real component; model calls and network are replaced by injected fakes (`tests/helpers.ts`), never by asserting on literals.
+Every test calls real code or renders a real component; model calls and network are replaced by injected fakes (`tests/test-doubles.ts`), never by asserting on literals.
 
 ## Coverage (V8, every `.ts` and `.tsx` file in `src`)
 

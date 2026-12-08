@@ -4,7 +4,7 @@ import { CivicExtractSchema } from '@/lib/adapters/civic/schema'
 import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
 import { AnalyzeRequestSchema, PlanSchema, VerifyRequestSchema } from '@/lib/core/types'
 
-import { CIVIC_RUMOR, CLINICAL_EXTRACT, PNG_B64 } from './helpers'
+import { CIVIC_RUMOR, CLINICAL_EXTRACT, PNG_B64 } from './test-doubles'
 
 const ok = (result: { success: boolean }) => result.success
 

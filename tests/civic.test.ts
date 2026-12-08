@@ -6,7 +6,7 @@ import { civicFloor } from '@/lib/adapters/civic/rules'
 import type { CivicExtract } from '@/lib/adapters/civic/schema'
 import { checkClaims, evidenceFromFactCheck, factCheckUrl, hasFalseVerdict } from '@/lib/adapters/civic/verify'
 
-import { CIVIC_POTHOLE, NOW } from './helpers'
+import { CIVIC_POTHOLE, NOW } from './test-doubles'
 
 const extract: CivicExtract = {
   mediaText: '',

@@ -14,7 +14,7 @@ import {
 } from '@/lib/adapters/clinical/verify'
 import { createPacket, keyId, packetQrSvg, publicKeyB64, verifyPacket } from '@/lib/core/packet'
 
-import { CLINICAL_EXTRACT, NOW } from './helpers'
+import { CLINICAL_EXTRACT, NOW } from './test-doubles'
 
 describe('CPCB AQI: index from pollutant concentrations', () => {
   it.each([

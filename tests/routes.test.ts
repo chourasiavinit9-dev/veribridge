@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createPacket, publicKeyB64 } from '@/lib/core/packet'
 import type { Plan } from '@/lib/core/types'
 
-import { AdaptersBodySchema, ErrorBodySchema, NOW, PlanBodySchema, readJson, VerifyBodySchema } from './helpers'
+import { AdaptersBodySchema, ErrorBodySchema, NOW, PlanBodySchema, readJson, VerifyBodySchema } from './test-doubles'
 
 const analyzeMock = vi.fn()
 vi.mock('@/lib/core/service', async (importOriginal) => ({

@@ -1,3 +1,4 @@
+// Renders a plan and moves focus to its heading.
 'use client'
 import { useEffect, useRef } from 'react'
 

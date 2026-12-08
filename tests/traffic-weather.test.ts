@@ -14,7 +14,7 @@ import { clinicalFloor } from '@/lib/adapters/clinical/rules'
 import { Pipeline } from '@/lib/core/pipeline'
 import { getAdapter } from '@/lib/core/registry'
 
-import { CIVIC_CONFIDENT, fakeProviders } from './helpers'
+import { CIVIC_CONFIDENT, fakeProviders } from './test-doubles'
 
 const civic = getAdapter('civic')
 const report = (overrides: Partial<CivicExtract>): CivicExtract => ({
