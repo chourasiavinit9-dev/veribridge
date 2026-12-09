@@ -2,11 +2,11 @@
 
 import { connection } from 'next/server'
 
-import { AboutCard } from '@/components/AboutCard'
-import { AnalysisForm } from '@/components/AnalysisForm'
-import { Hero } from '@/components/Hero'
-import { HowItWorks } from '@/components/HowItWorks'
-import { WaveformStrip } from '@/components/WaveformStrip'
+import { AboutCard } from '@/components/layout/AboutCard'
+import { Hero } from '@/components/layout/Hero'
+import { HowItWorks } from '@/components/layout/HowItWorks'
+import { WaveformStrip } from '@/components/layout/WaveformStrip'
+import { AnalysisForm } from '@/components/workbench/AnalysisForm'
 import { listAdapters } from '@/lib/core/adapterRegistry'
 
 export default async function HomePage() {

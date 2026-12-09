@@ -11,7 +11,7 @@ import '@/styles/responsive.css'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
-import { SiteHeader } from '@/components/SiteHeader'
+import { SiteHeader } from '@/components/layout/SiteHeader'
 import { BRAND_COLORS, EMERGENCY_NUMBERS } from '@/lib/constants'
 
 export const metadata: Metadata = {

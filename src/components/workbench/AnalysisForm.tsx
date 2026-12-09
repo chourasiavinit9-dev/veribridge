@@ -1,13 +1,13 @@
 'use client'
 // The examples, the input form and the result region, wired to one analyze request.
 
+import { ResultRegion } from '@/components/results/ResultRegion'
 import { useAnalysisForm } from '@/hooks/useAnalysisForm'
 import { useAnalyzeRequest } from '@/hooks/useAnalyzeRequest'
 
 import type { AdapterOption } from './AdapterPicker'
 import { BridgeForm } from './BridgeForm'
 import { ExampleButtons } from './ExampleButtons'
-import { ResultRegion } from './ResultRegion'
 
 export function AnalysisForm({ adapters }: { adapters: readonly AdapterOption[] }) {
   const form = useAnalysisForm(adapters[0]?.id ?? 'clinical')
