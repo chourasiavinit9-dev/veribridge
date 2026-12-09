@@ -4,8 +4,9 @@ import 'server-only'
 
 import { z } from 'zod'
 
-import { LIMITS, MODELS } from '../constants'
-import type { Media } from '../core/mediaValidation'
+import { LIMITS, MODELS } from '@/lib/constants'
+import type { Media } from '@/lib/core/mediaValidation'
+
 import { logAiCall } from './aiCallLog'
 import { AiUnavailableError, type Decider, type GateAnswer, type GateQuestion } from './aiProviders'
 import { requireClient } from './geminiExtraction'

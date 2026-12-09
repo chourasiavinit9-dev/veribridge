@@ -1,9 +1,9 @@
 // Clinical emergency rules (the floor) and the gate questions.
 
-import type { GateQuestion } from '../../ai/aiProviders'
-import { EMERGENCY_NUMBERS } from '../../constants'
-import type { FloorResult } from '../../core/adapterContract'
-import type { Action } from '../../core/bridgeSchemas'
+import type { GateQuestion } from '@/lib/ai/aiProviders'
+import { EMERGENCY_NUMBERS } from '@/lib/constants'
+import type { FloorResult } from '@/lib/core/adapterContract'
+import type { Action } from '@/lib/core/bridgeSchemas'
 
 interface EmergencyRule {
   id: string

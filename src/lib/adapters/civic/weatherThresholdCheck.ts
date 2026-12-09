@@ -2,10 +2,10 @@
 
 import { z } from 'zod'
 
-import type { JsonFetcher } from '../../ai/aiProviders'
-import { COORDINATE_DECIMALS, WEATHER_THRESHOLDS } from '../../constants'
-import type { Evidence } from '../../core/bridgeSchemas'
-import { unverifiedEvidence } from '../../core/unverifiedEvidence'
+import type { JsonFetcher } from '@/lib/ai/aiProviders'
+import { COORDINATE_DECIMALS, WEATHER_THRESHOLDS } from '@/lib/constants'
+import type { Evidence } from '@/lib/core/bridgeSchemas'
+import { unverifiedEvidence } from '@/lib/core/unverifiedEvidence'
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
 const SOURCE = 'Open-Meteo daily weather (yesterday and today) checked against IMD thresholds'

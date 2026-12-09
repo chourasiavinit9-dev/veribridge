@@ -7,8 +7,9 @@ import { randomUUID } from 'node:crypto'
 import { type NextRequest, NextResponse } from 'next/server'
 import type { z } from 'zod'
 
-import { API_ERRORS, HTTP_STATUS, LIMITS } from '../constants'
-import { logger } from '../logger'
+import { API_ERRORS, HTTP_STATUS, LIMITS } from '@/lib/constants'
+import { logger } from '@/lib/logger'
+
 import { clientKey, RateLimiter } from './rateLimit'
 
 interface RouteContext {

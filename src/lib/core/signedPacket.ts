@@ -16,7 +16,7 @@ import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate'
 import QRCode from 'qrcode'
 import { z } from 'zod'
 
-import { ID_HEX_CHARS, LIMITS } from '../constants'
+import { ID_HEX_CHARS, LIMITS } from '@/lib/constants'
 
 const PREFIX = 'VB1'
 

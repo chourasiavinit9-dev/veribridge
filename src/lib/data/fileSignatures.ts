@@ -5,7 +5,7 @@
  * bytes, never from what the client claims. Audio types are the formats Gemini documents for audio understanding.
  */
 
-import type { MediaKind } from '../constants'
+import type { MediaKind } from '@/lib/constants'
 
 /** At `offset`, either an ASCII string, or a byte that equals `value` after an optional bit `mask`. */
 export type BytePattern = { offset: number; ascii: string } | { offset: number; value: number; mask?: number }

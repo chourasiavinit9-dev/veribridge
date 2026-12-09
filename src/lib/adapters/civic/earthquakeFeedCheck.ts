@@ -2,10 +2,10 @@
 
 import { z } from 'zod'
 
-import type { JsonFetcher } from '../../ai/aiProviders'
-import { EARTHQUAKE } from '../../constants'
-import type { Evidence } from '../../core/bridgeSchemas'
-import { type EvidenceOrigin, unverifiedEvidence } from '../../core/unverifiedEvidence'
+import type { JsonFetcher } from '@/lib/ai/aiProviders'
+import { EARTHQUAKE } from '@/lib/constants'
+import type { Evidence } from '@/lib/core/bridgeSchemas'
+import { type EvidenceOrigin, unverifiedEvidence } from '@/lib/core/unverifiedEvidence'
 
 const FEED_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson'
 const DEGREES_PER_HALF_TURN = 180

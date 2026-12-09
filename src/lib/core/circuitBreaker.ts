@@ -1,6 +1,7 @@
 // Decides from the gate answers whether a plan needs human review.
 
-import { GATE_CONFIDENCE_THRESHOLD, INJECTION_PROBABILITY_THRESHOLD } from '../constants'
+import { GATE_CONFIDENCE_THRESHOLD, INJECTION_PROBABILITY_THRESHOLD } from '@/lib/constants'
+
 import type { GateName, GateResult } from './bridgeSchemas'
 
 /** Gates where a confident "no" means the input is unreliable. */

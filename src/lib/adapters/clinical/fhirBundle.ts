@@ -2,7 +2,8 @@
 
 import { z } from 'zod'
 
-import { LIMITS } from '../../constants'
+import { LIMITS } from '@/lib/constants'
+
 import type { ClinicalExtract } from './clinicalExtractSchema'
 
 const CodeableText = z.object({ text: z.string().min(1) })

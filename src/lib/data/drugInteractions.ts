@@ -5,7 +5,7 @@
  * pair never means a combination is safe. This module holds the data; matching lives in
  * `adapters/clinical/matchMedicineInteractions.ts`.
  */
-import type { SEVERITIES } from '../constants'
+import type { SEVERITIES } from '@/lib/constants'
 
 type Severity = (typeof SEVERITIES)[number]
 

@@ -1,6 +1,6 @@
 // Maps drug names to generics and finds known interactions between them.
 
-import { BRAND_ALIASES, type Interaction, INTERACTIONS } from '../../data/drugInteractions'
+import { BRAND_ALIASES, type Interaction, INTERACTIONS } from '@/lib/data/drugInteractions'
 
 export function normaliseDrug(name: string): string {
   // The first word only: "Ecosprin 75 mg" and "ecosprin-75" both become "ecosprin".

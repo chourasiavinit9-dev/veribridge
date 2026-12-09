@@ -1,6 +1,6 @@
 // Reads and checks a chosen file in the browser.
 
-import { LIMITS, type MediaKind } from '../constants'
+import { LIMITS, type MediaKind } from '@/lib/constants'
 
 export interface Attachment {
   name: string

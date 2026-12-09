@@ -1,9 +1,10 @@
 // The clinical plan: ranked actions and the signed handoff packet with its QR code.
 
-import type { PlanDraft, PlanInput } from '../../core/adapterContract'
-import type { Action, Artifacts, Evidence } from '../../core/bridgeSchemas'
-import { createPacket, keyId, packetQrSvg, publicKeyB64 } from '../../core/signedPacket'
-import { CPCB_POOR_FROM } from '../../data/cpcbAirQualityBands'
+import type { PlanDraft, PlanInput } from '@/lib/core/adapterContract'
+import type { Action, Artifacts, Evidence } from '@/lib/core/bridgeSchemas'
+import { createPacket, keyId, packetQrSvg, publicKeyB64 } from '@/lib/core/signedPacket'
+import { CPCB_POOR_FROM } from '@/lib/data/cpcbAirQualityBands'
+
 import type { ClinicalExtract } from './clinicalExtractSchema'
 import { buildBundle } from './fhirBundle'
 import { flaggedInteractions, isInteraction } from './verifyClinicalInput'

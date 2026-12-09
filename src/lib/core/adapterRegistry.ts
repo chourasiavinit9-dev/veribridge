@@ -1,7 +1,8 @@
 // The list of adapters, looked up by id.
 
-import { civicAdapter } from '../adapters/civic/civicAdapter'
-import { clinicalAdapter } from '../adapters/clinical/clinicalAdapter'
+import { civicAdapter } from '@/lib/adapters/civic/civicAdapter'
+import { clinicalAdapter } from '@/lib/adapters/clinical/clinicalAdapter'
+
 import type { AdapterManifest } from './adapterContract'
 import type { AdapterId } from './bridgeSchemas'
 

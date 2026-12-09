@@ -2,8 +2,8 @@
 
 import 'server-only'
 
-import { HTTP_STATUS, LIMITS, MODELS } from '../constants'
-import { logger } from '../logger'
+import { HTTP_STATUS, LIMITS, MODELS } from '@/lib/constants'
+import { logger } from '@/lib/logger'
 
 /**
  * Ordered model fallback for extraction: one call in the normal case; on a transient failure one retry after a

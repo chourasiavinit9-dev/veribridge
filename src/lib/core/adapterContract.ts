@@ -2,7 +2,8 @@
 
 import type { z } from 'zod'
 
-import type { GateQuestion, Providers } from '../ai/aiProviders'
+import type { GateQuestion, Providers } from '@/lib/ai/aiProviders'
+
 import type { Action, AdapterId, Artifacts, Evidence, GateResult } from './bridgeSchemas'
 
 /** Deterministic, rule-based emergency check. It runs before any AI and can never be downgraded by one. */

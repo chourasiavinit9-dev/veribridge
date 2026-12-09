@@ -1,7 +1,7 @@
 // Fixed public-safety advice for each kind of incident.
 
-import { EMERGENCY_NUMBERS, type INCIDENT_KINDS } from '../constants'
-import type { Action } from '../core/bridgeSchemas'
+import { EMERGENCY_NUMBERS, type INCIDENT_KINDS } from '@/lib/constants'
+import type { Action } from '@/lib/core/bridgeSchemas'
 
 type IncidentKind = (typeof INCIDENT_KINDS)[number]
 

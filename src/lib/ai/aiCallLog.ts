@@ -2,7 +2,7 @@
 
 import 'server-only'
 
-import { logger } from '../logger'
+import { logger } from '@/lib/logger'
 
 /**
  * One log line per model call: which call, which model, how long and how many tokens.

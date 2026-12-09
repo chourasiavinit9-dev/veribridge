@@ -1,9 +1,10 @@
 // The pipeline that turns one request into a plan.
 
-import type { GateAnswer, Providers } from '../ai/aiProviders'
-import { sanitizePromptInput } from '../ai/promptSanitizing'
-import { DISCLAIMER, LIMITS } from '../constants'
-import { logger } from '../logger'
+import type { GateAnswer, Providers } from '@/lib/ai/aiProviders'
+import { sanitizePromptInput } from '@/lib/ai/promptSanitizing'
+import { DISCLAIMER, LIMITS } from '@/lib/constants'
+import { logger } from '@/lib/logger'
+
 import type { AdapterDefinition, AdapterManifest, Extraction, FloorResult, PlanDraft } from './adapterContract'
 import type { AnalyzeRequest, Evidence, GateResult, Plan } from './bridgeSchemas'
 import { evaluateBreaker } from './circuitBreaker'

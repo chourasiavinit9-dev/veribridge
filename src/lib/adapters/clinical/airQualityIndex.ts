@@ -2,8 +2,8 @@
 
 import { z } from 'zod'
 
-import type { JsonFetcher } from '../../ai/aiProviders'
-import { COORDINATE_DECIMALS } from '../../constants'
+import type { JsonFetcher } from '@/lib/ai/aiProviders'
+import { COORDINATE_DECIMALS } from '@/lib/constants'
 import {
   type AqiCategory,
   CPCB_BANDS,
@@ -11,7 +11,7 @@ import {
   CPCB_TOP_CATEGORY,
   type Pollutant,
   POLLUTANTS,
-} from '../../data/cpcbAirQualityBands'
+} from '@/lib/data/cpcbAirQualityBands'
 
 interface Point {
   concentration: number

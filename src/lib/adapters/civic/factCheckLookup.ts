@@ -2,10 +2,10 @@
 
 import { z } from 'zod'
 
-import type { JsonFetcher } from '../../ai/aiProviders'
-import { LIMITS } from '../../constants'
-import type { Evidence } from '../../core/bridgeSchemas'
-import { type EvidenceOrigin, unverifiedEvidence } from '../../core/unverifiedEvidence'
+import type { JsonFetcher } from '@/lib/ai/aiProviders'
+import { LIMITS } from '@/lib/constants'
+import type { Evidence } from '@/lib/core/bridgeSchemas'
+import { type EvidenceOrigin, unverifiedEvidence } from '@/lib/core/unverifiedEvidence'
 
 const FACT_CHECK_URL = 'https://factchecktools.googleapis.com/v1alpha1/claims:search'
 const SOURCE = 'Google Fact Check Tools'

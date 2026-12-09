@@ -1,9 +1,10 @@
 // Collects the evidence for clinical input: interactions, then air quality.
 
-import type { VerifyContext } from '../../core/adapterContract'
-import type { Evidence } from '../../core/bridgeSchemas'
-import { unverifiedEvidence } from '../../core/unverifiedEvidence'
-import type { Interaction } from '../../data/drugInteractions'
+import type { VerifyContext } from '@/lib/core/adapterContract'
+import type { Evidence } from '@/lib/core/bridgeSchemas'
+import { unverifiedEvidence } from '@/lib/core/unverifiedEvidence'
+import type { Interaction } from '@/lib/data/drugInteractions'
+
 import { type AqiResult, fetchAqi } from './airQualityIndex'
 import type { ClinicalExtract } from './clinicalExtractSchema'
 import { findInteractions } from './matchMedicineInteractions'

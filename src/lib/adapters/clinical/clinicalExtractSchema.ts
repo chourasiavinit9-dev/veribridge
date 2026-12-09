@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 
-import { LIMITS } from '../../constants'
+import { LIMITS } from '@/lib/constants'
 
 const shortText = z.string().trim().min(1).max(LIMITS.SHORT_TEXT_CHARS)
 

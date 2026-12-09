@@ -2,9 +2,10 @@
 
 import 'server-only'
 
-import type { JsonFetcher } from '../../ai/aiProviders'
-import type { VerifyContext } from '../../core/adapterContract'
-import type { Evidence } from '../../core/bridgeSchemas'
+import type { JsonFetcher } from '@/lib/ai/aiProviders'
+import type { VerifyContext } from '@/lib/core/adapterContract'
+import type { Evidence } from '@/lib/core/bridgeSchemas'
+
 import type { CivicExtract } from './civicExtractSchema'
 import { earthquakeCheckFor } from './earthquakeFeedCheck'
 import { checkClaims } from './factCheckLookup'

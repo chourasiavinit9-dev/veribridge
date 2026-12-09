@@ -2,7 +2,7 @@
 
 import 'server-only'
 
-import { LIMITS } from '../constants'
+import { LIMITS } from '@/lib/constants'
 
 /** Sliding-window limiter, per server instance. */
 export class RateLimiter {

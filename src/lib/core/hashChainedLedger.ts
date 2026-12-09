@@ -2,7 +2,8 @@
 
 import { createHash } from 'node:crypto'
 
-import type { LEDGER_SOURCES } from '../constants'
+import type { LEDGER_SOURCES } from '@/lib/constants'
+
 import type { LedgerEntry } from './bridgeSchemas'
 
 /** One decision to record: which stage made it, what kind of source it rests on, whether it passed, and why. */

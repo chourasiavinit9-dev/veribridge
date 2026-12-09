@@ -1,7 +1,8 @@
 // Builds the CAP 1.2 alert and the Open311 request drafts. Nothing is sent.
 
-import { ID_HEX_CHARS } from '../../constants'
-import { contentHash } from '../../contentCache'
+import { ID_HEX_CHARS } from '@/lib/constants'
+import { contentHash } from '@/lib/contentCache'
+
 import type { CivicExtract } from './civicExtractSchema'
 
 type IncidentKind = CivicExtract['incidentKind']

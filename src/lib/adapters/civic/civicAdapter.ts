@@ -2,7 +2,8 @@
 
 import 'server-only'
 
-import { defineAdapter } from '../../core/adapterContract'
+import { defineAdapter } from '@/lib/core/adapterContract'
+
 import { buildCivicPlan } from './buildCivicPlan'
 import { CivicExtractSchema } from './civicExtractSchema'
 import { CIVIC_GATES, civicFloor } from './civicRules'

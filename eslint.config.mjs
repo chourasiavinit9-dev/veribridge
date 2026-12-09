@@ -56,6 +56,16 @@ export default tseslint.config(
     },
   },
   {
+    // Inside src, imports from another folder use the @/ alias, never ../ (./ for a file's own folder is fine).
+    files: ['src/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['../*'], message: "Import with the '@/' alias instead of climbing out with '../'." }] },
+      ],
+    },
+  },
+  {
     // The data module is where the numbers live: every table there is named, typed and sourced.
     files: ['src/lib/data/**'],
     rules: { 'no-magic-numbers': 'off' },

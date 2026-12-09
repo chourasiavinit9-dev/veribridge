@@ -1,6 +1,7 @@
 // Wires the clinical adapter from its schema, rules, verification and plan.
 
-import { defineAdapter } from '../../core/adapterContract'
+import { defineAdapter } from '@/lib/core/adapterContract'
+
 import { buildClinicalPlan } from './buildClinicalPlan'
 import { ClinicalExtractSchema } from './clinicalExtractSchema'
 import { CLINICAL_GATES, clinicalFloor } from './clinicalRules'

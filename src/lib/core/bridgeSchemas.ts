@@ -13,7 +13,8 @@ import {
   LEDGER_SOURCES,
   LIMITS,
   PLAN_STATUSES,
-} from '../constants'
+} from '@/lib/constants'
+
 import { mediaSchema } from './mediaValidation'
 
 /** Domain-named schemas shared by every adapter and by the API. */

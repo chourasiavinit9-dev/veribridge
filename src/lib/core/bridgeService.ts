@@ -2,10 +2,11 @@
 
 import 'server-only'
 
-import type { Providers } from '../ai/aiProviders'
-import { geminiDecider } from '../ai/geminiDecisions'
-import { geminiExtractor } from '../ai/geminiExtraction'
-import { fetchJson } from '../ai/publicDataLookup'
+import type { Providers } from '@/lib/ai/aiProviders'
+import { geminiDecider } from '@/lib/ai/geminiDecisions'
+import { geminiExtractor } from '@/lib/ai/geminiExtraction'
+import { fetchJson } from '@/lib/ai/publicDataLookup'
+
 import { getAdapter } from './adapterRegistry'
 import { Pipeline } from './analysisPipeline'
 import type { AnalyzeRequest, Plan, VerifyRequest } from './bridgeSchemas'

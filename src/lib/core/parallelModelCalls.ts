@@ -1,8 +1,9 @@
 // Runs extraction and the gates in parallel, caching what passed validation.
 
-import type { GateAnswer, Providers } from '../ai/aiProviders'
-import { LIMITS } from '../constants'
-import { contentHash, LruCache } from '../contentCache'
+import type { GateAnswer, Providers } from '@/lib/ai/aiProviders'
+import { LIMITS } from '@/lib/constants'
+import { contentHash, LruCache } from '@/lib/contentCache'
+
 import type { AdapterDefinition, Extraction } from './adapterContract'
 import { type LedgerNote, ledgerNote } from './hashChainedLedger'
 import type { Media } from './mediaValidation'

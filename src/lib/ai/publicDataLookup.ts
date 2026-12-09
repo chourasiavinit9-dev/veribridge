@@ -2,7 +2,8 @@
 
 import 'server-only'
 
-import { LIMITS } from '../constants'
+import { LIMITS } from '@/lib/constants'
+
 import type { JsonFetcher } from './aiProviders'
 
 /** The only hosts VeriBridge reads public data from; any other URL is refused before a request is made. */
