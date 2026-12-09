@@ -154,7 +154,7 @@
   height: 100%;
   background: var(--blue);
   border-radius: 999px;
-  transform: scaleY(0.3);
+  transform: scaleY(0.6);
 }
 .wave-caption {
   font-weight: 800;

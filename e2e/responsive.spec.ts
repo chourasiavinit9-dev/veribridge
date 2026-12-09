@@ -73,20 +73,20 @@ test('layout adapts: one column on phones, side by side on desktop', async ({ pa
   expect(await columns()).toBe(DESKTOP_COLUMNS)
 })
 
+const ANIMATED_SELECTORS = ['.hero', '.hero-star', '.brand-mark', '.bento > :nth-child(3)']
+
 test('prefers-reduced-motion removes all decorative animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  const names = await Promise.all(
-    ['.hero', '.hero-star', '.wave-bars span', '.sos'].map((selector) => animationOf(page, selector)),
-  )
+  const names = await Promise.all(ANIMATED_SELECTORS.map((selector) => animationOf(page, selector)))
   expect(names).toEqual(['none', 'none', 'none', 'none'])
 })
 
-test('animation is present when motion is allowed', async ({ page }) => {
+test('the card entrance and the starburst turn are present when motion is allowed', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
-  const name = await animationOf(page, '.wave-bars span')
-  expect(name).toBe('bar')
+  const names = await Promise.all(ANIMATED_SELECTORS.map((selector) => animationOf(page, selector)))
+  expect(names).toEqual(['rise', 'spin', 'spin', 'rise'])
 })
 
 test('navigation pills jump to their sections and the emergency link is a tel: link', async ({ page }) => {
