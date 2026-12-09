@@ -12,11 +12,12 @@ import { listAdapters } from '@/lib/core/adapterRegistry'
 export default async function HomePage() {
   // Rendered per request so each view carries its own CSP nonce (src/proxy.ts); a static page could not.
   await connection()
+  const adapters = listAdapters()
   return (
     <div className="bento">
       <Hero />
-      <AboutCard />
-      <AnalysisForm adapters={listAdapters()} />
+      <AboutCard domainCount={adapters.length} />
+      <AnalysisForm adapters={adapters} />
       <HowItWorks />
       <WaveformStrip />
     </div>

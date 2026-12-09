@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react'
 
 import { LIMITS } from '@/lib/constants'
-import { listAdapters } from '@/lib/core/adapterRegistry'
 
 const INPUT_KINDS = ['text', 'voice', 'photo', 'location'] as const
 
@@ -16,8 +15,8 @@ function Chip({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** "Who is…?" card from the design reference: what VeriBridge is, with live counts taken from the registry. */
-export function AboutCard() {
+/** "Who is…?" card from the design reference: what VeriBridge is, with the number of domains passed in by the page. */
+export function AboutCard({ domainCount }: { domainCount: number }) {
   return (
     <section className="card card-blue about" aria-labelledby="about-heading">
       <h2 id="about-heading">What is VeriBridge?</h2>
@@ -26,7 +25,7 @@ export function AboutCard() {
         never sends anything for you, and it says plainly what it could not verify.
       </p>
       <ul className="chips" aria-label="At a glance">
-        <Chip label="domains">{listAdapters().length}</Chip>
+        <Chip label="domains">{domainCount}</Chip>
         <Chip label="inputs">{INPUT_KINDS.length}</Chip>
         <Chip label="per file">{LIMITS.MEDIA_MB} MB</Chip>
       </ul>
