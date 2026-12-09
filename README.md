@@ -105,7 +105,7 @@ The Fact Check key is not set on the live site, so news claims show as unverifie
 | Folder | Responsibility | Start at |
 |---|---|---|
 | `src/app` | Page and API routes | `src/app/page.tsx` |
-| `src/components`, `src/hooks` | UI and client state | `src/components/AnalysisForm.tsx` |
+| `src/components` (workbench, results, layout), `src/hooks` | UI and client state | `src/components/workbench/AnalysisForm.tsx` |
 | `src/lib/core` | Pipeline, breaker, ledger, schemas | `src/lib/core/bridgeService.ts` |
 | `src/lib/adapters` | Clinical and civic domain logic | `src/lib/adapters/clinical/clinicalAdapter.ts` |
 | `src/lib/ai` | Gemini, Decisions and public-data access | `src/lib/ai/aiProviders.ts` |

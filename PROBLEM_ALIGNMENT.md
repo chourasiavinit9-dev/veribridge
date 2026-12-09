@@ -13,7 +13,7 @@ Paths are under `src/` unless they start with `tests/` or `e2e/`.
 | complex systems | FHIR R4, CAP 1.2 and Open311 outputs | `lib/adapters/clinical/buildClinicalPlan.ts`, `lib/adapters/civic/buildCivicPlan.ts` | `tests/clinical.test.ts`, `tests/civic.test.ts` |
 | functional interface | Form, examples, attachments, dictation, location, result view | `components/`, `hooks/` | `tests/ui.test.tsx`, `e2e/app.spec.ts` |
 | unstructured, messy | Any mix of free text, photo and voice note | `lib/core/bridgeSchemas.ts`, `lib/core/mediaValidation.ts` | `tests/multimodal.test.ts`, `tests/schemas.test.ts` |
-| voice | Dictation (en-IN, hi-IN) and voice notes; rules run on the transcript | `components/VoiceDictation.tsx`, `lib/core/analysisPipeline.ts` | `tests/ui.test.tsx`, `tests/multimodal.test.ts`, `e2e/app.spec.ts` |
+| voice | Dictation (en-IN, hi-IN) and voice notes; rules run on the transcript | `components/workbench/VoiceDictation.tsx`, `lib/core/analysisPipeline.ts` | `tests/ui.test.tsx`, `tests/multimodal.test.ts`, `e2e/app.spec.ts` |
 | traffic | Accident rule → 112 and Good Samaritan advice; jam → route advice and a draft report | `lib/adapters/civic/civicRules.ts`, `lib/adapters/civic/buildCivicPlan.ts` | `tests/traffic-weather.test.ts`, `e2e/app.spec.ts` |
 | weather | Flood and heat reports checked against IMD thresholds; air quality for health | `lib/adapters/civic/weatherThresholdCheck.ts`, `lib/adapters/clinical/airQualityIndex.ts` | `tests/traffic-weather.test.ts`, `tests/clinical.test.ts` |
 | news | Claims looked up; hold or "do not forward" | `lib/adapters/civic/factCheckLookup.ts`, `lib/adapters/civic/verifyCivicReport.ts` | `tests/civic.test.ts`, `tests/pipeline.test.ts` |

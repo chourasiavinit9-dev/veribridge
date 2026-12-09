@@ -29,7 +29,7 @@ First-load figures come from the production build (`npm run smoke:build`, which 
 |---|---|
 | First-load JavaScript | **208.6 KB gzip** (budget 220 KB), React and the Next.js runtime included |
 | CSS | 3.5 KB gzip (budget 5 KB) |
-| Lazy-loaded | The result view (`PlanView`, with QR and ledger) through `next/dynamic` in `src/components/ResultRegion.tsx` |
+| Lazy-loaded | The result view (`PlanView`, with QR and ledger) through `next/dynamic` in `src/components/results/ResultRegion.tsx` |
 
 Lighthouse 12.6.1 on the production build, run locally on 8 December 2026:
 
