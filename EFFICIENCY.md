@@ -2,7 +2,7 @@
 
 ## AI calls per submission
 
-- A new input makes **two calls in parallel**: one multimodal Gemini extraction (text, photo and voice note together) and one Decisions request that answers every gate (`src/lib/core/models.ts`).
+- A new input makes **two calls in parallel**: one multimodal Gemini extraction (text, photo and voice note together) and one Decisions request that answers every gate (`src/lib/core/parallelModelCalls.ts`).
 - An identical repeat makes **no model call** (`tests/pipeline.test.ts`, "calls each model once for repeated identical input").
 - The deterministic emergency rules use no model call.
 
@@ -10,14 +10,14 @@
 
 | Property | Value |
 |---|---|
-| Kind | Two in-memory LRU caches (extraction, gates), per server instance (`src/lib/cache.ts`) |
+| Kind | Two in-memory LRU caches (extraction, gates), per server instance (`src/lib/contentCache.ts`) |
 | Size and time to live | 100 entries each, 1 hour (`LIMITS` in `src/lib/constants.ts`) |
 | Key | sha256 of call kind, adapter, text and a hash of each attachment |
 | Stored | Validated results only; failures are never cached |
 
 ## Retries and timeouts
 
-- Extraction (`src/lib/ai/fallback.ts`): on HTTP 408, 429, 500, 502, 503, 504, a timeout or a network error, one retry after 500 ms, then the second model; at most four attempts. 15 s per attempt, 45 s overall.
+- Extraction (`src/lib/ai/modelFallback.ts`): on HTTP 408, 429, 500, 502, 503, 504, a timeout or a network error, one retry after 500 ms, then the second model; at most four attempts. 15 s per attempt, 45 s overall.
 - Gates: 15 s timeout, at most one SDK retry.
 - Public-data lookups: only when the input provides what they need, 6 s timeout, at most three claims. No database, no polling.
 

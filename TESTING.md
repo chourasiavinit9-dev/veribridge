@@ -8,13 +8,12 @@
 | `npm run test:coverage` | Same, with V8 coverage |
 | `npm run test:e2e` | Playwright against a production build on port 3100, whose Gemini calls go to a local mock (`e2e/mock-gemini.mjs`) so runs are offline and repeatable (`PW_CHANNEL=chrome` uses installed Chrome if Playwright's browser cannot be downloaded) |
 | `npm run smoke:build` | `tools/smoke-build.mts`: starts the existing production build on port 3300, checks home, health, adapters, security headers, 400, 415 and the emergency floor with AI unconfigured, and fails if the home page's first-load JS passes 220 KB or its CSS 5 KB (gzip) |
-| `npm run check:exports` | `tools/check-exports.mts`: fails on an export in `src/lib`, `src/hooks` or `src/components` that no other file uses |
 | `npm run check:unused` | knip, then `tools/check-css.mts`: fails on unused files, exports, dependencies or CSS classes |
 | `npm run check:links` | `tools/check-links.mts`: fails on a relative Markdown link whose file or heading does not exist, or a web link that is not https |
 | `npm run format:check` | Prettier: fails if any code file is not formatted |
 | `npm run smoke:live` | `tools/smoke-live.mts`: real calls through the app's own extractor and decider with text, the photo and optionally the voice note in `samples/` (needs `GEMINI_API_KEY` in `.env.local`); not part of CI |
 
-CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the export, unused-code and link checks, the unit tests with the 100% coverage thresholds, build, the build smoke test with its budget, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request. The scripts in `tools/` are typed `.mts` files run directly by Node 22.18 or later, and are typechecked and linted with the app.
+CI (`.github/workflows/ci.yml`) runs lint, the format check, typecheck, the unused-code (knip and CSS) and link checks, the unit tests with the 100% coverage thresholds, build, the build smoke test with its budget, E2E and `npm audit --audit-level=high` on every push to `main` and every pull request. The scripts in `tools/` are typed `.mts` files run directly by Node 22.18 or later, and are typechecked and linted with the app.
 
 ## Suite map: 268 Vitest tests in 18 files, plus 66 Playwright tests in 4 files
 

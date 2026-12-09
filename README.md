@@ -32,7 +32,7 @@ Design rule: **AI proposes, rules and sources decide, and AI can only add cautio
 |---|---|---|
 | Red-flag words in typed text (chest pain, stroke signs, anaphylaxis, heatstroke, accident with injured, trapped people) | Deterministic rules, before any AI | `emergency`; "Call 112" first, even if every AI call fails |
 | Same red flags in a transcribed voice note or text in a photo | Same rules, run on Gemini's `mediaText` | `emergency` |
-| Gemini model overloaded or rate-limited (HTTP 503, 429), timeout or network error | Model fallback (`src/lib/ai/fallback.ts`) | One retry after 500 ms, then the next model (`GEMINI_MODEL`, then `gemini-3.5-flash-lite`); 45 s overall limit |
+| Gemini model overloaded or rate-limited (HTTP 503, 429), timeout or network error | Model fallback (`src/lib/ai/modelFallback.ts`) | One retry after 500 ms, then the next model (`GEMINI_MODEL`, then `gemini-3.5-flash-lite`); 45 s overall limit |
 | Gemini extraction fails on every model or returns invalid JSON | Zod validation | `degraded`: floor actions, or the fixed "If anyone is in danger, call 112" safety net; nothing invented |
 | Any gate has confidence below 0.7, the injection gate fires, or the gate call fails | Decisions API gates + circuit breaker | `review`; QR packet, CAP and Open311 drafts withheld |
 | Two listed medicines match the interaction table | Curated seed table | "Do not combine until a pharmacist or doctor confirms" |
@@ -70,7 +70,7 @@ Every step is written to a hash-chained **ledger** that the UI shows and the API
  ranked actions + evidence + ledger + (only if confident) signed FHIR QR / CAP 1.2 / Open311 drafts
 ```
 
-Adding a domain = one adapter registered in `src/lib/core/registry.ts` ([ARCHITECTURE.md](ARCHITECTURE.md#adding-an-adapter)). The pipeline does not change.
+Adding a domain = one adapter registered in `src/lib/core/adapterRegistry.ts` ([ARCHITECTURE.md](ARCHITECTURE.md#adding-an-adapter)). The pipeline does not change.
 
 ## Every input named in the problem statement
 
@@ -105,10 +105,10 @@ The Fact Check key is not set on the live site, so news claims show as unverifie
 | Folder | Responsibility | Start at |
 |---|---|---|
 | `src/app` | Page and API routes | `src/app/page.tsx` |
-| `src/components`, `src/hooks` | UI and client state | `src/components/Workbench.tsx` |
-| `src/lib/core` | Pipeline, breaker, ledger, schemas | `src/lib/core/pipeline.ts` |
-| `src/lib/adapters` | Clinical and civic domain logic | `src/lib/adapters/clinical/index.ts` |
-| `src/lib/ai` | Gemini, Decisions and public-data access | `src/lib/ai/providers.ts` |
+| `src/components`, `src/hooks` | UI and client state | `src/components/AnalysisForm.tsx` |
+| `src/lib/core` | Pipeline, breaker, ledger, schemas | `src/lib/core/bridgeService.ts` |
+| `src/lib/adapters` | Clinical and civic domain logic | `src/lib/adapters/clinical/clinicalAdapter.ts` |
+| `src/lib/ai` | Gemini, Decisions and public-data access | `src/lib/ai/aiProviders.ts` |
 | `src/lib/data`, `src/lib/http` | Reference tables; route security | `src/lib/http/secureRoute.ts` |
 | `tests`, `e2e` | Unit and browser tests | `tests/pipeline.test.ts` |
 
@@ -146,7 +146,6 @@ npm run dev                    # http://localhost:3000
 | `npm test` / `npm run test:coverage` | Vitest unit, API and component (axe) tests; coverage must stay at 100% |
 | `npm run test:e2e` | Playwright E2E against a production build, with Gemini replaced by a local mock (`PW_CHANNEL=chrome` uses installed Chrome) |
 | `npm run smoke:build` | Starts the production build, checks the key routes and enforces the first-load budget (run after `npm run build`) |
-| `npm run check:exports` | Fails on exported names no other file uses |
 | `npm run check:unused` | knip, then a CSS check: fails on unused files, exports, dependencies or CSS classes |
 | `npm run check:links` | Fails on a relative Markdown link whose file or heading does not exist |
 | `npm run format` / `npm run format:check` | Prettier: format the code, or fail if it is not formatted |
@@ -180,7 +179,7 @@ The UI is a lime-and-blue bento layout (1, 2 or 12 columns), tested at six viewp
 | Criterion | Document | Headline number |
 |---|---|---|
 | Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) | 6 of 6 named input types answered on the live site |
-| Code quality | [CODE_QUALITY.md](CODE_QUALITY.md) | Median source file 42.5 lines, longest 199; 0 lint warnings |
+| Code quality | [CODE_QUALITY.md](CODE_QUALITY.md) | Median source file 42 lines, longest 190; 0 lint warnings |
 | Security | [SECURITY.md](SECURITY.md) | 0 `'unsafe-*'` sources in the production page CSP |
 | Efficiency | [EFFICIENCY.md](EFFICIENCY.md) | 208.6 KB gzip first-load JavaScript (budget 220 KB) |
 | Testing | [TESTING.md](TESTING.md) | 268 unit and 66 browser tests, 100% coverage of `src` |

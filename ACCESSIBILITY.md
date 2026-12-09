@@ -29,10 +29,10 @@ Target: **WCAG 2.2 AA**. No AAA claim is made, and no manual screen-reader resul
 | 2.5.8 Target size (minimum) | Every button, link and radio is at least 44 CSS px tall; 48 px on coarse pointers | `base.css`, `forms.css`, `responsive.css` | `e2e/responsive.spec.ts` |
 | 3.1.1 Language of page | `<html lang="en">`; the dictation language can be set to Hindi | `layout.tsx`, `VoiceDictation.tsx` | `tests/shell.test.tsx`, `tests/ui.test.tsx` |
 | 3.2.2 On input | Nothing changes context on input; location is requested only when "Use my location" is pressed | `LocationButton.tsx` | `tests/ui.test.tsx` |
-| 3.3.1 Error identification | Wrong type or over 4 MB is rejected before upload with a plain message in `role="alert"`, linked to the input, which gets `aria-invalid` | `AttachmentField.tsx`, `src/lib/client/files.ts` | `tests/ui.test.tsx`, `e2e/states.spec.ts` (error state) |
+| 3.3.1 Error identification | Wrong type or over 4 MB is rejected before upload with a plain message in `role="alert"`, linked to the input, which gets `aria-invalid` | `AttachmentField.tsx`, `src/lib/client/readAttachmentFile.ts` | `tests/ui.test.tsx`, `e2e/states.spec.ts` (error state) |
 | 3.3.2 Labels or instructions | Every input has a label and format help | components | `tests/ui.test.tsx` |
 | 4.1.2 Name, role, value | Native controls; the dictation toggle uses `aria-pressed` | `VoiceDictation.tsx` | `tests/ui.test.tsx` |
-| 4.1.3 Status messages | Loading in `role="status"` with `aria-live="polite"` and `aria-atomic`, the form sets `aria-busy`; errors in `role="alert"`; "Listening" and location results are announced | `ResultRegion.tsx`, `Workbench.tsx`, `VoiceDictation.tsx`, `LocationButton.tsx` | `tests/ui.test.tsx`, `e2e/states.spec.ts` (loading state) |
+| 4.1.3 Status messages | Loading in `role="status"` with `aria-live="polite"` and `aria-atomic`, the form sets `aria-busy`; errors in `role="alert"`; "Listening" and location results are announced | `ResultRegion.tsx`, `AnalysisForm.tsx`, `VoiceDictation.tsx`, `LocationButton.tsx` | `tests/ui.test.tsx`, `e2e/states.spec.ts` (loading state) |
 
 User settings beyond WCAG AA are honoured too: `prefers-contrast: more` gives cards a solid 3 px border instead of a shadow, and forced colours keep every control's border (`responsive.css`, tested in `e2e/a11y.spec.ts`).
 
