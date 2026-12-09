@@ -52,7 +52,7 @@ All run in CI (`.github/workflows/ci.yml`).
 | `smoke-build.mts` | Boots the production build and enforces the first-load budget; nothing else does |
 | `check-css.mts` | Fails on a CSS class no component uses; knip and ESLint do not read CSS (runs inside `npm run check:unused`) |
 | `check-links.mts` | Fails on a broken relative link or heading in the docs (`npm run check:links`) |
-| `smoke-live.mts`, `ts-hooks.mts` | Real Gemini calls through the app's own code; the hook lets Node load `src` with the `@/` alias |
+| `smoke-live.mts`, `sourceLoader.mts` | Real Gemini calls through the app's own code; the loader lets Node load `src` with the `@/` alias |
 
 ## Naming and style
 

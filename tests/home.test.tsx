@@ -9,7 +9,7 @@ import { Hero } from '@/components/Hero'
 import { HowItWorks } from '@/components/HowItWorks'
 import { SiteHeader } from '@/components/SiteHeader'
 import { Starburst } from '@/components/Starburst'
-import { WaveCard } from '@/components/WaveCard'
+import { WaveformStrip } from '@/components/WaveformStrip'
 
 // The page waits for a request before rendering (per-request CSP nonce); a unit test has no request to wait for.
 vi.mock('next/server', async (importOriginal) => ({
@@ -40,7 +40,7 @@ describe('home page composition', () => {
   it('hides purely decorative graphics from assistive technology', () => {
     const { container } = render(
       <>
-        <WaveCard />
+        <WaveformStrip />
         <Starburst className="x" />
       </>,
     )

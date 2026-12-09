@@ -6,7 +6,7 @@ import { AboutCard } from '@/components/AboutCard'
 import { AnalysisForm } from '@/components/AnalysisForm'
 import { Hero } from '@/components/Hero'
 import { HowItWorks } from '@/components/HowItWorks'
-import { WaveCard } from '@/components/WaveCard'
+import { WaveformStrip } from '@/components/WaveformStrip'
 import { listAdapters } from '@/lib/core/adapterRegistry'
 
 export default async function HomePage() {
@@ -18,7 +18,7 @@ export default async function HomePage() {
       <AboutCard />
       <AnalysisForm adapters={listAdapters()} />
       <HowItWorks />
-      <WaveCard />
+      <WaveformStrip />
     </div>
   )
 }

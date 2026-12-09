@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "smoke:live": "node --env-file-if-exists=.env.local --experimental-transform-types --import ./tools/ts-hooks.mts tools/smoke-live.mts",
+    "smoke:live": "node --env-file-if-exists=.env.local --experimental-transform-types --import ./tools/sourceLoader.mts tools/smoke-live.mts",
     "check:unused": "knip --no-progress && node tools/check-css.mts",
     "check:links": "node tools/check-links.mts",
     "smoke:build": "node tools/smoke-build.mts"
