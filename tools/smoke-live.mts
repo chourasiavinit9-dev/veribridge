@@ -11,10 +11,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 
-import { clinicalAdapter } from '../src/lib/adapters/clinical'
-import { geminiDecider } from '../src/lib/ai/decisions'
-import { geminiExtractor } from '../src/lib/ai/gemini'
-import type { Media } from '../src/lib/core/media'
+import { clinicalAdapter } from '../src/lib/adapters/clinical/clinicalAdapter'
+import { geminiDecider } from '../src/lib/ai/geminiDecisions'
+import { geminiExtractor } from '../src/lib/ai/geminiExtraction'
+import type { Media } from '../src/lib/core/mediaValidation'
 
 interface Check {
   name: string

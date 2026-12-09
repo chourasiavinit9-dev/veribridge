@@ -2,8 +2,8 @@ import 'server-only'
 
 import { NextResponse } from 'next/server'
 
-import { analyze } from '@/lib/core/service'
-import { AnalyzeRequestSchema, PlanSchema } from '@/lib/core/types'
+import { AnalyzeRequestSchema, PlanSchema } from '@/lib/core/bridgeSchemas'
+import { analyze } from '@/lib/core/bridgeService'
 import { fieldIssues, secureRoute, validationError } from '@/lib/http/secureRoute'
 
 export const runtime = 'nodejs'

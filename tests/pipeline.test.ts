@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import type { JsonFetcher } from '@/lib/ai/providers'
-import { defineAdapter } from '@/lib/core/adapter'
-import { verifyLedger } from '@/lib/core/ledger'
-import { Pipeline } from '@/lib/core/pipeline'
-import { getAdapter } from '@/lib/core/registry'
+import type { JsonFetcher } from '@/lib/ai/aiProviders'
+import { defineAdapter } from '@/lib/core/adapterContract'
+import { getAdapter } from '@/lib/core/adapterRegistry'
+import { Pipeline } from '@/lib/core/analysisPipeline'
+import { verifyLedger } from '@/lib/core/hashChainedLedger'
 
 import {
   callArg,

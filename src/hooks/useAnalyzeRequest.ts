@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 
 import { EMERGENCY_NUMBERS, HTTP_STATUS, LIMITS } from '@/lib/constants'
-import { type AnalyzeInput, AnalyzeResponseSchema, type Plan } from '@/lib/core/types'
+import { type AnalyzeInput, AnalyzeResponseSchema, type Plan } from '@/lib/core/bridgeSchemas'
 
 export type BridgeState =
   { phase: 'idle' } | { phase: 'loading' } | { phase: 'error'; message: string } | { phase: 'done'; plan: Plan }
@@ -22,7 +22,7 @@ const GENERIC_ERROR = `Something went wrong. If this is an emergency, call ${EME
  * The only client-side contract with the backend (see API_DOCS.md, "Replacing the UI"). A replacement UI can reuse
  * this hook as-is: it posts to /api/bridge/analyze and validates the response with the shared AnalyzeResponseSchema.
  */
-export function useVeriBridge(): { state: BridgeState; submit: (request: AnalyzeInput) => Promise<void> } {
+export function useAnalyzeRequest(): { state: BridgeState; submit: (request: AnalyzeInput) => Promise<void> } {
   const [state, setState] = useState<BridgeState>({ phase: 'idle' })
 
   const submit = useCallback(async (request: AnalyzeInput) => {

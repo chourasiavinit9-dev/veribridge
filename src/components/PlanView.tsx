@@ -2,7 +2,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 
-import type { Plan } from '@/lib/core/types'
+import type { Plan } from '@/lib/core/bridgeSchemas'
 
 import { ArtifactView } from './ArtifactView'
 

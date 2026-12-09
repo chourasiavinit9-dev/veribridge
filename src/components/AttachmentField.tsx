@@ -3,7 +3,7 @@
 import { useId } from 'react'
 
 import { useAttachmentInput } from '@/hooks/useAttachmentInput'
-import type { Attachment } from '@/lib/client/files'
+import type { Attachment } from '@/lib/client/readAttachmentFile'
 import type { MediaKind } from '@/lib/constants'
 
 const PREVIEW_PX = { width: 160, height: 120 } as const

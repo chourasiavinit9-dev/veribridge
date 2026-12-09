@@ -1,5 +1,5 @@
 import { GATE_CONFIDENCE_THRESHOLD, INJECTION_PROBABILITY_THRESHOLD } from '../constants'
-import type { GateName, GateResult } from './types'
+import type { GateName, GateResult } from './bridgeSchemas'
 
 /** Gates where a confident "no" means the input is unreliable. */
 const RELIABILITY_GATES: ReadonlySet<GateName> = new Set<GateName>(['complete', 'credible', 'actionable'])

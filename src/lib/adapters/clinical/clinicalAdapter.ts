@@ -1,8 +1,8 @@
-import { defineAdapter } from '../../core/adapter'
-import { planClinical } from './plan'
-import { CLINICAL_GATES, clinicalFloor } from './rules'
-import { ClinicalExtractSchema } from './schema'
-import { verifyClinical } from './verify'
+import { defineAdapter } from '../../core/adapterContract'
+import { buildClinicalPlan } from './buildClinicalPlan'
+import { ClinicalExtractSchema } from './clinicalExtractSchema'
+import { CLINICAL_GATES, clinicalFloor } from './clinicalRules'
+import { verifyClinicalInput } from './verifyClinicalInput'
 
 /** Wires the clinical adapter together from its schema, rules, verification and plan modules. */
 export const clinicalAdapter = defineAdapter({
@@ -17,6 +17,6 @@ export const clinicalAdapter = defineAdapter({
     'Extract medications, symptoms, conditions and allergies exactly as the user wrote them. Do not diagnose.',
   gateQuestions: CLINICAL_GATES,
   floor: clinicalFloor,
-  verify: verifyClinical,
-  plan: planClinical,
+  verify: verifyClinicalInput,
+  plan: buildClinicalPlan,
 })

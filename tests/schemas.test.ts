@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { CivicExtractSchema } from '@/lib/adapters/civic/schema'
-import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
-import { AnalyzeRequestSchema, PlanSchema, VerifyRequestSchema } from '@/lib/core/types'
+import { CivicExtractSchema } from '@/lib/adapters/civic/civicExtractSchema'
+import { ClinicalExtractSchema } from '@/lib/adapters/clinical/clinicalExtractSchema'
+import { AnalyzeRequestSchema, PlanSchema, VerifyRequestSchema } from '@/lib/core/bridgeSchemas'
 
 import { CIVIC_RUMOR, CLINICAL_EXTRACT, PNG_B64 } from './test-doubles'
 

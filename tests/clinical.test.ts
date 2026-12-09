@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildBundle, BundleSchema } from '@/lib/adapters/clinical/plan'
-import { clinicalFloor, EMERGENCY_RULES } from '@/lib/adapters/clinical/rules'
+import { buildBundle, BundleSchema } from '@/lib/adapters/clinical/buildClinicalPlan'
+import { clinicalFloor, EMERGENCY_RULES } from '@/lib/adapters/clinical/clinicalRules'
 import {
   airQualityUrl,
   categoryFor,
@@ -11,8 +11,8 @@ import {
   normaliseDrug,
   parseAirQuality,
   subIndex,
-} from '@/lib/adapters/clinical/verify'
-import { createPacket, keyId, packetQrSvg, publicKeyB64, verifyPacket } from '@/lib/core/packet'
+} from '@/lib/adapters/clinical/verifyClinicalInput'
+import { createPacket, keyId, packetQrSvg, publicKeyB64, verifyPacket } from '@/lib/core/signedPacket'
 
 import { CLINICAL_EXTRACT, NOW } from './test-doubles'
 

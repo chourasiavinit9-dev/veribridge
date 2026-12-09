@@ -3,7 +3,7 @@ import 'server-only'
 
 import { NextResponse } from 'next/server'
 
-import { listAdapters } from '@/lib/core/registry'
+import { listAdapters } from '@/lib/core/adapterRegistry'
 
 export const runtime = 'nodejs'
 

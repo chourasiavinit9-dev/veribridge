@@ -2,8 +2,8 @@
 'use client'
 import { type FormEvent, useId } from 'react'
 
-import { useVeriBridge } from '@/hooks/useVeriBridge'
-import { useWorkbenchForm, type WorkbenchForm } from '@/hooks/useWorkbenchForm'
+import { type AnalysisFormState, useAnalysisForm } from '@/hooks/useAnalysisForm'
+import { useAnalyzeRequest } from '@/hooks/useAnalyzeRequest'
 import { LIMITS } from '@/lib/constants'
 
 import { type AdapterOption, AdapterPicker } from './AdapterPicker'
@@ -34,7 +34,7 @@ const VOICE_FIELD = {
   accept: 'audio/ogg,audio/opus,audio/mpeg,audio/mp3,audio/wav,audio/aac,audio/flac,.opus,.ogg',
 } as const
 
-function InputSources({ form }: { form: WorkbenchForm }) {
+function InputSources({ form }: { form: AnalysisFormState }) {
   return (
     <fieldset>
       <legend>Add a photo or voice (optional)</legend>
@@ -47,7 +47,7 @@ function InputSources({ form }: { form: WorkbenchForm }) {
   )
 }
 
-function MessyTextBox({ form, placeholder }: { form: WorkbenchForm; placeholder: string | undefined }) {
+function MessyTextBox({ form, placeholder }: { form: AnalysisFormState; placeholder: string | undefined }) {
   const textId = useId()
   return (
     <>
@@ -64,7 +64,7 @@ function MessyTextBox({ form, placeholder }: { form: WorkbenchForm; placeholder:
   )
 }
 
-function LocationInputs({ form }: { form: WorkbenchForm }) {
+function LocationInputs({ form }: { form: AnalysisFormState }) {
   return (
     <>
       <CoordinateFields lat={form.lat} lon={form.lon} onLat={form.setLat} onLon={form.setLon} />
@@ -84,7 +84,7 @@ function FormFields({
   headingId,
 }: {
   adapters: readonly AdapterOption[]
-  form: WorkbenchForm
+  form: AnalysisFormState
   headingId: string
 }) {
   const adapter = adapters.find((option) => option.id === form.adapterId)
@@ -101,7 +101,7 @@ function FormFields({
 
 interface BridgeFormProps {
   adapters: readonly AdapterOption[]
-  form: WorkbenchForm
+  form: AnalysisFormState
   busy: boolean
   onSubmit: () => void
 }
@@ -128,9 +128,9 @@ function BridgeForm({ adapters, form, busy, onSubmit }: BridgeFormProps) {
   )
 }
 
-export function Workbench({ adapters }: { adapters: readonly AdapterOption[] }) {
-  const form = useWorkbenchForm(adapters[0]?.id ?? 'clinical')
-  const { state, submit } = useVeriBridge()
+export function AnalysisForm({ adapters }: { adapters: readonly AdapterOption[] }) {
+  const form = useAnalysisForm(adapters[0]?.id ?? 'clinical')
+  const { state, submit } = useAnalyzeRequest()
   return (
     <>
       <ExampleButtons onPick={form.loadExample} />

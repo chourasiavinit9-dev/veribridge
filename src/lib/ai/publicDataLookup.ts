@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { LIMITS } from '../constants'
-import type { JsonFetcher } from './providers'
+import type { JsonFetcher } from './aiProviders'
 
 /** The only hosts VeriBridge reads public data from; any other URL is refused before a request is made. */
 const ALLOWED_HOSTS: ReadonlySet<string> = new Set([

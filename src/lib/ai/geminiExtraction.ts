@@ -3,10 +3,10 @@ import 'server-only'
 import { GoogleGenAI } from '@google/genai'
 import { z } from 'zod'
 
-import { modelChain, withModelFallback } from './fallback'
-import { AiUnavailableError, type ExtractionRequest, type Extractor } from './providers'
-import { EXTRACTION_RULES, fenceUserInput } from './sanitize'
-import { logAiCall } from './telemetry'
+import { logAiCall } from './aiCallLog'
+import { AiUnavailableError, type ExtractionRequest, type Extractor } from './aiProviders'
+import { modelChain, withModelFallback } from './modelFallback'
+import { EXTRACTION_RULES, fenceUserInput } from './promptSanitizing'
 
 /* Results of this call are cached by content hash (sha256) in lib/core/models.ts. */
 

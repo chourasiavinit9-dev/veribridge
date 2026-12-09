@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
-import type { JsonFetcher } from '../../ai/providers'
+import type { JsonFetcher } from '../../ai/aiProviders'
 import { COORDINATE_DECIMALS } from '../../constants'
-import type { VerifyContext } from '../../core/adapter'
-import { unverifiedEvidence } from '../../core/evidence'
-import type { Evidence } from '../../core/types'
+import type { VerifyContext } from '../../core/adapterContract'
+import type { Evidence } from '../../core/bridgeSchemas'
+import { unverifiedEvidence } from '../../core/unverifiedEvidence'
 import {
   type AqiCategory,
   CPCB_BANDS,
@@ -12,9 +12,9 @@ import {
   CPCB_TOP_CATEGORY,
   type Pollutant,
   POLLUTANTS,
-} from '../../data/cpcb'
-import { BRAND_ALIASES, type Interaction, INTERACTIONS } from '../../data/drug-interactions'
-import type { ClinicalExtract } from './schema'
+} from '../../data/cpcbAirQualityBands'
+import { BRAND_ALIASES, type Interaction, INTERACTIONS } from '../../data/drugInteractions'
+import type { ClinicalExtract } from './clinicalExtractSchema'
 
 /* Clinical verification: medicine interactions from the curated table, and air quality from Open-Meteo on the CPCB
  * scale. */
@@ -194,6 +194,6 @@ async function aqiEvidence(context: VerifyContext): Promise<Evidence[]> {
 }
 
 /** Interactions from the curated table, then air quality. */
-export async function verifyClinical(extract: ClinicalExtract, context: VerifyContext): Promise<Evidence[]> {
+export async function verifyClinicalInput(extract: ClinicalExtract, context: VerifyContext): Promise<Evidence[]> {
   return [...flaggedInteractions(extract).map(interactionEvidence), ...(await aqiEvidence(context))]
 }

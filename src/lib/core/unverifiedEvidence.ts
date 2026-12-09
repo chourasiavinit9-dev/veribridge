@@ -1,4 +1,4 @@
-import type { Evidence, EvidenceKind } from './types'
+import type { Evidence, EvidenceKind } from './bridgeSchemas'
 
 /** Which check a piece of evidence comes from. */
 export interface EvidenceOrigin {

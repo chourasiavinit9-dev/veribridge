@@ -1,10 +1,10 @@
-import { contentHash } from '../../cache'
 import { ID_HEX_CHARS } from '../../constants'
-import type { PlanDraft, PlanInput } from '../../core/adapter'
-import type { Action, Artifacts, Evidence } from '../../core/types'
-import { CIVIC_ADVICE } from '../../data/civic-advice'
-import type { CivicExtract } from './schema'
-import { hasFalseVerdict } from './verify'
+import { contentHash } from '../../contentCache'
+import type { PlanDraft, PlanInput } from '../../core/adapterContract'
+import type { Action, Artifacts, Evidence } from '../../core/bridgeSchemas'
+import { CIVIC_ADVICE } from '../../data/civicSafetyAdvice'
+import type { CivicExtract } from './civicExtractSchema'
+import { hasFalseVerdict } from './verifyCivicReport'
 
 /* The civic plan: fixed safety advice, the hold or report action, and the CAP 1.2 or Open311 draft. Nothing is sent. */
 
@@ -155,6 +155,6 @@ function incidentPlan(input: PlanInput<CivicExtract>): PlanDraft {
 }
 
 /** Forwards are held; first-hand reports get safety advice and a draft for the authority. */
-export function planCivic(input: PlanInput<CivicExtract>): PlanDraft {
+export function buildCivicPlan(input: PlanInput<CivicExtract>): PlanDraft {
   return input.extract.incidentKind === 'rumor' ? rumorPlan(input.evidence) : incidentPlan(input)
 }

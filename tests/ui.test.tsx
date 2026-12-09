@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { z } from 'zod'
 
+import { AnalysisForm } from '@/components/AnalysisForm'
 import { ArtifactView } from '@/components/ArtifactView'
 import { EXAMPLES } from '@/components/ExampleButtons'
 import { PlanView } from '@/components/PlanView'
-import { Workbench } from '@/components/Workbench'
-import { listAdapters } from '@/lib/core/registry'
-import type { Plan } from '@/lib/core/types'
+import { listAdapters } from '@/lib/core/adapterRegistry'
+import type { Plan } from '@/lib/core/bridgeSchemas'
 
 import { callArg, installFakeSpeechRecognition, OGG_B64, PNG_B64, speechResult } from './test-doubles'
 
@@ -83,18 +83,18 @@ const sentBody = (fetchMock: ReturnType<typeof vi.fn>) => {
 const pngFile = () =>
   new File([Uint8Array.from(atob(PNG_B64), (char) => char.charCodeAt(0))], 'prescription.png', { type: 'image/png' })
 
-describe('Workbench: form and accessibility', () => {
+describe('AnalysisForm: form and accessibility', () => {
   it('renders the input form with no axe violations', async () => {
     const { container } = render(
       <main>
-        <Workbench adapters={listAdapters()} />
+        <AnalysisForm adapters={listAdapters()} />
       </main>,
     )
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('labels every control and disables submit until there is some input', () => {
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     expect(screen.getByRole('radio', { name: /medical history/i })).toBeChecked()
     expect(screen.getByLabelText('Photo')).toHaveAccessibleDescription(/jpeg, png or webp/i)
     expect(screen.getByLabelText('Voice note')).toHaveAccessibleDescription(/whatsapp voice note/i)
@@ -105,7 +105,7 @@ describe('Workbench: form and accessibility', () => {
   it('posts the chosen adapter, text and valid coordinates, then moves focus to the result', async () => {
     const fetchMock = stubFetch(200, { plan: PLAN })
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.click(screen.getByRole('radio', { name: /disaster, traffic/i }))
     await user.type(textBox(), 'pothole')
     await user.type(screen.getByLabelText(/latitude/i), '28.6')
@@ -124,7 +124,7 @@ describe('Workbench: form and accessibility', () => {
   ])('shows an alert for status %d', async (status, message) => {
     stubFetch(status, { error: 'x' })
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.type(textBox(), 'hello')
     await user.click(submitButton())
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
@@ -136,7 +136,7 @@ describe('Workbench: form and accessibility', () => {
       'fetch',
       vi.fn(async () => Promise.reject(new Error('offline'))),
     )
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.type(textBox(), 'hello')
     await user.click(submitButton())
     expect(await screen.findByRole('alert')).toHaveTextContent(/call 112/i)
@@ -146,11 +146,11 @@ describe('Workbench: form and accessibility', () => {
   })
 })
 
-describe('Workbench: photo and voice-note attachments', () => {
+describe('AnalysisForm: photo and voice-note attachments', () => {
   it('accepts a photo alone, previews it with alt text, and sends it as base64', async () => {
     const fetchMock = stubFetch(200, { plan: PLAN })
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.upload(screen.getByLabelText('Photo'), pngFile())
     expect(await screen.findByRole('img', { name: 'Attached: prescription.png' })).toBeInTheDocument()
     await user.click(submitButton())
@@ -161,7 +161,7 @@ describe('Workbench: photo and voice-note attachments', () => {
   it('accepts a voice note alone, names it on screen, and sends it as base64', async () => {
     const fetchMock = stubFetch(200, { plan: PLAN })
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     const voiceNote = new File([Buffer.from(OGG_B64, 'base64')], 'voice-note.ogg', { type: 'audio/ogg' })
     await user.upload(screen.getByLabelText('Voice note'), voiceNote)
     expect(await screen.findByText('Attached: voice-note.ogg')).toBeInTheDocument()
@@ -172,7 +172,7 @@ describe('Workbench: photo and voice-note attachments', () => {
 
   it('rejects the wrong file type with an alert linked to the input, and can remove an attachment', async () => {
     const user = userEvent.setup({ applyAccept: false })
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.upload(screen.getByLabelText('Voice note'), new File(['x'], 'notes.txt', { type: 'text/plain' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/not an audio file/i)
     expect(screen.getByLabelText('Voice note')).toHaveAttribute('aria-invalid', 'true')
@@ -183,17 +183,17 @@ describe('Workbench: photo and voice-note attachments', () => {
 
   it('rejects a file over 4 MB before uploading it', async () => {
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     const big = new File([new Uint8Array(4 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' })
     await user.upload(screen.getByLabelText('Photo'), big)
     expect(await screen.findByRole('alert')).toHaveTextContent(/larger than 4 mb/i)
   })
 })
 
-describe('Workbench: examples, device location and dictation fallback', () => {
+describe('AnalysisForm: examples, device location and dictation fallback', () => {
   it('fills the form from each one-tap example', async () => {
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.click(screen.getByRole('button', { name: 'Traffic accident' }))
     expect(textBox()).toHaveValue(EXAMPLES[2]?.input.text)
     expect(screen.getByRole('radio', { name: /disaster, traffic/i })).toBeChecked()
@@ -209,7 +209,7 @@ describe('Workbench: examples, device location and dictation fallback', () => {
     })
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } })
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.click(screen.getByRole('button', { name: /use my location/i }))
     expect(screen.getByLabelText(/latitude/i)).toHaveValue('19.076')
     expect(screen.getByText('Location added.')).toBeInTheDocument()
@@ -221,13 +221,13 @@ describe('Workbench: examples, device location and dictation fallback', () => {
     // jsdom implements no Geolocation API, like some privacy-hardened browsers.
     expect('geolocation' in navigator).toBe(false)
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.click(screen.getByRole('button', { name: /use my location/i }))
     expect(screen.getByText(/location is not available in this browser/i)).toBeInTheDocument()
   })
 
   it('says dictation is unavailable when the browser lacks speech recognition', () => {
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     expect(screen.getByText(/live dictation is not available/i)).toBeInTheDocument()
   })
 })
@@ -236,7 +236,7 @@ describe('VoiceDictation with speech recognition', () => {
   it('toggles with aria-pressed, announces listening, and appends final phrases to the text', async () => {
     const instances = installFakeSpeechRecognition()
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.selectOptions(screen.getByLabelText(/dictation language/i), 'hi-IN')
     await user.click(screen.getByRole('button', { name: /start dictation/i }))
     expect(screen.getByRole('button', { name: /stop dictation/i })).toHaveAttribute('aria-pressed', 'true')
@@ -251,7 +251,7 @@ describe('VoiceDictation with speech recognition', () => {
   it('adds nothing for a final result that carries no transcript', async () => {
     const instances = installFakeSpeechRecognition()
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     await user.click(screen.getByRole('button', { name: /start dictation/i }))
     act(() => instances[0]?.onresult?.({ resultIndex: 0, results: [{ length: 0, isFinal: true }] }))
     expect(textBox()).toHaveValue('')

@@ -2,9 +2,9 @@
 'use client'
 import { useState } from 'react'
 
-import type { Attachment } from '@/lib/client/files'
+import type { Attachment } from '@/lib/client/readAttachmentFile'
 import { COORDINATES } from '@/lib/constants'
-import type { AdapterId, AnalyzeInput } from '@/lib/core/types'
+import type { AdapterId, AnalyzeInput } from '@/lib/core/bridgeSchemas'
 
 function parseCoordinate(value: string, min: number, max: number): number | undefined {
   const number = Number(value)
@@ -46,7 +46,7 @@ function hasAnyInput(fields: FormFields): boolean {
 const coordinateText = (value: number | undefined): string => (value === undefined ? '' : String(value))
 
 /** Form state for the bundled UI. */
-export function useWorkbenchForm(initialAdapter: AdapterId) {
+export function useAnalysisForm(initialAdapter: AdapterId) {
   const [adapterId, setAdapterId] = useState<AdapterId>(initialAdapter)
   const [text, setText] = useState('')
   const [lat, setLat] = useState('')
@@ -64,4 +64,4 @@ export function useWorkbenchForm(initialAdapter: AdapterId) {
   return { ...fields, ...setters, request: toRequest(fields), hasInput: hasAnyInput(fields), loadExample }
 }
 
-export type WorkbenchForm = ReturnType<typeof useWorkbenchForm>
+export type AnalysisFormState = ReturnType<typeof useAnalysisForm>

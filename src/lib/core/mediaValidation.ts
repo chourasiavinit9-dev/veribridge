@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { LIMITS, type MediaKind } from '../constants'
-import { type BytePattern, FILE_SIGNATURES, type FileSignature } from '../data/file-signatures'
+import { type BytePattern, FILE_SIGNATURES, type FileSignature } from '../data/fileSignatures'
 
 /** A byte compared without a mask. */
 const ALL_BITS = 0xff

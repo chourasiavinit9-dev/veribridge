@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { clinicalAdapter } from '@/lib/adapters/clinical'
-import { isTransient, modelChain } from '@/lib/ai/fallback'
-import { geminiExtractor } from '@/lib/ai/gemini'
-import { SAFETY_NET_ACTION } from '@/lib/core/floor'
-import { Pipeline } from '@/lib/core/pipeline'
+import { clinicalAdapter } from '@/lib/adapters/clinical/clinicalAdapter'
+import { geminiExtractor } from '@/lib/ai/geminiExtraction'
+import { isTransient, modelChain } from '@/lib/ai/modelFallback'
+import { Pipeline } from '@/lib/core/analysisPipeline'
+import { SAFETY_NET_ACTION } from '@/lib/core/emergencyFloor'
 
 import { callArg, CLINICAL_EXTRACT, fakeProviders, geminiSdk, ModelCallSchema } from './test-doubles'
 

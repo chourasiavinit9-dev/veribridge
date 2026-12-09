@@ -2,14 +2,14 @@ import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { createPacket, publicKeyB64 } from '@/lib/core/packet'
-import type { Plan } from '@/lib/core/types'
+import type { Plan } from '@/lib/core/bridgeSchemas'
+import { createPacket, publicKeyB64 } from '@/lib/core/signedPacket'
 
 import { AdaptersBodySchema, ErrorBodySchema, NOW, PlanBodySchema, readJson, VerifyBodySchema } from './test-doubles'
 
 const analyzeMock = vi.fn()
-vi.mock('@/lib/core/service', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/core/service')>()),
+vi.mock('@/lib/core/bridgeService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/core/bridgeService')>()),
   analyze: (...args: unknown[]) => analyzeMock(...args),
 }))
 

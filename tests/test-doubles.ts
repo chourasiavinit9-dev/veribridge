@@ -1,9 +1,9 @@
 import { vi } from 'vitest'
 import { z } from 'zod'
 
-import type { CivicExtract } from '@/lib/adapters/civic/schema'
-import type { Decider, Extractor, GateAnswer, JsonFetcher, Providers } from '@/lib/ai/providers'
-import { AnalyzeResponseSchema } from '@/lib/core/types'
+import type { CivicExtract } from '@/lib/adapters/civic/civicExtractSchema'
+import type { Decider, Extractor, GateAnswer, JsonFetcher, Providers } from '@/lib/ai/aiProviders'
+import { AnalyzeResponseSchema } from '@/lib/core/bridgeSchemas'
 
 export const NOW = new Date('2026-12-06T10:00:00.000Z')
 

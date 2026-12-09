@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AnalyzeResponseSchema, type Plan } from '@/lib/core/types'
+import { AnalyzeResponseSchema, type Plan } from '@/lib/core/bridgeSchemas'
 
 import { CLINICAL_EXTRACT, CONFIDENT, geminiSdk } from './test-doubles'
 

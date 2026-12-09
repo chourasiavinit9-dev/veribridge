@@ -1,13 +1,13 @@
 import 'server-only'
 
-import { geminiDecider } from '../ai/decisions'
-import { geminiExtractor } from '../ai/gemini'
-import { fetchJson } from '../ai/lookup'
-import type { Providers } from '../ai/providers'
-import { verifyPacket } from './packet'
-import { Pipeline } from './pipeline'
-import { getAdapter } from './registry'
-import type { AnalyzeRequest, Plan, VerifyRequest } from './types'
+import type { Providers } from '../ai/aiProviders'
+import { geminiDecider } from '../ai/geminiDecisions'
+import { geminiExtractor } from '../ai/geminiExtraction'
+import { fetchJson } from '../ai/publicDataLookup'
+import { getAdapter } from './adapterRegistry'
+import { Pipeline } from './analysisPipeline'
+import type { AnalyzeRequest, Plan, VerifyRequest } from './bridgeSchemas'
+import { verifyPacket } from './signedPacket'
 
 const liveProviders: Providers = {
   extractor: geminiExtractor,

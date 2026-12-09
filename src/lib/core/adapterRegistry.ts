@@ -1,7 +1,7 @@
-import { civicAdapter } from '../adapters/civic'
-import { clinicalAdapter } from '../adapters/clinical'
-import type { AdapterManifest } from './adapter'
-import type { AdapterId } from './types'
+import { civicAdapter } from '../adapters/civic/civicAdapter'
+import { clinicalAdapter } from '../adapters/clinical/clinicalAdapter'
+import type { AdapterManifest } from './adapterContract'
+import type { AdapterId } from './bridgeSchemas'
 
 const ADAPTERS: Readonly<Record<AdapterId, AdapterManifest>> = {
   clinical: clinicalAdapter,

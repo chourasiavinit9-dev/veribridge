@@ -3,11 +3,11 @@ import 'server-only'
 import { z } from 'zod'
 
 import { LIMITS, MODELS } from '../constants'
-import type { Media } from '../core/media'
-import { requireClient } from './gemini'
-import { AiUnavailableError, type Decider, type GateAnswer, type GateQuestion } from './providers'
-import { fenceUserInput } from './sanitize'
-import { logAiCall } from './telemetry'
+import type { Media } from '../core/mediaValidation'
+import { logAiCall } from './aiCallLog'
+import { AiUnavailableError, type Decider, type GateAnswer, type GateQuestion } from './aiProviders'
+import { requireClient } from './geminiExtraction'
+import { fenceUserInput } from './promptSanitizing'
 
 /**
  * Gemini Decisions API (gemini-decision-1): closed-set yes/no questions answered with calibrated

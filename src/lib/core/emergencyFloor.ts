@@ -1,6 +1,6 @@
 import { EMERGENCY_NUMBERS } from '../constants'
-import type { FloorResult } from './adapter'
-import type { Action } from './types'
+import type { FloorResult } from './adapterContract'
+import type { Action } from './bridgeSchemas'
 
 /** Combines the floor on typed text with the floor on transcribed speech or photo text, without duplicate actions. */
 export function mergeFloors(first: FloorResult, second: FloorResult): FloorResult {

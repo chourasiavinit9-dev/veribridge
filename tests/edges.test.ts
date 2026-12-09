@@ -4,18 +4,18 @@ import { deflateSync, strToU8 } from 'fflate'
 import { NextRequest, NextResponse } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { evidenceFromFeed } from '@/lib/adapters/civic/corroborate'
-import { evidenceFromFactCheck } from '@/lib/adapters/civic/verify'
-import { clinicalActions } from '@/lib/adapters/clinical/plan'
-import { parseAirQuality } from '@/lib/adapters/clinical/verify'
-import { withModelFallback } from '@/lib/ai/fallback'
-import { LruCache } from '@/lib/cache'
-import { readAttachment } from '@/lib/client/files'
-import { detectMedia } from '@/lib/core/media'
-import { publicKeyB64, signingKeys, verifyPacket } from '@/lib/core/packet'
-import { Pipeline } from '@/lib/core/pipeline'
-import { getAdapter } from '@/lib/core/registry'
-import type { Evidence } from '@/lib/core/types'
+import { evidenceFromFactCheck } from '@/lib/adapters/civic/verifyCivicReport'
+import { evidenceFromFeed } from '@/lib/adapters/civic/weatherThresholdCheck'
+import { clinicalActions } from '@/lib/adapters/clinical/buildClinicalPlan'
+import { parseAirQuality } from '@/lib/adapters/clinical/verifyClinicalInput'
+import { withModelFallback } from '@/lib/ai/modelFallback'
+import { readAttachmentFile } from '@/lib/client/readAttachmentFile'
+import { LruCache } from '@/lib/contentCache'
+import { getAdapter } from '@/lib/core/adapterRegistry'
+import { Pipeline } from '@/lib/core/analysisPipeline'
+import type { Evidence } from '@/lib/core/bridgeSchemas'
+import { detectMedia } from '@/lib/core/mediaValidation'
+import { publicKeyB64, signingKeys, verifyPacket } from '@/lib/core/signedPacket'
 import { secureRoute } from '@/lib/http/secureRoute'
 
 import { CIVIC_CONFIDENT, CIVIC_POTHOLE, CLINICAL_EXTRACT, fakeProviders, SMOGGY_AIR } from './test-doubles'
@@ -207,11 +207,11 @@ describe('fallback, cache, media and HTTP edges', () => {
 
 describe('client attachment reading', () => {
   it('names photos and audio correctly when the type is wrong', async () => {
-    expect(await readAttachment(new File(['x'], 'a.txt', { type: 'text/plain' }), 'image')).toEqual({
+    expect(await readAttachmentFile(new File(['x'], 'a.txt', { type: 'text/plain' }), 'image')).toEqual({
       ok: false,
       message: 'That file is not a photo.',
     })
-    expect(await readAttachment(new File(['x'], 'a.txt', { type: 'text/plain' }), 'audio')).toEqual({
+    expect(await readAttachmentFile(new File(['x'], 'a.txt', { type: 'text/plain' }), 'audio')).toEqual({
       ok: false,
       message: 'That file is not an audio file.',
     })
@@ -221,7 +221,7 @@ describe('client attachment reading', () => {
     vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
       this.dispatchEvent(new ProgressEvent('error'))
     })
-    expect(await readAttachment(new File(['x'], 'a.png', { type: 'image/png' }), 'image')).toEqual({
+    expect(await readAttachmentFile(new File(['x'], 'a.png', { type: 'image/png' }), 'image')).toEqual({
       ok: false,
       message: 'The file could not be read. Please try another one.',
     })

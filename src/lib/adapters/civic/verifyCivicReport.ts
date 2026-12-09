@@ -2,13 +2,13 @@ import 'server-only'
 
 import { z } from 'zod'
 
-import type { JsonFetcher } from '../../ai/providers'
+import type { JsonFetcher } from '../../ai/aiProviders'
 import { LIMITS } from '../../constants'
-import type { VerifyContext } from '../../core/adapter'
-import { type EvidenceOrigin, unverifiedEvidence } from '../../core/evidence'
-import type { Evidence } from '../../core/types'
-import { checkWeather, corroborateEarthquake } from './corroborate'
-import type { CivicExtract } from './schema'
+import type { VerifyContext } from '../../core/adapterContract'
+import type { Evidence } from '../../core/bridgeSchemas'
+import { type EvidenceOrigin, unverifiedEvidence } from '../../core/unverifiedEvidence'
+import type { CivicExtract } from './civicExtractSchema'
+import { checkWeather, corroborateEarthquake } from './weatherThresholdCheck'
 
 /* Civic verification: claims looked up with Google Fact Check Tools, then the hazard check for the reported place. */
 
@@ -128,7 +128,7 @@ async function hazardEvidence(kind: CivicExtract['incidentKind'], fetchJson: Jso
 }
 
 /** Claims first, then the hazard check for the reported location. */
-export async function verifyCivic(extract: CivicExtract, context: VerifyContext): Promise<Evidence[]> {
+export async function verifyCivicReport(extract: CivicExtract, context: VerifyContext): Promise<Evidence[]> {
   const { fetchJson } = context.providers
   const claims = await claimEvidence(extract, fetchJson)
   if (context.lat === undefined || context.lon === undefined) return claims

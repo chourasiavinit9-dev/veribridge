@@ -1,4 +1,4 @@
-import './zod-setup'
+import './zodJitlessSetup'
 
 import { z } from 'zod'
 
@@ -12,7 +12,7 @@ import {
   LIMITS,
   PLAN_STATUSES,
 } from '../constants'
-import { mediaSchema } from './media'
+import { mediaSchema } from './mediaValidation'
 
 /** Domain-named schemas shared by every adapter and by the API. */
 

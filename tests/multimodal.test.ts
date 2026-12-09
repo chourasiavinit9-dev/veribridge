@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { mergeFloors } from '@/lib/core/floor'
-import { describeMedia, detectMedia, mediaSchema } from '@/lib/core/media'
-import { Pipeline } from '@/lib/core/pipeline'
-import { getAdapter } from '@/lib/core/registry'
-import { AnalyzeRequestSchema } from '@/lib/core/types'
+import { getAdapter } from '@/lib/core/adapterRegistry'
+import { Pipeline } from '@/lib/core/analysisPipeline'
+import { AnalyzeRequestSchema } from '@/lib/core/bridgeSchemas'
+import { mergeFloors } from '@/lib/core/emergencyFloor'
+import { describeMedia, detectMedia, mediaSchema } from '@/lib/core/mediaValidation'
 
 import { CIVIC_CONFIDENT, CLINICAL_EXTRACT, fakeProviders, OGG_B64, PNG_B64 } from './test-doubles'
 

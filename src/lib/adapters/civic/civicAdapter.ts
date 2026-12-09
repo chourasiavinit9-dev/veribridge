@@ -1,10 +1,10 @@
 import 'server-only'
 
-import { defineAdapter } from '../../core/adapter'
-import { planCivic } from './plan'
-import { CIVIC_GATES, civicFloor } from './rules'
-import { CivicExtractSchema } from './schema'
-import { verifyCivic } from './verify'
+import { defineAdapter } from '../../core/adapterContract'
+import { buildCivicPlan } from './buildCivicPlan'
+import { CivicExtractSchema } from './civicExtractSchema'
+import { CIVIC_GATES, civicFloor } from './civicRules'
+import { verifyCivicReport } from './verifyCivicReport'
 
 /** Wires the civic adapter together from its schema, rules, verification and plan modules. */
 export const civicAdapter = defineAdapter({
@@ -22,6 +22,6 @@ export const civicAdapter = defineAdapter({
     'Never invent a location.',
   gateQuestions: CIVIC_GATES,
   floor: civicFloor,
-  verify: verifyCivic,
-  plan: planCivic,
+  verify: verifyCivicReport,
+  plan: buildCivicPlan,
 })

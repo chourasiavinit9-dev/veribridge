@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
-import type { Media } from '../core/media'
-import type { GateName } from '../core/types'
+import type { GateName } from '../core/bridgeSchemas'
+import type { Media } from '../core/mediaValidation'
 
 /** Provider seams. Production uses Gemini; tests inject deterministic fakes. */
 

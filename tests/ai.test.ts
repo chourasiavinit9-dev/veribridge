@@ -3,10 +3,10 @@ import { generateKeyPairSync } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { ClinicalExtractSchema } from '@/lib/adapters/clinical/schema'
-import { AiUnavailableError, type GateQuestion } from '@/lib/ai/providers'
-import { fenceUserInput } from '@/lib/ai/sanitize'
-import { Pipeline } from '@/lib/core/pipeline'
+import { ClinicalExtractSchema } from '@/lib/adapters/clinical/clinicalExtractSchema'
+import { AiUnavailableError, type GateQuestion } from '@/lib/ai/aiProviders'
+import { fenceUserInput } from '@/lib/ai/promptSanitizing'
+import { Pipeline } from '@/lib/core/analysisPipeline'
 
 import { callArg, CLINICAL_EXTRACT, fakeProviders, geminiSdk, ModelCallSchema } from './test-doubles'
 
@@ -39,7 +39,7 @@ afterEach(() => {
 describe('geminiExtractor', () => {
   it('sends fenced input, the Zod-derived schema and a timeout, and returns the model text', async () => {
     generateContent.mockResolvedValue({ text: '{"ok":true}' })
-    const { geminiExtractor } = await import('@/lib/ai/gemini')
+    const { geminiExtractor } = await import('@/lib/ai/geminiExtraction')
     const result = await geminiExtractor.extract({
       text: 'aspirin',
       media: [],
@@ -57,7 +57,7 @@ describe('geminiExtractor', () => {
 
   it('honours GEMINI_MODEL but falls back when it is blank', async () => {
     generateContent.mockResolvedValue({ text: '{}' })
-    const { geminiExtractor } = await import('@/lib/ai/gemini')
+    const { geminiExtractor } = await import('@/lib/ai/geminiExtraction')
     const request = { text: 'x', media: [], instructions: 'i', schema: ClinicalExtractSchema }
     vi.stubEnv('GEMINI_MODEL', 'custom-model')
     await geminiExtractor.extract(request)
@@ -68,7 +68,7 @@ describe('geminiExtractor', () => {
   })
 
   it('fails with AiUnavailableError for an empty response or a missing key', async () => {
-    const { geminiExtractor } = await import('@/lib/ai/gemini')
+    const { geminiExtractor } = await import('@/lib/ai/geminiExtraction')
     const request = { text: 'x', media: [], instructions: 'i', schema: ClinicalExtractSchema }
     generateContent.mockResolvedValue({ text: '' })
     await expect(geminiExtractor.extract(request)).rejects.toBeInstanceOf(AiUnavailableError)
@@ -84,7 +84,7 @@ describe('geminiDecider', () => {
 
   it('sends noul questions to gemini-decision-1 on v1beta and maps the answers', async () => {
     createDecision.mockResolvedValue({ answers: { injection: { type: 'noul', noul: 0.8, confidence: 0.9 } } })
-    const { geminiDecider } = await import('@/lib/ai/decisions')
+    const { geminiDecider } = await import('@/lib/ai/geminiDecisions')
     const answers = await geminiDecider.decide('hello', questions, [])
     expect(answers).toEqual([{ name: 'injection', probability: 0.8, confidence: 0.9 }])
     expect(createDecision.mock.calls[0]?.[0]).toMatchObject({
@@ -97,7 +97,7 @@ describe('geminiDecider', () => {
 
   it('propagates an unexpected response as a failure', async () => {
     createDecision.mockResolvedValue({ unexpected: true })
-    const { geminiDecider } = await import('@/lib/ai/decisions')
+    const { geminiDecider } = await import('@/lib/ai/geminiDecisions')
     await expect(geminiDecider.decide('hello', questions, [])).rejects.toBeInstanceOf(AiUnavailableError)
   })
 })
@@ -108,7 +108,7 @@ describe('multimodal input', () => {
 
   it('sends photos and voice notes to Gemini as inline data after the fenced text', async () => {
     generateContent.mockResolvedValue({ text: '{}' })
-    const { geminiExtractor } = await import('@/lib/ai/gemini')
+    const { geminiExtractor } = await import('@/lib/ai/geminiExtraction')
     await geminiExtractor.extract({ text: '', media: [photo, voice], instructions: 'i', schema: ClinicalExtractSchema })
     const parts = callArg(generateContent, PartsCallSchema).contents[0]?.parts
     expect(parts).toEqual([
@@ -121,7 +121,7 @@ describe('multimodal input', () => {
 
   it('gives the Decisions gates the same photo and voice note as typed content blocks', async () => {
     createDecision.mockResolvedValue({ answers: { injection: { type: 'noul', noul: 0.1, confidence: 0.9 } } })
-    const { geminiDecider } = await import('@/lib/ai/decisions')
+    const { geminiDecider } = await import('@/lib/ai/geminiDecisions')
     await geminiDecider.decide(
       'help',
       [{ name: 'injection', instructions: 'q', trueDescription: 't', falseDescription: 'f' }],
@@ -139,7 +139,7 @@ describe('fetchJson', () => {
   it('refuses non-https URLs and hosts outside the allow-list before sending anything', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    const { fetchJson } = await import('@/lib/ai/lookup')
+    const { fetchJson } = await import('@/lib/ai/publicDataLookup')
     await expect(fetchJson('http://example.com')).rejects.toThrow(/https/)
     await expect(fetchJson('https://example.com/data')).rejects.toThrow(/example\.com is not allowed/)
     await expect(fetchJson('https://api.open-meteo.com.evil.test/v1')).rejects.toThrow(/not allowed/)
@@ -151,14 +151,14 @@ describe('fetchJson', () => {
       'fetch',
       vi.fn(async () => new Response('x', { status: 503 })),
     )
-    const { fetchJson } = await import('@/lib/ai/lookup')
+    const { fetchJson } = await import('@/lib/ai/publicDataLookup')
     await expect(fetchJson('https://earthquake.usgs.gov/feed')).rejects.toThrow(/503/)
   })
 
   it('returns parsed JSON and sends a timeout signal', async () => {
     const fetchMock = vi.fn(async () => new Response('{"a":1}', { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
-    const { fetchJson } = await import('@/lib/ai/lookup')
+    const { fetchJson } = await import('@/lib/ai/publicDataLookup')
     expect(await fetchJson('https://api.open-meteo.com/v1/forecast')).toEqual({ a: 1 })
     const init = callArg(fetchMock, z.object({ signal: z.instanceof(AbortSignal) }), 0, 1)
     expect(init.signal).toBeInstanceOf(AbortSignal)
@@ -167,7 +167,7 @@ describe('fetchJson', () => {
 
 describe('service', () => {
   it('routes a request to the adapter named in it', async () => {
-    const { analyze } = await import('@/lib/core/service')
+    const { analyze } = await import('@/lib/core/bridgeService')
     const pipeline = new Pipeline(fakeProviders({ extraction: CLINICAL_EXTRACT }))
     const plan = await analyze({ adapter: 'clinical', text: 'Ecosprin and Coumadin' }, pipeline)
     expect(plan.adapter).toBe('clinical')
@@ -179,11 +179,11 @@ describe('configured signing key', () => {
     const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
     vi.stubEnv('PACKET_SIGNING_KEY_B64', privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'))
     vi.resetModules()
-    const first = await import('@/lib/core/packet')
+    const first = await import('@/lib/core/signedPacket')
     const packet = first.createPacket({ a: 1 }, new Date('2026-12-06T10:00:00Z'))
     expect(first.signingKeys().ephemeral).toBe(false)
     vi.resetModules()
-    const second = await import('@/lib/core/packet')
+    const second = await import('@/lib/core/signedPacket')
     expect(second.verifyPacket(packet, second.publicKeyB64())).toMatchObject({ v: 1, data: { a: 1 } })
   })
 })

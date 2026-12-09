@@ -1,11 +1,11 @@
 import { connection } from 'next/server'
 
 import { AboutCard } from '@/components/AboutCard'
+import { AnalysisForm } from '@/components/AnalysisForm'
 import { Hero } from '@/components/Hero'
 import { HowItWorks } from '@/components/HowItWorks'
 import { WaveCard } from '@/components/WaveCard'
-import { Workbench } from '@/components/Workbench'
-import { listAdapters } from '@/lib/core/registry'
+import { listAdapters } from '@/lib/core/adapterRegistry'
 
 export default async function HomePage() {
   // Rendered per request so each view carries its own CSP nonce (src/proxy.ts); a static page could not.
@@ -14,7 +14,7 @@ export default async function HomePage() {
     <div className="bento">
       <Hero />
       <AboutCard />
-      <Workbench adapters={listAdapters()} />
+      <AnalysisForm adapters={listAdapters()} />
       <HowItWorks />
       <WaveCard />
     </div>

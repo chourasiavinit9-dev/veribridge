@@ -1,7 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
 
-import type { BridgeState } from '@/hooks/useVeriBridge'
+import type { BridgeState } from '@/hooks/useAnalyzeRequest'
 
 /** The result view (with QR and ledger) loads only after the first answer arrives. */
 const PlanView = dynamic(() => import('./PlanView').then((module) => module.PlanView), {

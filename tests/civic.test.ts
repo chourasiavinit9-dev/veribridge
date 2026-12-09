@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { corroborateEarthquake, distanceKm, evidenceFromFeed } from '@/lib/adapters/civic/corroborate'
-import { buildCapXml, buildOpen311, capTimestamp, escapeXml } from '@/lib/adapters/civic/plan'
-import { civicFloor } from '@/lib/adapters/civic/rules'
-import type { CivicExtract } from '@/lib/adapters/civic/schema'
-import { checkClaims, evidenceFromFactCheck, factCheckUrl, hasFalseVerdict } from '@/lib/adapters/civic/verify'
+import { buildCapXml, buildOpen311, capTimestamp, escapeXml } from '@/lib/adapters/civic/buildCivicPlan'
+import type { CivicExtract } from '@/lib/adapters/civic/civicExtractSchema'
+import { civicFloor } from '@/lib/adapters/civic/civicRules'
+import {
+  checkClaims,
+  evidenceFromFactCheck,
+  factCheckUrl,
+  hasFalseVerdict,
+} from '@/lib/adapters/civic/verifyCivicReport'
+import { corroborateEarthquake, distanceKm, evidenceFromFeed } from '@/lib/adapters/civic/weatherThresholdCheck'
 
 import { CIVIC_POTHOLE, NOW } from './test-doubles'
 

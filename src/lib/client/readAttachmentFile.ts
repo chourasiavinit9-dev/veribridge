@@ -11,7 +11,7 @@ export interface Attachment {
 type AttachmentResult = { ok: true; attachment: Attachment } | { ok: false; message: string }
 
 /** Client-side checks give fast, readable errors; the server re-checks the real file type from its bytes. */
-export async function readAttachment(file: File, kind: MediaKind): Promise<AttachmentResult> {
+export async function readAttachmentFile(file: File, kind: MediaKind): Promise<AttachmentResult> {
   if (!file.type.startsWith(`${kind}/`))
     return { ok: false, message: `That file is not ${kind === 'image' ? 'a photo' : 'an audio file'}.` }
   if (file.size > LIMITS.MEDIA_BYTES)

@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { adviceFor } from '@/lib/adapters/civic/buildCivicPlan'
+import type { CivicExtract } from '@/lib/adapters/civic/civicExtractSchema'
+import { CIVIC_RULES, civicFloor } from '@/lib/adapters/civic/civicRules'
 import {
   checkWeather,
   floodEvidence,
   heatEvidence,
   parseDailyWeather,
   weatherUrl,
-} from '@/lib/adapters/civic/corroborate'
-import { adviceFor } from '@/lib/adapters/civic/plan'
-import { CIVIC_RULES, civicFloor } from '@/lib/adapters/civic/rules'
-import type { CivicExtract } from '@/lib/adapters/civic/schema'
-import { clinicalFloor } from '@/lib/adapters/clinical/rules'
-import { Pipeline } from '@/lib/core/pipeline'
-import { getAdapter } from '@/lib/core/registry'
+} from '@/lib/adapters/civic/weatherThresholdCheck'
+import { clinicalFloor } from '@/lib/adapters/clinical/clinicalRules'
+import { getAdapter } from '@/lib/core/adapterRegistry'
+import { Pipeline } from '@/lib/core/analysisPipeline'
 
 import { CIVIC_CONFIDENT, fakeProviders } from './test-doubles'
 

@@ -3,13 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { AnalysisForm } from '@/components/AnalysisForm'
 import { ArtifactView } from '@/components/ArtifactView'
 import { AttachmentField } from '@/components/AttachmentField'
 import { PlanView } from '@/components/PlanView'
 import { VoiceDictation } from '@/components/VoiceDictation'
-import { Workbench } from '@/components/Workbench'
-import { listAdapters } from '@/lib/core/registry'
-import type { Plan } from '@/lib/core/types'
+import { listAdapters } from '@/lib/core/adapterRegistry'
+import type { Plan } from '@/lib/core/bridgeSchemas'
 
 import { installFakeSpeechRecognition, OGG_B64, speechResult } from './test-doubles'
 
@@ -100,16 +100,16 @@ describe('VoiceDictation on the server', () => {
   })
 })
 
-describe('Workbench defaults and dictation', () => {
+describe('AnalysisForm defaults and dictation', () => {
   it('falls back to the clinical adapter when no adapter list is given', () => {
-    render(<Workbench adapters={[]} />)
+    render(<AnalysisForm adapters={[]} />)
     expect(screen.getByLabelText(/type, paste or dictate/i)).not.toHaveAttribute('placeholder')
   })
 
   it('appends a dictated phrase after typed text with a space and ignores interim results', async () => {
     const instances = installFakeSpeechRecognition()
     const user = userEvent.setup()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     const box = screen.getByLabelText(/type, paste or dictate/i)
     await user.type(box, 'papa 68')
     await user.click(screen.getByRole('button', { name: /start dictation/i }))
@@ -120,7 +120,7 @@ describe('Workbench defaults and dictation', () => {
 
   it('does nothing when speech recognition disappears after the page loaded', async () => {
     installFakeSpeechRecognition()
-    render(<Workbench adapters={listAdapters()} />)
+    render(<AnalysisForm adapters={listAdapters()} />)
     vi.unstubAllGlobals()
     await userEvent.setup().click(screen.getByRole('button', { name: /start dictation/i }))
     expect(screen.getByRole('button', { name: /start dictation/i })).toHaveAttribute('aria-pressed', 'false')

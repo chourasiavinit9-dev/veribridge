@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
 import { LIMITS } from '../../constants'
-import type { PlanDraft, PlanInput } from '../../core/adapter'
-import { createPacket, keyId, packetQrSvg, publicKeyB64 } from '../../core/packet'
-import type { Action, Artifacts, Evidence } from '../../core/types'
-import { CPCB_POOR_FROM } from '../../data/cpcb'
-import type { ClinicalExtract } from './schema'
-import { flaggedInteractions, isInteraction } from './verify'
+import type { PlanDraft, PlanInput } from '../../core/adapterContract'
+import type { Action, Artifacts, Evidence } from '../../core/bridgeSchemas'
+import { createPacket, keyId, packetQrSvg, publicKeyB64 } from '../../core/signedPacket'
+import { CPCB_POOR_FROM } from '../../data/cpcbAirQualityBands'
+import type { ClinicalExtract } from './clinicalExtractSchema'
+import { flaggedInteractions, isInteraction } from './verifyClinicalInput'
 
 /* The clinical plan: ranked actions, the FHIR bundle, and the signed handoff packet with its QR code. */
 
@@ -137,7 +137,7 @@ function headline(interactionCount: number): string {
   return `${interactionCount} medicine interaction(s) need a professional check.`
 }
 
-export async function planClinical(input: PlanInput<ClinicalExtract>): Promise<PlanDraft> {
+export async function buildClinicalPlan(input: PlanInput<ClinicalExtract>): Promise<PlanDraft> {
   const actions = clinicalActions(input.extract, input.evidence)
   const artifacts = await handoffArtifacts(input.extract, input.evidence, input.now)
   return { headline: headline(input.evidence.filter(isInteraction).length), actions, artifacts }

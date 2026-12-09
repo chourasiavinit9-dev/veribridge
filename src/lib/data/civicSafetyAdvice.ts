@@ -1,5 +1,5 @@
 import { EMERGENCY_NUMBERS, type INCIDENT_KINDS } from '../constants'
-import type { Action } from '../core/types'
+import type { Action } from '../core/bridgeSchemas'
 
 type IncidentKind = (typeof INCIDENT_KINDS)[number]
 

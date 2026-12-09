@@ -1,9 +1,9 @@
-import type { GateAnswer, Providers } from '../ai/providers'
-import { contentHash, LruCache } from '../cache'
+import type { GateAnswer, Providers } from '../ai/aiProviders'
 import { LIMITS } from '../constants'
-import type { AdapterDefinition, Extraction } from './adapter'
-import { type LedgerNote, ledgerNote } from './ledger'
-import type { Media } from './media'
+import { contentHash, LruCache } from '../contentCache'
+import type { AdapterDefinition, Extraction } from './adapterContract'
+import { type LedgerNote, ledgerNote } from './hashChainedLedger'
+import type { Media } from './mediaValidation'
 
 /** Settled outcome of the two model calls that run in parallel. */
 interface ModelOutcome<TExtract extends Extraction> {

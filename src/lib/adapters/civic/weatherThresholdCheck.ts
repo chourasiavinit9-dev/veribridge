@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
-import type { JsonFetcher } from '../../ai/providers'
+import type { JsonFetcher } from '../../ai/aiProviders'
 import { COORDINATE_DECIMALS, EARTHQUAKE, WEATHER_THRESHOLDS } from '../../constants'
-import { type EvidenceOrigin, unverifiedEvidence } from '../../core/evidence'
-import type { Evidence } from '../../core/types'
+import type { Evidence } from '../../core/bridgeSchemas'
+import { type EvidenceOrigin, unverifiedEvidence } from '../../core/unverifiedEvidence'
 
 /* Corroboration of hazard reports from public data: the USGS earthquake feed, and Open-Meteo weather against IMD
  * thresholds. */

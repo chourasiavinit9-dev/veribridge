@@ -1,15 +1,15 @@
 // The pipeline that turns one request into a plan.
-import type { GateAnswer, Providers } from '../ai/providers'
-import { sanitizePromptInput } from '../ai/sanitize'
+import type { GateAnswer, Providers } from '../ai/aiProviders'
+import { sanitizePromptInput } from '../ai/promptSanitizing'
 import { DISCLAIMER, LIMITS } from '../constants'
 import { logger } from '../logger'
-import type { AdapterDefinition, AdapterManifest, Extraction, FloorResult, PlanDraft } from './adapter'
-import { evaluateBreaker } from './breaker'
-import { mergeFloors, REVIEW_ACTION, SAFETY_NET_ACTION } from './floor'
-import { chainLedger, type LedgerNote, ledgerNote } from './ledger'
-import { describeMedia, type Media } from './media'
-import { ModelCalls } from './models'
-import type { AnalyzeRequest, Evidence, GateResult, Plan } from './types'
+import type { AdapterDefinition, AdapterManifest, Extraction, FloorResult, PlanDraft } from './adapterContract'
+import type { AnalyzeRequest, Evidence, GateResult, Plan } from './bridgeSchemas'
+import { evaluateBreaker } from './circuitBreaker'
+import { mergeFloors, REVIEW_ACTION, SAFETY_NET_ACTION } from './emergencyFloor'
+import { chainLedger, type LedgerNote, ledgerNote } from './hashChainedLedger'
+import { describeMedia, type Media } from './mediaValidation'
+import { ModelCalls } from './parallelModelCalls'
 
 /**
  * The pipeline reads top to bottom in `runTyped`: intake, model calls, media floor, confidence gates, verification
