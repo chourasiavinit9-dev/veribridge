@@ -46,7 +46,7 @@ Every test calls real code or renders a real component; model calls and network 
 
 ## Coverage (V8, every `.ts` and `.tsx` file in `src`)
 
-Statements 100% (957/957), branches 100% (451/451), functions 100% (320/320), lines 100% (829/829), over 79 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
+Statements 100% (959/959), branches 100% (451/451), functions 100% (320/320), lines 100% (831/831), over 80 files. `vitest.config.mts` sets all four thresholds to 100%, so a change that leaves code untested fails `npm run test:coverage` and CI. Real output: [test-results.txt](test-results.txt).
 
 ## Live deployment checks
 

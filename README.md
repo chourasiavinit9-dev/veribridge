@@ -181,7 +181,7 @@ The UI is a lime-and-blue bento layout (1, 2 or 12 columns), tested at six viewp
 | Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) | 6 of 6 named input types answered on the live site |
 | Code quality | [CODE_QUALITY.md](CODE_QUALITY.md) | Median source file 42 lines, longest 190; 0 lint warnings |
 | Security | [SECURITY.md](SECURITY.md) | 0 `'unsafe-*'` sources in the production page CSP |
-| Efficiency | [EFFICIENCY.md](EFFICIENCY.md) | 208.6 KB gzip first-load JavaScript (budget 220 KB) |
+| Efficiency | [EFFICIENCY.md](EFFICIENCY.md) | 208.7 KB gzip first-load JavaScript (budget 220 KB) |
 | Testing | [TESTING.md](TESTING.md) | 268 unit and 66 browser tests, 100% coverage of `src` |
 | Accessibility | [ACCESSIBILITY.md](ACCESSIBILITY.md) | 0 axe violations across 7 states at 4 widths |
 | AI use | [AI.md](AI.md) | 2 model calls for a new input, 0 for an identical repeat |
