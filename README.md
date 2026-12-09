@@ -87,7 +87,7 @@ Every phrase of the statement is traced to its feature, files and tests in [PROB
 
 ## Real example for each input type
 
-Real replies from the live site on 8 December 2026 (commit `b2b8267`), saved with their full ledgers in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json). The text inputs are the app's own example buttons; the photo and voice note are the synthetic files in `samples/`. Signed outputs are listed by name only. The same features were also driven in a real browser on the live site: 10 of 10 checks passed ([smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json)).
+Real replies from the live site on 8 December 2026 (commit `b2b8267`); the run is recorded in [TESTING.md](TESTING.md#live-deployment-checks). The text inputs are the app's own example buttons; the photo and voice note are the synthetic files in `samples/`. Signed outputs are listed by name only. The same features were also driven in a real browser on the live site: 10 of 10 checks passed.
 
 | Input type | What was sent | Status | Actions, in order | Evidence (`kind`, verified?) | Drafts released |
 |---|---|---|---|---|---|
@@ -98,7 +98,7 @@ Real replies from the live site on 8 December 2026 (commit `b2b8267`), saved wit
 | Photo | `samples/prescription.png`, a synthetic prescription listing Ecosprin 75 mg and Coumadin 5 mg | `act` | Do not combine warfarin + aspirin until a pharmacist or doctor confirms · Show the signed summary to your clinician | warfarin + aspirin: major (`interaction`, yes) | signed packet, QR |
 | Messy medical history | "papa 68, BP+sugar. tabs: Ecosprin 75 daily, Brufen 400 for knee since last week, Glycomet 500 twice. allergic penicillin. breathless on morning walk, lives near Anand Vihar" (with location) | `review` (the `urgent` gate's confidence was 0.65, below 0.7) | Have a qualified person confirm this before acting on it · Do not combine aspirin + ibuprofen until a pharmacist or doctor confirms · Show the signed summary to your clinician | aspirin + ibuprofen: moderate (`interaction`, yes) · Air quality index 135 (Moderate) (`air-quality`, yes) | none (withheld) |
 
-The Fact Check key is not set on the live site, so news claims show as unverified and are held, never treated as true. Gemini's reading can differ between runs: on commit `9cfe4d3` the same traffic text was read as a jam and produced an Open311 request instead of a CAP alert (`git show 9ab9504:smoke-output/live-deployment-final.json`). The emergency rule fired both times, because it does not depend on the model.
+The Fact Check key is not set on the live site, so news claims show as unverified and are held, never treated as true. Gemini's reading can differ between runs: on commit `9cfe4d3` the same traffic text was read as a jam and produced an Open311 request instead of a CAP alert. The emergency rule fired both times, because it does not depend on the model.
 
 ## Code map
 
@@ -124,7 +124,7 @@ The Fact Check key is not set on the live site, so news claims show as unverifie
 
 ## Not verified here (read before judging)
 
-Live checks on the deployed app, 7 and 8 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): one input of each of the six types produced a plan through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). On 7 December Google answered HTTP 503 for both extraction models; the app returned the emergency floor or the "call 112" safety net, as designed ([smoke-output/live-deployment-overload.json](smoke-output/live-deployment-overload.json)).
+Live checks on the deployed app, 7 and 8 December 2026 ([TESTING.md](TESTING.md#live-deployment-checks)): one input of each of the six types produced a plan through Gemini (`gemini-3.5-flash-lite` for extraction, `gemini-decision-1` for gates). On 7 December Google answered HTTP 503 for both extraction models; the app returned the emergency floor or the "call 112" safety net, as designed.
 
 **Not verified:** real handwriting, noisy or non-English voice notes, live dictation with a real microphone, a real phone's GPS (the live browser check used Chrome's location emulation), and a manual screen-reader session.
 Not implemented: live video, live translation of the output, Google Maps routing, a full offline PWA, GRAP restrictions, openFDA label lookups.
@@ -171,7 +171,7 @@ This README is the entry point; each other document covers one topic, and every 
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | WCAG 2.2 AA criterion by criterion, automated evidence, the manual-check template |
 | [API_DOCS.md](API_DOCS.md) | Every route with its input, responses and error codes, and what a replacement UI needs |
 
-Saved real output: [test-results.txt](test-results.txt) (every check, one full run) and [smoke-output/](smoke-output/) (live replies, the live browser check, Lighthouse).
+Saved real output: [test-results.txt](test-results.txt), one full run of every check CI runs.
 
 The UI is a lime-and-blue bento layout (1, 2 or 12 columns), tested at six viewports from 320 to 1920 px and installable via `src/app/manifest.ts`.
 

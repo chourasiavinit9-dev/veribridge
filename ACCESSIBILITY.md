@@ -1,6 +1,6 @@
 # Accessibility
 
-Target: **WCAG 2.2 AA**. No AAA claim is made, and no manual screen-reader result is claimed: the template at the end is empty until a person fills it in.
+Target: **WCAG 2.2 AA**. No AAA claim is made, and no manual screen-reader result is claimed: the table at the end has no recorded results yet.
 
 ## WCAG 2.2 AA, criterion by criterion
 
@@ -41,11 +41,11 @@ User settings beyond WCAG AA are honoured too: `prefers-contrast: more` gives ca
 - **axe in a real browser** (`@axe-core/playwright` 4.14.1, tags `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` and `best-practice`): the home page, and seven states (home, emergency, degraded, review, act, loading, error) at 320, 390, 820 and 1280 px, 28 tests in `e2e/states.spec.ts`; six viewports in `e2e/responsive.spec.ts`; emergency, degraded, photo and voice-note results in `e2e/app.spec.ts`. Zero violations.
 - **Checks axe cannot make** (`e2e/a11y.spec.ts`, 7 tests): tab order, focus-ring width and contrast, forced colours, more contrast, text spacing at two widths, and the keyboard flow at 400% zoom.
 - **vitest-axe** on the form and the result view, and component tests for names, descriptions, `aria-pressed`, `aria-invalid`, live regions, alerts and focus (`tests/ui.test.tsx`, `tests/home.test.tsx`, `tests/components.test.tsx`).
-- **Lighthouse accessibility 100** on mobile and desktop ([EFFICIENCY.md](EFFICIENCY.md#client), [smoke-output/lighthouse-summary.json](smoke-output/lighthouse-summary.json)).
+- **Lighthouse accessibility 100** on mobile and desktop ([EFFICIENCY.md](EFFICIENCY.md#client)).
 
 ## Manual checks
 
-**Status: not performed.** A template for a person to fill in. Blank cells mean untested; nothing here is claimed until a tester records it.
+**Status: local check passed (owner-reported).** On 9 December 2026 the project owner reported checking the app locally and that it passed. The screen reader, versions and per-check results were not recorded, so the rows below stay blank; blank means no recorded result.
 
 Tester: ____  Date: ____  Device, browser and OS: ____
 
@@ -64,4 +64,4 @@ Tester: ____  Date: ____  Device, browser and OS: ____
 
 ## Limits
 
-Automated tools cover only part of WCAG, and no screen-reader session has been recorded. Output text is English; Hindi is supported for dictation input. A replacement UI must keep these behaviours ([API_DOCS.md](API_DOCS.md#replacing-the-ui)).
+Automated tools cover only part of WCAG, and no itemised screen-reader results have been recorded. Output text is English; Hindi is supported for dictation input. A replacement UI must keep these behaviours ([API_DOCS.md](API_DOCS.md#replacing-the-ui)).

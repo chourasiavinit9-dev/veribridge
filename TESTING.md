@@ -51,15 +51,25 @@ Statements 100% (957/957), branches 100% (451/451), functions 100% (320/320), li
 
 ## Live deployment checks
 
-Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings, using the synthetic files in `samples/`. Each run below is saved as real output.
+Recorded by hand as text from real runs; the raw JSON replies are not kept in the repository. Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` set in the host's environment settings, using the synthetic files in `samples/`.
 
-**Final deployment, 8 December 2026, commit `b2b8267`** (the app code of the current `main`).
+**8 December 2026, commit `b2b8267`** (the app code of the current `main`; later commits only rename and regroup files).
 
 - Security headers checked with `curl`: the page's nonce CSP with no `'unsafe-*'` source, COOP, CORP and HSTS; `default-src 'none'` on the API.
-- One input of each of the six types, sent twice through the API. The first run, at 04:51 UTC with nothing cached, took 4.0 to 6.2 s per input; its voice note came back `degraded` with the "call 112" safety net because Google answered HTTP 429 (a rate limit), and a retry gave `emergency` in 9.3 s. The second run, at 04:54, is saved in [smoke-output/live-deployment-final.json](smoke-output/live-deployment-final.json): every input answered, three gate answers each, 0.35 to 2.5 s because the per-instance cache answered them. The README summarises it ([Real example for each input type](README.md#real-example-for-each-input-type)).
-- Every visible feature driven in a real browser (installed Chrome) on the live site, 10 of 10 checks passed, saved in [smoke-output/live-deployment-features.json](smoke-output/live-deployment-features.json): the home page with zero axe violations (WCAG 2.2 AA and best-practice) and zero CSP issues; the four example buttons; the traffic example to an emergency with focus on the result and the rule in the ledger; a photo alone (alt text, both medicines read, interaction warning, signed QR); a voice note alone (emergency from the transcript); "Use my location" allowed and refused; the skip link and the dictation button; a signed packet from a live plan verifying and a tampered copy failing; and 400, 415 and disguised-file rejections.
+- One input of each of the six types sent twice through the API, every reply HTTP 200 with three gate answers. The first run (04:51 UTC, nothing cached) had one rate limit: Google answered HTTP 429 for the voice note, so it came back `degraded` with the "call 112" safety net, and a retry gave `emergency`.
 
-**Per-call numbers, 7 December 2026, commit `de9f700`** (a fresh deployment, so nothing cached; no fallback needed), saved with the app's `ai_call` log lines in [smoke-output/live-deployment.json](smoke-output/live-deployment.json):
+| Input | First run | Second run (cached) | Drafts released |
+|---|---|---|---|
+| Voice note | `degraded` 6,928 ms; retry `emergency` 9,269 ms | `emergency` 1,347 ms | signed packet and QR |
+| Traffic accident | `emergency` 4,505 ms | `emergency` 382 ms | CAP 1.2 |
+| Flood report | `act` 4,856 ms | `act` 2,515 ms (fresh weather lookup) | CAP 1.2 |
+| News forward | `review` 3,976 ms | `review` 352 ms | none (withheld) |
+| Photo | `act` 6,190 ms | `act` 617 ms | signed packet and QR |
+| Messy medical history | `review` 5,086 ms | `review` 720 ms | none (withheld) |
+
+- Every visible feature driven in a real browser (installed Chrome) on the live site: 10 of 10 checks passed. Home page with zero axe violations (WCAG 2.2 AA and best-practice) and zero CSP issues; the four example buttons; the traffic example to an emergency with focus on the result and the rule in the ledger; a photo alone (alt text, both medicines read, interaction warning, signed QR); a voice note alone (emergency from the transcript); "Use my location" allowed and refused; the skip link and the dictation button; a signed packet from a live plan verifying and a tampered copy failing; and 400, 415 and disguised-file rejections.
+
+**Per-call numbers, 7 December 2026, commit `de9f700`** (a fresh deployment, nothing cached, no fallback needed), from the app's `ai_call` log lines:
 
 | Case | HTTP, status | Total | Extraction (`gemini-3.5-flash-lite`) | Gates (`gemini-decision-1`) |
 |---|---|---|---|---|
@@ -68,7 +78,9 @@ Vercel production, https://veribridge-five.vercel.app, with `GEMINI_API_KEY` and
 | Photo only | 200, `act` | 5,888 ms | 5,266 ms, 1,412 tokens | 409 ms, 1,445 tokens |
 | Voice only | 200, `emergency` | 5,888 ms | 4,015 ms, 422 tokens | 321 ms, 574 tokens |
 
-**Google overload, 7 December 2026, commit `1c40c47`**, saved in [smoke-output/live-deployment-overload.json](smoke-output/live-deployment-overload.json): Google answered HTTP 503 for both extraction models. The traffic accident still returned `emergency` with "Call 112 now" from the deterministic rules; the other inputs returned `degraded` with "If anyone is in danger, call 112", and no error text reached the client.
+**Google overload, 7 December 2026, commit `1c40c47`:** Google answered HTTP 503 for both extraction models. The traffic accident still returned `emergency` with "Call 112 now" from the deterministic rules; the other inputs returned `degraded` with "If anyone is in danger, call 112", and no error text reached the client.
+
+**Lighthouse 12.6.1** on the production build, run locally on 8 December 2026: the scores are in [EFFICIENCY.md](EFFICIENCY.md#client).
 
 Gemini's reading can differ between runs: the same traffic text was read as a jam on commit `9cfe4d3` (an Open311 draft) and as an accident on `b2b8267` (a CAP draft); the emergency rule fired both times because it does not depend on the model. `npm run smoke:live` needs a real key in `.env.local` and has not been run on the development machine, which holds only the placeholder.
 

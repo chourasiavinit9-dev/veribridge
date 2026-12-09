@@ -31,7 +31,7 @@ First-load figures come from the production build (`npm run smoke:build`, which 
 | CSS | 3.8 KB gzip (budget 5 KB) |
 | Lazy-loaded | The result view (`PlanView`, with QR and ledger) through `next/dynamic` in `src/components/ResultRegion.tsx` |
 
-Lighthouse 12.6.1 on the production build, run locally ([summary](smoke-output/lighthouse-summary.json)):
+Lighthouse 12.6.1 on the production build, run locally on 8 December 2026:
 
 | Preset | Performance | Accessibility | Best practices | SEO | Largest contentful paint |
 |---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Lighthouse 12.6.1 on the production build, run locally ([summary](smoke-output/l
 
 ## Live latency and tokens
 
-Fresh deployment, nothing cached, 7 December 2026 ([saved output](smoke-output/live-deployment.json)). Extraction: `gemini-3.5-flash-lite`; gates: `gemini-decision-1`.
+Fresh deployment, nothing cached, 7 December 2026 (also in [TESTING.md](TESTING.md#live-deployment-checks)). Extraction: `gemini-3.5-flash-lite`; gates: `gemini-decision-1`.
 
 | Input | Extraction | Gates | Whole request |
 |---|---|---|---|

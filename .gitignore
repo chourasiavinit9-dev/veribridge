@@ -11,10 +11,7 @@ next-env.d.ts
 playwright-report
 test-results
 
-smoke-output/*
-!smoke-output/results.json
-!smoke-output/live-deployment*.json
-!smoke-output/lighthouse-summary.json
+smoke-output/
 .claude/
 AGENTS.md
 .vitest/
