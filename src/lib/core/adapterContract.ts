@@ -1,3 +1,5 @@
+// The contract an adapter implements and the manifest the registry stores.
+
 import type { z } from 'zod'
 
 import type { GateQuestion, Providers } from '../ai/aiProviders'

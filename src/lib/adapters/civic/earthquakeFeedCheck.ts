@@ -1,3 +1,5 @@
+// Checks an earthquake report against the USGS feed.
+
 import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/aiProviders'

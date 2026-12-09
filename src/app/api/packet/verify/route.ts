@@ -1,3 +1,5 @@
+// POST /api/packet/verify: checks a signed handoff packet against a public key.
+
 import 'server-only'
 
 import { NextResponse } from 'next/server'

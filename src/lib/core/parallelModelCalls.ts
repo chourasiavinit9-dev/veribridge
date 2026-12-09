@@ -1,3 +1,5 @@
+// Runs extraction and the gates in parallel, caching what passed validation.
+
 import type { GateAnswer, Providers } from '../ai/aiProviders'
 import { LIMITS } from '../constants'
 import { contentHash, LruCache } from '../contentCache'

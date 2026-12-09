@@ -1,3 +1,5 @@
+// Wires the civic adapter from its schema, rules, verification and plan.
+
 import 'server-only'
 
 import { defineAdapter } from '../../core/adapterContract'

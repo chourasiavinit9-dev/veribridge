@@ -1,4 +1,6 @@
 'use client'
+// The examples, the input form and the result region, wired to one analyze request.
+
 import { useAnalysisForm } from '@/hooks/useAnalysisForm'
 import { useAnalyzeRequest } from '@/hooks/useAnalyzeRequest'
 

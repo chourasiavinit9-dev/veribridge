@@ -1,3 +1,5 @@
+// Runs the shared pipeline with the live providers and checks handoff packets.
+
 import 'server-only'
 
 import type { Providers } from '../ai/aiProviders'

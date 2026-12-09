@@ -1,3 +1,5 @@
+// The home page: hero, about card, input form, how it works and the waveform strip.
+
 import { connection } from 'next/server'
 
 import { AboutCard } from '@/components/AboutCard'

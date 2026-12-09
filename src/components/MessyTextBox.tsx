@@ -1,3 +1,5 @@
+// The labelled text area for typed or dictated input.
+
 import { useId } from 'react'
 
 import type { AnalysisFormState } from '@/hooks/useAnalysisForm'

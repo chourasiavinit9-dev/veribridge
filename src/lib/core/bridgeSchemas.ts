@@ -1,3 +1,5 @@
+// Zod schemas and types shared by the API, the pipeline and the UI.
+
 import './zodJitlessSetup'
 
 import { z } from 'zod'

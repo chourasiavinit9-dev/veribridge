@@ -1,6 +1,8 @@
+// The CPCB air-quality index bands and pollutant breakpoints.
+
 /**
  * CPCB National Air Quality Index tables. Source: CPCB "National Air Quality Index" (2014), checked against
- * PMC-hosted copies. This module holds the numbers; the calculation lives in `adapters/clinical/aqi.ts`.
+ * PMC-hosted copies. This module holds the numbers; the calculation lives in `adapters/clinical/airQualityIndex.ts`.
  */
 
 export type Pollutant = 'pm25' | 'pm10' | 'no2' | 'so2' | 'o3' | 'co'

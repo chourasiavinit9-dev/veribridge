@@ -1,3 +1,5 @@
+// Builds a minimal FHIR R4 bundle from extracted facts.
+
 import { z } from 'zod'
 
 import { LIMITS } from '../../constants'

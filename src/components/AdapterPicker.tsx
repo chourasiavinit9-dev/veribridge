@@ -1,4 +1,5 @@
 // Radio choice of what kind of input is being sent.
+
 import { useId } from 'react'
 
 import type { AdapterId } from '@/lib/core/bridgeSchemas'

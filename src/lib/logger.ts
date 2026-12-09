@@ -1,3 +1,5 @@
+// Structured server-side logging that never reaches a client.
+
 import 'server-only'
 
 type Fields = Record<string, unknown>

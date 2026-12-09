@@ -1,3 +1,5 @@
+// Collects the evidence for a civic report: claims first, then the hazard check.
+
 import 'server-only'
 
 import type { JsonFetcher } from '../../ai/aiProviders'

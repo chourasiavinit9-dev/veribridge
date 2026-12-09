@@ -1,3 +1,5 @@
+// Fetches public data over https from a short allow-list of hosts.
+
 import 'server-only'
 
 import { LIMITS } from '../constants'

@@ -1,3 +1,5 @@
+// Interfaces for the model and public-data providers, so tests can replace them.
+
 import type { z } from 'zod'
 
 import type { GateName } from '../core/bridgeSchemas'

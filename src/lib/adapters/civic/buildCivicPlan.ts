@@ -1,11 +1,11 @@
+// The civic plan: safety advice, the hold or report action, and which draft goes to the authority.
+
 import type { PlanDraft, PlanInput } from '../../core/adapterContract'
 import type { Action, Artifacts, Evidence } from '../../core/bridgeSchemas'
 import { CIVIC_ADVICE } from '../../data/civicSafetyAdvice'
 import type { CivicExtract } from './civicExtractSchema'
 import { buildCapXml, buildOpen311 } from './dispatchDrafts'
 import { hasFalseVerdict } from './factCheckLookup'
-
-/* The civic plan: fixed safety advice, the hold or report action, and which draft goes to the authority. */
 
 export function adviceFor(kind: CivicExtract['incidentKind']): Action[] {
   const advice = CIVIC_ADVICE[kind]

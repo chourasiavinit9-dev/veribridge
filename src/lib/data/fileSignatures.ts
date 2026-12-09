@@ -1,3 +1,5 @@
+// Leading-byte signatures of the accepted photo and audio formats.
+
 /**
  * Leading-byte signatures of the photo and audio formats VeriBridge accepts. The MIME type is decided from these
  * bytes, never from what the client claims. Audio types are the formats Gemini documents for audio understanding.

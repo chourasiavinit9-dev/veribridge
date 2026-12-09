@@ -1,3 +1,5 @@
+// Decorative starburst graphic, hidden from assistive technology.
+
 import { BRAND_COLORS } from '@/lib/constants'
 
 const SPIKES = 12

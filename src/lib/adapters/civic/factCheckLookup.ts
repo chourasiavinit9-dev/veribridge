@@ -1,3 +1,5 @@
+// Looks claims up with Google Fact Check Tools and turns ratings into evidence.
+
 import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/aiProviders'

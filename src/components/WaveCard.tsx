@@ -1,3 +1,5 @@
+// Decorative waveform strip, hidden from assistive technology.
+
 const BARS = Array.from({ length: 32 }, (_, index) => index)
 
 /**

@@ -1,4 +1,6 @@
 'use client'
+// Button that fills the coordinates from the device location.
+
 import { useDeviceLocation } from '@/hooks/useDeviceLocation'
 
 /**

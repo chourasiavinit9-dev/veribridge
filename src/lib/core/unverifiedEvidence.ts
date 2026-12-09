@@ -1,3 +1,5 @@
+// Builds the evidence item for a check that could not be made.
+
 import type { Evidence, EvidenceKind } from './bridgeSchemas'
 
 /** Which check a piece of evidence comes from. */

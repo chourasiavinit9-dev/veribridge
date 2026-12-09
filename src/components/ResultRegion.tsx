@@ -1,4 +1,6 @@
 'use client'
+// Announces loading and errors, and shows the plan when it is ready.
+
 import dynamic from 'next/dynamic'
 
 import type { BridgeState } from '@/hooks/useAnalyzeRequest'

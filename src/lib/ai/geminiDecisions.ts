@@ -1,3 +1,5 @@
+// Asks the Gemini Decisions API the gate questions.
+
 import 'server-only'
 
 import { z } from 'zod'

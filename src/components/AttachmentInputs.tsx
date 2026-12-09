@@ -1,3 +1,5 @@
+// The photo, voice-note and dictation inputs of the form.
+
 import type { AnalysisFormState } from '@/hooks/useAnalysisForm'
 import { LIMITS } from '@/lib/constants'
 

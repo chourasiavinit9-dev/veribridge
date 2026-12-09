@@ -1,3 +1,5 @@
+// The three steps, Sense, Verify and Act, in plain words.
+
 const STEPS: ReadonlyArray<{ title: string; detail: string }> = [
   {
     title: 'Sense',

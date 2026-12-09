@@ -1,4 +1,5 @@
 // Brand mark and in-page navigation.
+
 import { Starburst } from './Starburst'
 
 const LINKS: ReadonlyArray<{ href: string; label: string }> = [

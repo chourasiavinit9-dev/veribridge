@@ -1,3 +1,5 @@
+// POST /api/bridge/analyze: turns one messy input into a plan.
+
 import 'server-only'
 
 import { NextResponse } from 'next/server'

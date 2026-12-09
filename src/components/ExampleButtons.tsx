@@ -1,3 +1,5 @@
+// One-tap examples that fill the form.
+
 import type { ExampleInput } from '@/hooks/useAnalysisForm'
 
 /** One-tap, no-login demo inputs, one per kind of messy real-world input named in the problem statement. */

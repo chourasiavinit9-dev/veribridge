@@ -1,3 +1,5 @@
+// Checks flood and heat reports against Open-Meteo and IMD thresholds.
+
 import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/aiProviders'

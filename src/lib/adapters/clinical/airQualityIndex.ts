@@ -1,3 +1,5 @@
+// Air quality: fetches Open-Meteo values and scores them on the CPCB index.
+
 import { z } from 'zod'
 
 import type { JsonFetcher } from '../../ai/aiProviders'

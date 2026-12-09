@@ -1,3 +1,5 @@
+// What Gemini must extract from messy medical input.
+
 import { z } from 'zod'
 
 import { LIMITS } from '../../constants'

@@ -1,9 +1,9 @@
+// Civic emergency rules (the floor) and the gate questions.
+
 import type { GateQuestion } from '../../ai/aiProviders'
 import { EMERGENCY_NUMBERS } from '../../constants'
 import type { FloorResult } from '../../core/adapterContract'
 import type { Action } from '../../core/bridgeSchemas'
-
-/* The civic adapter's rules: the deterministic imminent-danger floor, and the gate questions asked before release. */
 
 interface CivicRule {
   reason: string

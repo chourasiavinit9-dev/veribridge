@@ -1,6 +1,9 @@
+// Curated medicine-interaction seed table and brand-name aliases.
+
 /**
  * Curated medicine-interaction seed table and brand-name aliases. A small sample, not a drug database: a missing
- * pair never means a combination is safe. This module holds the data; matching lives in `adapters/clinical/verify.ts`.
+ * pair never means a combination is safe. This module holds the data; matching lives in
+ * `adapters/clinical/matchMedicineInteractions.ts`.
  */
 import type { SEVERITIES } from '../constants'
 

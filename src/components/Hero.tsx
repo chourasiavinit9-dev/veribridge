@@ -1,3 +1,5 @@
+// Opening card with the promise and the emergency call link.
+
 import { EMERGENCY_NUMBERS } from '@/lib/constants'
 
 import { Starburst } from './Starburst'

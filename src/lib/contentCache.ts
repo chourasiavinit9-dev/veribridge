@@ -1,3 +1,5 @@
+// In-memory LRU cache with an expiry time, and the content hash that keys it.
+
 import { createHash } from 'node:crypto'
 
 interface Entry<T> {

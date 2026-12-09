@@ -1,3 +1,5 @@
+// Coordinate fields plus the use-my-location button.
+
 import type { AnalysisFormState } from '@/hooks/useAnalysisForm'
 
 import { CoordinateFields } from './CoordinateFields'

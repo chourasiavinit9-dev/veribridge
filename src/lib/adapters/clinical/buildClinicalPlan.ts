@@ -1,3 +1,5 @@
+// The clinical plan: ranked actions and the signed handoff packet with its QR code.
+
 import type { PlanDraft, PlanInput } from '../../core/adapterContract'
 import type { Action, Artifacts, Evidence } from '../../core/bridgeSchemas'
 import { createPacket, keyId, packetQrSvg, publicKeyB64 } from '../../core/signedPacket'
@@ -5,8 +7,6 @@ import { CPCB_POOR_FROM } from '../../data/cpcbAirQualityBands'
 import type { ClinicalExtract } from './clinicalExtractSchema'
 import { buildBundle } from './fhirBundle'
 import { flaggedInteractions, isInteraction } from './verifyClinicalInput'
-
-/* The clinical plan: ranked actions and the signed handoff packet with its QR code. */
 
 const SHARE_ACTION: Action = {
   id: 'act-share',

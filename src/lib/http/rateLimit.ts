@@ -1,3 +1,5 @@
+// Per-client sliding-window rate limiter.
+
 import 'server-only'
 
 import { LIMITS } from '../constants'

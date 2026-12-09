@@ -1,9 +1,9 @@
+// Clinical emergency rules (the floor) and the gate questions.
+
 import type { GateQuestion } from '../../ai/aiProviders'
 import { EMERGENCY_NUMBERS } from '../../constants'
 import type { FloorResult } from '../../core/adapterContract'
 import type { Action } from '../../core/bridgeSchemas'
-
-/* The clinical adapter's rules: the deterministic emergency floor, and the gate questions asked before release. */
 
 interface EmergencyRule {
   id: string

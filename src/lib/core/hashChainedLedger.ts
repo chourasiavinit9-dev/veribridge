@@ -1,3 +1,5 @@
+// The hash-chained record of every pipeline step.
+
 import { createHash } from 'node:crypto'
 
 import type { LEDGER_SOURCES } from '../constants'

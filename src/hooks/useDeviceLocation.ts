@@ -1,4 +1,6 @@
 'use client'
+// Asks the device for its position and says what went wrong if it cannot.
+
 import { useState } from 'react'
 
 import { COORDINATE_DECIMALS, LIMITS } from '@/lib/constants'

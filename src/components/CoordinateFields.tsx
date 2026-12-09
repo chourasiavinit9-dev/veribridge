@@ -1,3 +1,5 @@
+// Latitude and longitude inputs.
+
 import { useId } from 'react'
 
 interface FieldProps {

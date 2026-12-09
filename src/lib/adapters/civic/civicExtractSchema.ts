@@ -1,3 +1,5 @@
+// What Gemini must extract from a civic report, forward or rumour.
+
 import { z } from 'zod'
 
 import { INCIDENT_KINDS, LIMITS } from '../../constants'

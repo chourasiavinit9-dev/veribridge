@@ -1,3 +1,5 @@
+// Gives every page view its own Content Security Policy nonce.
+
 import { type NextRequest, NextResponse } from 'next/server'
 
 import { newNonce, pageContentSecurityPolicy } from './lib/http/contentSecurityPolicy'

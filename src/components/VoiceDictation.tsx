@@ -1,4 +1,6 @@
 'use client'
+// Live dictation toggle that appends spoken phrases to the text.
+
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 
 /** Minimal typing for the Web Speech API, which TypeScript's DOM library does not ship. */

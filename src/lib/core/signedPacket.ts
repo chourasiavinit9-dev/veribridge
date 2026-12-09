@@ -1,3 +1,5 @@
+// Creates and verifies the signed handoff packet, and its QR code.
+
 import 'server-only'
 
 import {

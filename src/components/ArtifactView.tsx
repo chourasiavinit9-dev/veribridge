@@ -1,4 +1,5 @@
 // Shows the released outputs: the QR code and the draft or signed texts.
+
 import type { Artifacts } from '@/lib/core/bridgeSchemas'
 
 const TEXT_ARTIFACTS: ReadonlyArray<{ key: 'capXml' | 'open311' | 'packet'; title: string }> = [

@@ -1,3 +1,5 @@
+// Tries the models in order, with one retry for temporary failures.
+
 import 'server-only'
 
 import { HTTP_STATUS, LIMITS, MODELS } from '../constants'

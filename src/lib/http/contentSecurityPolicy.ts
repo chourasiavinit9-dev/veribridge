@@ -1,3 +1,5 @@
+// Builds the page Content Security Policy and the nonce it uses.
+
 /**
  * Content Security Policy for pages. Scripts and styles run only with this request's nonce, which Next.js adds to
  * every tag it renders, so markup injected into the page cannot execute. `'strict-dynamic'` lets those trusted

@@ -1,3 +1,5 @@
+// Photo and voice-note types, checked from the file bytes.
+
 import { z } from 'zod'
 
 import { LIMITS, type MediaKind } from '../constants'

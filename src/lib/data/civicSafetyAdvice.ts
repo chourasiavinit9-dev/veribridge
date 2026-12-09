@@ -1,3 +1,5 @@
+// Fixed public-safety advice for each kind of incident.
+
 import { EMERGENCY_NUMBERS, type INCIDENT_KINDS } from '../constants'
 import type { Action } from '../core/bridgeSchemas'
 

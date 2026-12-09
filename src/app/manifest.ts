@@ -1,3 +1,5 @@
+// Web app manifest that makes the app installable.
+
 import type { MetadataRoute } from 'next'
 
 import { BRAND_COLORS } from '@/lib/constants'

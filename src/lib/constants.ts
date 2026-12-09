@@ -1,3 +1,5 @@
+// Every enum, limit, threshold and error code in one place.
+
 /** Single source of truth for enums, limits, thresholds and error codes. */
 
 export const ADAPTER_IDS = ['clinical', 'civic'] as const

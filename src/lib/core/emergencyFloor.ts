@@ -1,3 +1,5 @@
+// Merges emergency floors and holds the fixed safety actions.
+
 import { EMERGENCY_NUMBERS } from '../constants'
 import type { FloorResult } from './adapterContract'
 import type { Action } from './bridgeSchemas'

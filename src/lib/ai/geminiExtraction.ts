@@ -1,3 +1,5 @@
+// Gemini structured extraction from text, a photo and a voice note.
+
 import 'server-only'
 
 import { GoogleGenAI } from '@google/genai'
@@ -7,8 +9,6 @@ import { logAiCall } from './aiCallLog'
 import { AiUnavailableError, type ExtractionRequest, type Extractor } from './aiProviders'
 import { modelChain, withModelFallback } from './modelFallback'
 import { EXTRACTION_RULES, fenceUserInput } from './promptSanitizing'
-
-/* Results of this call are cached by content hash (sha256) in lib/core/models.ts. */
 
 export function requireClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY
@@ -55,7 +55,7 @@ async function generate(
   return response.text
 }
 
-/** One structured Gemini call per extraction in the normal case; see fallback.ts for transient failures. */
+/** One structured Gemini call per extraction in the normal case; see modelFallback.ts for transient failures. */
 export const geminiExtractor: Extractor = {
   async extract(request: ExtractionRequest): Promise<string> {
     const client = requireClient()

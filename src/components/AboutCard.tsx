@@ -1,3 +1,5 @@
+// Short card explaining what VeriBridge is, with three counts.
+
 import type { ReactNode } from 'react'
 
 import { LIMITS } from '@/lib/constants'

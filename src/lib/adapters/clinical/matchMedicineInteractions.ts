@@ -1,3 +1,5 @@
+// Maps drug names to generics and finds known interactions between them.
+
 import { BRAND_ALIASES, type Interaction, INTERACTIONS } from '../../data/drugInteractions'
 
 export function normaliseDrug(name: string): string {

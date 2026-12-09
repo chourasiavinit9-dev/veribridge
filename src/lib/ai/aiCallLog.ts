@@ -1,3 +1,5 @@
+// The one log line written for every model call.
+
 import 'server-only'
 
 import { logger } from '../logger'

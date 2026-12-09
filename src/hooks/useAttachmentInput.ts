@@ -1,4 +1,6 @@
 'use client'
+// File-input state: reads and checks the chosen file and keeps its error.
+
 import { useRef, useState } from 'react'
 
 import { type Attachment, readAttachmentFile } from '@/lib/client/readAttachmentFile'

@@ -1,3 +1,5 @@
+// The form card: heading, input fields and the submit button.
+
 import { type FormEvent, useId } from 'react'
 
 import type { AnalysisFormState } from '@/hooks/useAnalysisForm'
