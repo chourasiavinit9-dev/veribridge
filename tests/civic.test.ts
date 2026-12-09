@@ -1,15 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { buildCapXml, buildOpen311, capTimestamp, escapeXml } from '@/lib/adapters/civic/buildCivicPlan'
 import type { CivicExtract } from '@/lib/adapters/civic/civicExtractSchema'
 import { civicFloor } from '@/lib/adapters/civic/civicRules'
-import {
-  checkClaims,
-  evidenceFromFactCheck,
-  factCheckUrl,
-  hasFalseVerdict,
-} from '@/lib/adapters/civic/verifyCivicReport'
-import { corroborateEarthquake, distanceKm, evidenceFromFeed } from '@/lib/adapters/civic/weatherThresholdCheck'
+import { buildCapXml, buildOpen311, capTimestamp, escapeXml } from '@/lib/adapters/civic/dispatchDrafts'
+import { distanceKm, earthquakeCheckFor, evidenceFromFeed } from '@/lib/adapters/civic/earthquakeFeedCheck'
+import { checkClaims, evidenceFromFactCheck, factCheckUrl, hasFalseVerdict } from '@/lib/adapters/civic/factCheckLookup'
 
 import { CIVIC_POTHOLE, NOW } from './test-doubles'
 
@@ -148,6 +143,6 @@ describe('USGS corroboration', () => {
     const failing = async (): Promise<unknown> => {
       throw new Error('down')
     }
-    expect((await corroborateEarthquake(failing, 1, 1)).verified).toBe(false)
+    expect((await earthquakeCheckFor(failing, 1, 1)).verified).toBe(false)
   })
 })
